@@ -1,0 +1,18 @@
+# MotoGP in numeri · 2002–2026
+
+Pagina web con vittorie, podi, campioni e statistiche di tutte le gare e le sprint della classe MotoGP dal 2002 al 2026.
+
+Filtri per stagioni, tipo di gara (gare, sprint o entrambe) e pilota. I filtri restano nell'indirizzo, quindi un link copiato apre la stessa vista.
+
+## Dati
+
+`data/risultati_motogp.csv` contiene un pilota per riga per ogni gara e sprint, ricavato dalle classifiche in PDF pubblicate su motogp.com. Per 8 gare senza classifica in PDF (Rio e Pacific 2002, Mugello, Rio e Pacific 2003, Rio 2004, Laguna Seca 2008, Mugello 2014) l'ordine dei primi 15 è ricostruito dalla classifica mondiale di fine stagione (colonna `fonte`).
+
+## Struttura
+
+- `index.html`: la pagina
+- `js/dash.js`: piccolo motore per dati, calcoli, grafici e filtri
+- `js/d3.min.js`: [D3](https://d3js.org) v7 (licenza ISC)
+- `fonts/`: [Archivo](https://github.com/Omnibus-Type/Archivo) (licenza SIL OFL 1.1)
+
+Pagina non ufficiale, non collegata a MotoGP™ né a Dorna Sports.
