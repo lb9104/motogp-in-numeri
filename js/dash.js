@@ -8,6 +8,7 @@
   const sorgenti = {};          // id -> {status, data}
   const calcoli = [];           // in ordine di dichiarazione
   const disegni = new Map();    // nome -> fn
+  const ascoltatori = [];       // funzioni onData
   let predefiniti = {};
   let parametri = {};
 
@@ -45,7 +46,7 @@
     }
   }
 
-  function aggiorna() { ricalcola(); ridisegna(); }
+  function aggiorna() { ricalcola(); ascoltatori.forEach((f) => { try { f(); } catch (e) { console.error(e); } }); ridisegna(); }
 
   window.dash = {
     colors: ['#ef0000', '#2d6ff0', '#ffb000', '#3ccf6e', '#9b5cf6', '#22b8e6', '#ff7a1a', '#c3cad0'],
@@ -55,7 +56,7 @@
       if (fn === undefined) return ridisegna(nome);
       disegni.set(nome, typeof fn === 'function' ? fn : (el) => (fn.update || fn.mount)(el));
     },
-    onData: (fn) => fn(),
+    onData: (fn) => { ascoltatori.push(fn); fn(); },
     params: () => ({ ...parametri }),
     setParams: (o) => { parametri = { ...parametri, ...o }; scriviHash(); aggiorna(); },
     resetParams: () => { parametri = { ...predefiniti }; scriviHash(); aggiorna(); },

@@ -2,7 +2,15 @@
 
 Pagina web con vittorie, podi, campioni e statistiche di tutte le gare e le sprint della classe MotoGP dal 2002 al 2026.
 
-Filtri per stagioni, tipo di gara (gare, sprint o entrambe) e pilota. I filtri restano nell'indirizzo, quindi un link copiato apre la stessa vista.
+Cinque schede:
+
+- **Mondiale**: classifica piloti, costruttori e team della stagione (di partenza l'ultima) e la corsa al titolo GP dopo GP
+- **Gara**: ordine d'arrivo completo di ogni gara e sprint, con podio, tempi e distacchi
+- **Albo d'oro**: campioni, vittorie per costruttore e piloti più vincenti
+- **Pilota**: carriera stagione per stagione
+- **Varie**: record, vittorie per nazione e vincitori diversi per stagione
+
+Scheda e filtri restano nell'indirizzo, quindi un link copiato apre la stessa vista.
 
 ## Dati
 

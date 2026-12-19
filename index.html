@@ -116,58 +116,170 @@
   .mg-foot p { margin: 0; }
   @media print { .mg { background: #fff; color: #000; } .mg-tw { max-height: none; overflow: visible; } .mg-filtri .mg-btn { display: none; } }
 </style>
+<style>
+  /* schede */
+  .mg-tabs { display: flex; gap: 4px; overflow-x: auto; padding: 0 clamp(14px, 4vw, 40px); background: #0f1316; border-bottom: 1px solid var(--mg-line); scrollbar-width: none; position: sticky; top: 0; z-index: 5; }
+  .mg-tabs::-webkit-scrollbar { display: none; }
+  .mg-tab { font: inherit; font-stretch: 125%; font-style: italic; font-weight: 800; text-transform: uppercase; font-size: 13px; letter-spacing: .02em; color: var(--mg-muted); background: none; border: 0; padding: 14px 14px 12px; cursor: pointer; white-space: nowrap; border-bottom: 3px solid transparent; }
+  .mg-tab:hover { color: #fff; }
+  .mg-tab[aria-selected="true"] { color: #fff; border-bottom-color: var(--mg-red); }
+  .mg-tab:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+  .mg-pane { display: flex; flex-direction: column; gap: var(--cds-gap-xl); }
+  .mg-pane[hidden], .mg-filtri[hidden] { display: none; }
+  .mg-sub:empty { display: none; }
+  .mg-pane-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--cds-gap-md); }
+  .mg-pane-head h2 { font-size: clamp(20px, 3.2vw, 30px); }
+  .mg-pane-head h2 b { color: var(--mg-red); font-weight: inherit; }
+
+  /* podio della gara */
+  .mg-podio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--cds-gap-md); align-items: end; }
+  .mg-step { background: linear-gradient(170deg, var(--mg-ink-3), var(--mg-ink-2)); border: 1px solid var(--mg-line); border-top: 4px solid var(--mg-red); padding: 14px; min-width: 0; }
+  .mg-step.p1 { border-top-color: var(--mg-gold); padding-top: 26px; }
+  .mg-step.p2 { border-top-color: #d0d6db; padding-top: 18px; }
+  .mg-step.p3 { border-top-color: #c9824a; }
+  .mg-step .mg-num { font-stretch: 125%; font-style: italic; font-weight: 800; font-size: clamp(28px, 5vw, 44px); line-height: 1; color: var(--mg-red); }
+  .mg-step.p1 .mg-num { color: var(--mg-gold); }
+  .mg-step .mg-nm { font-stretch: 115%; font-style: italic; font-weight: 800; text-transform: uppercase; font-size: clamp(14px, 2vw, 18px); margin-top: 8px; overflow-wrap: normal; word-break: normal; hyphens: none; }
+  .mg .dash-select { max-width: 100%; }
+  .mg-filtri label { min-width: 0; max-width: 100%; }
+  @media (max-width: 560px) { .mg-podio { gap: 6px; } .mg-step { padding: 10px 8px; } .mg-step.p1 { padding-top: 20px; } .mg-step .mg-nm { font-size: 11px; font-stretch: 100%; } .mg-step .mg-det { font-size: 10px; } }
+  .mg-step .mg-det { color: var(--mg-muted); font-size: 12px; margin-top: 4px; }
+  .mg-info { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--mg-muted); font-size: 13px; }
+  .mg-info b { color: #fff; font-weight: 700; }
+  .mg-badge { display: inline-block; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; padding: 2px 8px; background: var(--mg-ink-3); border: 1px solid var(--mg-line); color: var(--mg-muted); }
+  .mg-nc td { color: var(--mg-muted); }
+  .mg-record { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--cds-gap-md); }
+  .mg-record .mg-card { border-top: 3px solid var(--mg-red); }
+  .mg-record .mg-big { font-size: clamp(28px, 4vw, 40px); }
+  .mg-record .mg-chi { font-weight: 700; margin-top: 6px; color: #fff; font-size: 14px; }
+  .mg-record .mg-dove { color: var(--mg-muted); font-size: 12px; margin-top: 2px; }
+  .mg-linee path.mg-l { fill: none; stroke-width: 2.5; }
+  .mg-linee text.mg-lab-l { font-weight: 800; font-style: italic; font-stretch: 115%; font-size: 11px; }
+</style>
 
 <div class="mg">
   <header id="intestazione" class="mg-hero">
     <div class="mg-kicker mg-disp"><span>Classe regina · 2002–2026</span></div>
     <h1 class="mg-disp">MotoGP <em>in numeri</em></h1>
     <p class="mg-sub" style="margin-top:10px;position:relative">Gare e sprint dalle classifiche ufficiali in PDF pubblicate su motogp.com</p>
-    <p class="mg-lead" id="sintesi">Dal <b data-draw="da_txt" data-source="riepilogo" data-field="primo_anno" data-row="0" class="dash-skeleton">—</b> al <b data-draw="a_txt" data-source="riepilogo" data-field="ultimo_anno" data-row="0" class="dash-skeleton">—</b> il pilota più vincente è <b data-draw="top_pil_txt" data-source="riepilogo" data-field="pilota_top" data-row="0" class="dash-skeleton">—</b> con <b data-draw="top_pil_n_txt" data-source="riepilogo" data-field="vittorie_pilota_top" data-row="0" class="dash-skeleton">—</b> vittorie su <b data-draw="gare_txt" data-source="riepilogo" data-field="gare" data-row="0" class="dash-skeleton">—</b> gare; tra i costruttori guida <b data-draw="top_cos_txt" data-source="riepilogo" data-field="costruttore_top" data-row="0" class="dash-skeleton">—</b> con <b data-draw="top_cos_n_txt" data-source="riepilogo" data-field="vittorie_costruttore_top" data-row="0" class="dash-skeleton">—</b> successi.</p>
   </header>
+
+  <nav class="mg-tabs" role="tablist" aria-label="Schede">
+    <button type="button" class="mg-tab" role="tab" data-tab="mondiale" aria-controls="tab-mondiale">Mondiale</button>
+    <button type="button" class="mg-tab" role="tab" data-tab="gara" aria-controls="tab-gara">Gara</button>
+    <button type="button" class="mg-tab" role="tab" data-tab="albo" aria-controls="tab-albo">Albo d’oro</button>
+    <button type="button" class="mg-tab" role="tab" data-tab="pilota" aria-controls="tab-pilota">Pilota</button>
+    <button type="button" class="mg-tab" role="tab" data-tab="varie" aria-controls="tab-varie">Varie</button>
+  </nav>
+
   <div class="mg-in">
 
-  <section class="mg-filtri" id="filtri" aria-label="Filtri">
+  <section class="mg-filtri" id="filtri" aria-label="Filtri del periodo" hidden>
     <label>Dalla stagione<select class="dash-select" data-draw="sel_da" aria-label="Dalla stagione"></select></label>
     <label>Alla stagione<select class="dash-select" data-draw="sel_a" aria-label="Alla stagione"></select></label>
     <label>Tipo di gara<select class="dash-select" data-draw="sel_tipo" aria-label="Tipo di gara"></select></label>
     <button type="button" class="mg-btn" id="azzera">Azzera filtri</button>
   </section>
 
-  <section class="mg-kpi" id="numeri">
-    <div class="mg-card" id="kpi-gare" data-embeddable>
-      <p class="mg-lab">Gare nel periodo</p>
-      <div class="mg-big"><span data-draw="k_gare" data-source="riepilogo" data-field="gare" data-row="0" class="dash-skeleton">—</span></div>
+  <!-- ============ MONDIALE ============ -->
+  <section class="mg-pane" id="tab-mondiale" role="tabpanel">
+    <div class="mg-pane-head">
+      <h2 class="mg-disp">Mondiale <b data-draw="m_anno" data-source="mondiale_info" data-field="anno" data-row="0" class="dash-skeleton">—</b></h2>
+      <div class="mg-filtri" style="padding:10px 14px"><label>Stagione<select class="dash-select" data-draw="sel_stagione" aria-label="Stagione"></select></label></div>
     </div>
-    <div class="mg-card" id="kpi-vincitori" data-embeddable>
-      <p class="mg-lab">Piloti diversi saliti sul gradino più alto</p>
-      <div class="mg-big"><span data-draw="k_vinc" data-source="riepilogo" data-field="vincitori" data-row="0" class="dash-skeleton">—</span></div>
+    <p class="mg-lead" style="margin:0" id="m-sintesi"><b data-draw="m_camp" data-source="mondiale_info" data-field="campione" data-row="0" class="dash-skeleton">—</b> chiude in testa con <b data-draw="m_punti" data-source="mondiale_info" data-field="punti" data-row="0" class="dash-skeleton">—</b> punti, <b data-draw="m_margine" data-source="mondiale_info" data-field="margine" data-row="0" class="dash-skeleton">—</b> più di <b data-draw="m_secondo" data-source="mondiale_info" data-field="secondo" data-row="0" class="dash-skeleton">—</b>, dopo <b data-draw="m_gare" data-source="mondiale_info" data-field="eventi" data-row="0" class="dash-skeleton">—</b> GP.</p>
+
+    <div class="mg-kpi" id="m-numeri">
+      <div class="mg-card" id="m-kpi-campione" data-embeddable><p class="mg-lab">In testa</p><div class="mg-big"><span data-draw="mk_camp" data-source="mondiale_info" data-field="campione" data-row="0" class="dash-skeleton">—</span><small><span data-draw="mk_moto" data-source="mondiale_info" data-field="costruttore" data-row="0" class="dash-skeleton">—</span></small></div></div>
+      <div class="mg-card" id="m-kpi-punti" data-embeddable><p class="mg-lab">Punti</p><div class="mg-big"><span data-draw="mk_punti" data-source="mondiale_info" data-field="punti" data-row="0" class="dash-skeleton">—</span></div></div>
+      <div class="mg-card" id="m-kpi-vittorie" data-embeddable><p class="mg-lab">Vittorie in gara</p><div class="mg-big"><span data-draw="mk_vitt" data-source="mondiale_info" data-field="vittorie" data-row="0" class="dash-skeleton">—</span></div></div>
+      <div class="mg-card" id="m-kpi-gp" data-embeddable><p class="mg-lab">GP disputati</p><div class="mg-big"><span data-draw="mk_gp" data-source="mondiale_info" data-field="eventi" data-row="0" class="dash-skeleton">—</span></div></div>
     </div>
-    <div class="mg-card" id="kpi-pilota" data-embeddable>
-      <p class="mg-lab">Pilota più vincente</p>
-      <div class="mg-big"><span data-draw="k_pil" data-source="riepilogo" data-field="pilota_top" data-row="0" class="dash-skeleton">—</span><small><span data-draw="k_pil_n" data-source="riepilogo" data-field="vittorie_pilota_top" data-row="0" class="dash-skeleton">—</span> vittorie</small></div>
-    </div>
-    <div class="mg-card" id="kpi-costruttore" data-embeddable>
-      <p class="mg-lab">Costruttore più vincente</p>
-      <div class="mg-big"><span data-draw="k_cos" data-source="riepilogo" data-field="costruttore_top" data-row="0" class="dash-skeleton">—</span><small><span data-draw="k_cos_n" data-source="riepilogo" data-field="vittorie_costruttore_top" data-row="0" class="dash-skeleton">—</span> vittorie</small></div>
+
+    <section class="mg-card mg-sec" id="m-progressione" data-embeddable>
+      <h2 class="mg-disp">Corsa al titolo</h2>
+      <p class="mg-sub">Punti accumulati GP dopo GP dai primi cinque della classifica.</p>
+      <div class="mg-chart mg-linee" data-draw="ch_progressione" data-source="progressione"></div>
+    </section>
+
+    <section class="mg-card mg-sec" id="m-piloti" data-embeddable>
+      <h2 class="mg-disp">Classifica piloti</h2>
+      <div class="mg-tw">
+        <table data-source="mondiale" data-row-key="pilota" aria-label="Classifica piloti">
+          <thead><tr><th data-field="pos" class="mg-n">Pos</th><th data-field="pilota">Pilota</th><th data-field="nazione">Naz</th><th data-field="team">Team</th><th data-field="costruttore">Moto</th><th data-field="vittorie" class="mg-n">Vitt.</th><th data-field="podi" class="mg-n">Podi</th><th data-field="punti" class="mg-n">Punti</th><th data-field="distacco" class="mg-n">Dist.</th></tr></thead>
+          <tbody data-draw="tb_mondiale"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="mg-two">
+      <section class="mg-card mg-sec" id="m-costruttori" data-embeddable>
+        <h2 class="mg-disp">Costruttori</h2>
+        <p class="mg-sub">In ogni gara e sprint conta il pilota meglio piazzato di ogni marca.</p>
+        <div class="mg-tw">
+          <table data-source="costruttori_mondiale" data-row-key="costruttore" aria-label="Classifica costruttori">
+            <thead><tr><th data-field="pos" class="mg-n">Pos</th><th data-field="costruttore">Costruttore</th><th data-field="vittorie" class="mg-n">Vitt.</th><th data-field="punti" class="mg-n">Punti</th></tr></thead>
+            <tbody data-draw="tb_costruttori"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="mg-card mg-sec" id="m-team" data-embeddable>
+        <h2 class="mg-disp">Team</h2>
+        <p class="mg-sub">Somma dei punti dei piloti di ogni squadra.</p>
+        <div class="mg-tw">
+          <table data-source="team_mondiale" data-row-key="team" aria-label="Classifica team">
+            <thead><tr><th data-field="pos" class="mg-n">Pos</th><th data-field="team">Team</th><th data-field="punti" class="mg-n">Punti</th></tr></thead>
+            <tbody data-draw="tb_team"></tbody>
+          </table>
+        </div>
+      </section>
     </div>
   </section>
 
-  <section class="mg-card mg-sec" id="costruttori" data-embeddable>
-    <h2 class="mg-disp">Vittorie per costruttore, stagione per stagione</h2>
-    <p class="mg-sub">Ogni barra è una stagione, divisa per marca vincitrice.</p>
-    <div class="mg-chart" data-draw="ch_costr" data-source="vittorie_costruttori"></div>
+  <!-- ============ GARA ============ -->
+  <section class="mg-pane" id="tab-gara" role="tabpanel" hidden>
+    <div class="mg-filtri" aria-label="Scelta della gara">
+      <label>Stagione<select class="dash-select" data-draw="sel_g_anno" aria-label="Stagione della gara"></select></label>
+      <label>Gran Premio<select class="dash-select" data-draw="sel_g_gp" aria-label="Gran Premio"></select></label>
+      <label>Sessione<select class="dash-select" data-draw="sel_g_ses" aria-label="Gara o sprint"></select></label>
+    </div>
+    <div class="mg-pane-head">
+      <h2 class="mg-disp"><span data-draw="g_nome" data-source="gara_info" data-field="nome_gp" data-row="0" class="dash-skeleton">—</span></h2>
+    </div>
+    <p class="mg-info" id="g-info">
+      <span><b data-draw="g_data" data-source="gara_info" data-field="data" data-row="0" class="dash-skeleton">—</b></span>
+      <span><b data-draw="g_ses" data-source="gara_info" data-field="sessione_nome" data-row="0" class="dash-skeleton">—</b></span>
+      <span>Giri: <b data-draw="g_giri" data-source="gara_info" data-field="giri" data-row="0" class="dash-skeleton">—</b></span>
+      <span>Pista: <b data-draw="g_pista" data-source="gara_info" data-field="pista" data-row="0" class="dash-skeleton">—</b></span>
+      <span>Classificati: <b data-draw="g_class" data-source="gara_info" data-field="classificati" data-row="0" class="dash-skeleton">—</b> su <b data-draw="g_part" data-source="gara_info" data-field="partenti" data-row="0" class="dash-skeleton">—</b></span>
+    </p>
+    <p class="mg-sub" data-draw="g_fonte"></p>
+    <div class="mg-podio" id="g-podio" data-draw="g_podio" data-source="gara"></div>
+    <section class="mg-card mg-sec" id="g-classifica" data-embeddable>
+      <h2 class="mg-disp">Classifica</h2>
+      <div class="mg-tw">
+        <table data-source="gara" data-row-key="pilota" aria-label="Classifica della gara">
+          <thead><tr><th data-field="pos" class="mg-n">Pos</th><th data-field="numero" class="mg-n">#</th><th data-field="pilota">Pilota</th><th data-field="nazione">Naz</th><th data-field="team">Team</th><th data-field="costruttore">Moto</th><th data-field="punti" class="mg-n">Punti</th><th data-field="tempo" class="mg-n">Tempo / distacco</th><th data-field="kmh" class="mg-n">Km/h</th></tr></thead>
+          <tbody data-draw="tb_gara"></tbody>
+        </table>
+      </div>
+    </section>
   </section>
 
-  <div class="mg-two">
-    <section class="mg-card mg-sec" id="piloti" data-embeddable>
-      <h2 class="mg-disp">Piloti più vincenti</h2>
-      <p class="mg-sub">I primi 15 del periodo. Tocca una barra per aprire la scheda del pilota.</p>
-      <div class="mg-chart" data-draw="ch_piloti" data-source="classifica_piloti"></div>
+  <!-- ============ ALBO D'ORO ============ -->
+  <section class="mg-pane" id="tab-albo" role="tabpanel" hidden>
+    <p class="mg-lead" style="margin:0" id="sintesi">Dal <b data-draw="da_txt" data-source="riepilogo" data-field="primo_anno" data-row="0" class="dash-skeleton">—</b> al <b data-draw="a_txt" data-source="riepilogo" data-field="ultimo_anno" data-row="0" class="dash-skeleton">—</b> il pilota più vincente è <b data-draw="top_pil_txt" data-source="riepilogo" data-field="pilota_top" data-row="0" class="dash-skeleton">—</b> con <b data-draw="top_pil_n_txt" data-source="riepilogo" data-field="vittorie_pilota_top" data-row="0" class="dash-skeleton">—</b> vittorie su <b data-draw="gare_txt" data-source="riepilogo" data-field="gare" data-row="0" class="dash-skeleton">—</b> gare; tra i costruttori guida <b data-draw="top_cos_txt" data-source="riepilogo" data-field="costruttore_top" data-row="0" class="dash-skeleton">—</b> con <b data-draw="top_cos_n_txt" data-source="riepilogo" data-field="vittorie_costruttore_top" data-row="0" class="dash-skeleton">—</b> successi.</p>
+
+    <section class="mg-kpi" id="numeri">
+      <div class="mg-card" id="kpi-gare" data-embeddable><p class="mg-lab">Gare nel periodo</p><div class="mg-big"><span data-draw="k_gare" data-source="riepilogo" data-field="gare" data-row="0" class="dash-skeleton">—</span></div></div>
+      <div class="mg-card" id="kpi-vincitori" data-embeddable><p class="mg-lab">Piloti diversi saliti sul gradino più alto</p><div class="mg-big"><span data-draw="k_vinc" data-source="riepilogo" data-field="vincitori" data-row="0" class="dash-skeleton">—</span></div></div>
+      <div class="mg-card" id="kpi-pilota" data-embeddable><p class="mg-lab">Pilota più vincente</p><div class="mg-big"><span data-draw="k_pil" data-source="riepilogo" data-field="pilota_top" data-row="0" class="dash-skeleton">—</span><small><span data-draw="k_pil_n" data-source="riepilogo" data-field="vittorie_pilota_top" data-row="0" class="dash-skeleton">—</span> vittorie</small></div></div>
+      <div class="mg-card" id="kpi-costruttore" data-embeddable><p class="mg-lab">Costruttore più vincente</p><div class="mg-big"><span data-draw="k_cos" data-source="riepilogo" data-field="costruttore_top" data-row="0" class="dash-skeleton">—</span><small><span data-draw="k_cos_n" data-source="riepilogo" data-field="vittorie_costruttore_top" data-row="0" class="dash-skeleton">—</span> vittorie</small></div></div>
     </section>
 
     <section class="mg-card mg-sec" id="campioni" data-embeddable>
       <h2 class="mg-disp">Campioni del mondo</h2>
-      <p class="mg-sub">Somma dei punti di gare e sprint presenti nei dati.</p>
+      <p class="mg-sub">Somma dei punti di gare e sprint presenti nei dati. Tocca una riga per aprire la scheda del pilota.</p>
       <div class="mg-tw">
         <table data-source="campioni" data-row-key="anno" aria-label="Campioni del mondo">
           <thead><tr><th data-field="anno">Anno</th><th data-field="campione">Campione</th><th data-field="costruttore">Moto</th><th data-field="punti" class="mg-n">Punti</th><th data-field="vittorie" class="mg-n">Vittorie</th><th data-field="distacco" class="mg-n">Sul 2°</th></tr></thead>
@@ -175,57 +287,259 @@
         </table>
       </div>
     </section>
-  </div>
 
-  <section class="mg-card mg-sec" id="scheda-pilota" data-embeddable>
-    <h2 class="mg-disp">Scheda pilota</h2>
-    <div class="mg-pick">
-      <label>Pilota<select class="dash-select" data-draw="sel_pilota" aria-label="Pilota"></select></label>
-    </div>
-    <div class="mg-kpi">
-      <div class="mg-card"><p class="mg-lab">Gare disputate</p><div class="mg-big"><span data-draw="p_gare" data-source="pilota_riepilogo" data-field="gare" data-row="0" class="dash-skeleton">—</span></div></div>
-      <div class="mg-card"><p class="mg-lab">Vittorie</p><div class="mg-big"><span data-draw="p_vitt" data-source="pilota_riepilogo" data-field="vittorie" data-row="0" class="dash-skeleton">—</span></div></div>
-      <div class="mg-card"><p class="mg-lab">Podi</p><div class="mg-big"><span data-draw="p_podi" data-source="pilota_riepilogo" data-field="podi" data-row="0" class="dash-skeleton">—</span></div></div>
-      <div class="mg-card"><p class="mg-lab">Titoli mondiali</p><div class="mg-big"><span data-draw="p_titoli" data-source="pilota_riepilogo" data-field="titoli" data-row="0" class="dash-skeleton">—</span></div></div>
-    </div>
-    <h2 class="mg-disp" style="margin-top:var(--cds-gap-lg)">Punti per stagione e posizione nel mondiale</h2>
-    <div class="mg-chart mg-short" data-draw="ch_pilota" data-source="pilota_stagioni"></div>
-    <div class="mg-tw" style="margin-top:var(--cds-gap-md)">
-      <table data-source="pilota_stagioni" data-row-key="anno" aria-label="Stagioni del pilota">
-        <thead><tr><th data-field="anno">Anno</th><th data-field="costruttore">Moto</th><th data-field="team">Team</th><th data-field="posizione" class="mg-n">Mondiale</th><th data-field="punti" class="mg-n">Punti</th><th data-field="gare" class="mg-n">Gare</th><th data-field="vittorie" class="mg-n">Vittorie</th><th data-field="podi" class="mg-n">Podi</th><th data-field="ritiri" class="mg-n">Ritiri</th></tr></thead>
-        <tbody data-draw="tb_pilota"></tbody>
-      </table>
+    <section class="mg-card mg-sec" id="costruttori" data-embeddable>
+      <h2 class="mg-disp">Vittorie per costruttore, stagione per stagione</h2>
+      <p class="mg-sub">Ogni barra è una stagione, divisa per marca vincitrice.</p>
+      <div class="mg-chart" data-draw="ch_costr" data-source="vittorie_costruttori"></div>
+    </section>
+
+    <section class="mg-card mg-sec" id="piloti" data-embeddable>
+      <h2 class="mg-disp">Piloti più vincenti</h2>
+      <p class="mg-sub">I primi 15 del periodo. Tocca una barra per aprire la scheda del pilota.</p>
+      <div class="mg-chart" data-draw="ch_piloti" data-source="classifica_piloti"></div>
+    </section>
+  </section>
+
+  <!-- ============ PILOTA ============ -->
+  <section class="mg-pane" id="tab-pilota" role="tabpanel" hidden>
+    <section class="mg-card mg-sec" id="scheda-pilota" data-embeddable>
+      <h2 class="mg-disp">Scheda pilota</h2>
+      <div class="mg-pick">
+        <label>Pilota<select class="dash-select" data-draw="sel_pilota" aria-label="Pilota"></select></label>
+      </div>
+      <div class="mg-kpi">
+        <div class="mg-card"><p class="mg-lab">Gare disputate</p><div class="mg-big"><span data-draw="p_gare" data-source="pilota_riepilogo" data-field="gare" data-row="0" class="dash-skeleton">—</span></div></div>
+        <div class="mg-card"><p class="mg-lab">Vittorie</p><div class="mg-big"><span data-draw="p_vitt" data-source="pilota_riepilogo" data-field="vittorie" data-row="0" class="dash-skeleton">—</span></div></div>
+        <div class="mg-card"><p class="mg-lab">Podi</p><div class="mg-big"><span data-draw="p_podi" data-source="pilota_riepilogo" data-field="podi" data-row="0" class="dash-skeleton">—</span></div></div>
+        <div class="mg-card"><p class="mg-lab">Titoli mondiali</p><div class="mg-big"><span data-draw="p_titoli" data-source="pilota_riepilogo" data-field="titoli" data-row="0" class="dash-skeleton">—</span></div></div>
+      </div>
+      <h2 class="mg-disp" style="margin-top:var(--cds-gap-lg)">Punti per stagione e posizione nel mondiale</h2>
+      <div class="mg-chart mg-short" data-draw="ch_pilota" data-source="pilota_stagioni"></div>
+      <div class="mg-tw">
+        <table data-source="pilota_stagioni" data-row-key="anno" aria-label="Stagioni del pilota">
+          <thead><tr><th data-field="anno">Anno</th><th data-field="costruttore">Moto</th><th data-field="team">Team</th><th data-field="posizione" class="mg-n">Mondiale</th><th data-field="punti" class="mg-n">Punti</th><th data-field="gare" class="mg-n">Gare</th><th data-field="vittorie" class="mg-n">Vittorie</th><th data-field="podi" class="mg-n">Podi</th><th data-field="ritiri" class="mg-n">Ritiri</th></tr></thead>
+          <tbody data-draw="tb_pilota"></tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+
+  <!-- ============ VARIE ============ -->
+  <section class="mg-pane" id="tab-varie" role="tabpanel" hidden>
+    <section id="record" data-embeddable>
+      <h2 class="mg-disp">Record del periodo</h2>
+      <p class="mg-sub" style="margin-bottom:12px">Nelle stagioni e nel tipo di gara scelti.</p>
+      <div class="mg-record" data-draw="v_record" data-source="record"></div>
+    </section>
+    <div class="mg-two">
+      <section class="mg-card mg-sec" id="nazioni" data-embeddable>
+        <h2 class="mg-disp">Vittorie per nazione</h2>
+        <p class="mg-sub">Successi dei piloti di ogni paese.</p>
+        <div class="mg-chart mg-short" data-draw="ch_nazioni" data-source="nazioni"></div>
+      </section>
+      <section class="mg-card mg-sec" id="vincitori-stagione" data-embeddable>
+        <h2 class="mg-disp">Vincitori diversi per stagione</h2>
+        <p class="mg-sub">Quanti piloti hanno vinto almeno una volta in ogni stagione.</p>
+        <div class="mg-chart mg-short" data-draw="ch_vincitori" data-source="vincitori_stagione"></div>
+      </section>
     </div>
   </section>
 
   <details id="note">
     <summary>Note sui dati</summary>
-    <p>Vittorie, podi e gare contano solo il tipo di gara scelto nel filtro; punti, titoli e posizione nel mondiale sommano sempre gare e sprint (le sprint esistono dal 2023). Una gara interrotta e ripartita conta con la classifica della seconda parte.</p>
-    <p>Per 8 gare motogp.com non pubblica la classifica in PDF: Rio e Pacific 2002, Mugello, Rio e Pacific 2003, Rio 2004, Laguna Seca 2008 e Mugello 2014. Sono ricostruite dalla classifica mondiale di fine stagione, che riporta i punti di ogni pilota GP per GP: dai punti si ricava l’ordine dei primi 15, mentre mancano chi è arrivato oltre il 15° posto e i ritirati. La gara d’Australia 2026 non c’è perché è stata cancellata per maltempo; si è corsa solo la sprint.</p>
+    <p>Nell’albo d’oro, nella scheda pilota e nelle varie, vittorie, podi e gare contano solo il tipo di gara scelto nel filtro; punti, titoli e posizione nel mondiale sommano sempre gare e sprint (le sprint esistono dal 2023). Una gara interrotta e ripartita conta con la classifica della seconda parte. La classifica costruttori segue la regola ufficiale: in ogni gara conta il pilota meglio piazzato di ogni marca.</p>
+    <p>Per 8 gare motogp.com non pubblica la classifica in PDF: Rio e Pacific 2002, Mugello, Rio e Pacific 2003, Rio 2004, Laguna Seca 2008 e Mugello 2014. Sono ricostruite dalla classifica mondiale di fine stagione, che riporta i punti di ogni pilota GP per GP: dai punti si ricava l’ordine dei primi 15, mentre mancano chi è arrivato oltre il 15° posto, i ritirati e i tempi. La gara d’Australia 2026 non c’è perché è stata cancellata per maltempo; si è corsa solo la sprint.</p>
   </details>
   <footer class="mg-foot">
-    <p>Pagina non ufficiale, non collegata a MotoGP™ né a Dorna Sports. Dati elaborati dalle classifiche in PDF pubblicate su motogp.com, aggiornati al 18 dicembre 2026. Font Archivo (licenza SIL OFL), grafici con D3.</p>
+    <p>Pagina non ufficiale, non collegata a MotoGP™ né a Dorna Sports. Dati elaborati dalle classifiche in PDF pubblicate su motogp.com, aggiornati al 19 dicembre 2026. Font Archivo (licenza SIL OFL), grafici con D3.</p>
   </footer>
   </div>
 </div>
 
 <script>
-  // ---- calcoli: ognuno filtra le righe secondo i filtri della pagina ----
+  // ---------- utilità comuni ----------
+  window.mgp = {
+    fmt: d3.format(','),
+    ultimoAnno(righe) { return d3.max(righe, (r) => +r.anno); },
+    testo(el, id, campo, f) {
+      const d = dash.data(id);
+      if (d.status !== 'loading') el.classList.remove('dash-skeleton');
+      if (d.status !== 'ok' || !d.data || !d.data[0]) { el.textContent = d.status === 'error' ? 'errore' : '—'; return; }
+      const v = d.data[0][campo];
+      el.textContent = f ? f(v) : (typeof v === 'number' ? mgp.fmt(v) : String(v ?? '—'));
+    },
+    errore(el, msg) { el.replaceChildren(); const p = document.createElement('p'); p.className = 'mg-err'; p.textContent = msg; el.append(p); },
+    attesa(el) { el.replaceChildren(); el.textContent = '—'; },
+    riga(tb, celle, cls) {
+      const tr = tb.insertRow(); if (cls) tr.className = cls;
+      celle.forEach(([v, c]) => { const td = tr.insertCell(); td.textContent = v === null || v === undefined || v === '' ? '' : String(v); if (c) td.className = c; });
+      return tr;
+    },
+    vuota(tb, n, d, msg) {
+      tb.replaceChildren(); const tr = tb.insertRow(), td = tr.insertCell(); td.colSpan = n;
+      td.textContent = d.status === 'error' ? msg : '—';
+    },
+    tip(el) {
+      let t = el.querySelector('.mg-tip');
+      if (!t) { t = document.createElement('div'); t.className = 'mg-tip'; t.hidden = true; el.append(t); }
+      return {
+        show(ev, righe) {
+          t.replaceChildren(...righe.map(([b, s]) => { const d = document.createElement('div'); if (b) { const x = document.createElement('b'); x.textContent = b; d.append(x, ' '); } d.append(s); return d; }));
+          t.hidden = false;
+          const r = el.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight;
+          let x = ev.clientX - r.left + 12, y = ev.clientY - r.top - h - 8;
+          if (x + w > r.width) x = Math.max(0, ev.clientX - r.left - w - 12);
+          if (y < 0) y = ev.clientY - r.top + 16;
+          t.style.left = x + 'px'; t.style.top = y + 'px';
+        },
+        hide() { t.hidden = true; },
+      };
+    },
+    livree: { Ducati: '#ef0000', Honda: '#ff7a1a', Yamaha: '#2d6ff0', KTM: '#ffb000', Aprilia: '#9b5cf6', Suzuki: '#22b8e6', Kawasaki: '#3ccf6e' },
+    asseX(svg, x, H, m, W, valori) {
+      const passo = Math.ceil(valori.length / Math.max(1, Math.floor((W - m.l) / 42)));
+      svg.append('g').attr('transform', `translate(0,${H - m.b})`)
+        .call(d3.axisBottom(x).tickValues(valori.filter((_, i) => i % passo === 0)).tickFormat((v) => (W < 520 && /^\d{4}$/.test(v) ? "'" + String(v).slice(2) : v)).tickSizeOuter(0));
+    },
+  };
+</script>
+
+<script>
+  // ---------- calcoli: scheda Mondiale ----------
+  dash.calc('mondiale', {
+    inputs: ['risultati'],
+    title: 'Classifica piloti della stagione',
+    description: 'Punti di gare e sprint di ogni pilota nella stagione scelta (di partenza l’ultima), con vittorie e podi in gara e distacco dal primo.',
+    fn: (risultati) => {
+      const ultimo = d3.max(risultati, (r) => +r.anno);
+      const anno = Number(dash.params().stagione) || ultimo;
+      const m = new Map();
+      risultati.filter((r) => +r.anno === anno).forEach((r) => {
+        const x = m.get(r.pilota) || { pilota: r.pilota, nazione: r.nazione, team: r.team, costruttore: r.costruttore, punti: 0, vittorie: 0, podi: 0 };
+        x.punti += +r.punti || 0; if (r.team) { x.team = r.team; x.costruttore = r.costruttore; }
+        if (r.sessione === 'RAC' && r.pos === '1') x.vittorie++;
+        if (r.sessione === 'RAC' && r.pos && +r.pos <= 3) x.podi++;
+        m.set(r.pilota, x);
+      });
+      const cl = [...m.values()].sort((a, b) => b.punti - a.punti || b.vittorie - a.vittorie);
+      return cl.map((x, i) => ({ ...x, anno, pos: i + 1, distacco: i ? cl[0].punti - x.punti : 0 }));
+    },
+  });
+
+  dash.calc('mondiale_info', {
+    inputs: ['mondiale', 'risultati'],
+    title: 'Riepilogo della stagione',
+    description: 'Chi guida la classifica, con quanti punti e su chi, e quanti GP si sono corsi.',
+    fn: (mondiale, risultati) => {
+      const t = mondiale[0], s = mondiale[1];
+      if (!t) return [{ anno: '', campione: '', punti: 0, margine: 0, secondo: '', eventi: 0, vittorie: 0, costruttore: '' }];
+      const eventi = new Set(risultati.filter((r) => +r.anno === t.anno).map((r) => r.gp)).size;
+      return [{ anno: t.anno, campione: t.pilota, costruttore: t.costruttore, punti: t.punti, vittorie: t.vittorie,
+                secondo: s ? s.pilota : '', margine: s ? t.punti - s.punti : 0, eventi }];
+    },
+  });
+
+  dash.calc('costruttori_mondiale', {
+    inputs: ['risultati', 'mondiale'],
+    title: 'Classifica costruttori della stagione',
+    description: 'In ogni gara e sprint ogni marca prende i punti del suo pilota meglio piazzato.',
+    fn: (risultati, mondiale) => {
+      const anno = mondiale[0] ? mondiale[0].anno : 0;
+      const best = new Map(), vitt = new Map();
+      risultati.filter((r) => +r.anno === anno && r.costruttore).forEach((r) => {
+        const k = r.gp + '|' + r.sessione + '|' + r.costruttore;
+        best.set(k, Math.max(best.get(k) || 0, +r.punti || 0));
+        if (r.sessione === 'RAC' && r.pos === '1') vitt.set(r.costruttore, (vitt.get(r.costruttore) || 0) + 1);
+      });
+      const tot = new Map();
+      best.forEach((v, k) => { const c = k.split('|')[2]; tot.set(c, (tot.get(c) || 0) + v); });
+      return [...tot].sort((a, b) => b[1] - a[1]).map(([costruttore, punti], i) => ({ pos: i + 1, costruttore, punti, vittorie: vitt.get(costruttore) || 0 }));
+    },
+  });
+
+  dash.calc('team_mondiale', {
+    inputs: ['risultati', 'mondiale'],
+    title: 'Classifica team della stagione',
+    description: 'Somma dei punti di gare e sprint dei piloti di ogni squadra.',
+    fn: (risultati, mondiale) => {
+      const anno = mondiale[0] ? mondiale[0].anno : 0;
+      const tot = new Map();
+      risultati.filter((r) => +r.anno === anno && r.team).forEach((r) => tot.set(r.team, (tot.get(r.team) || 0) + (+r.punti || 0)));
+      return [...tot].sort((a, b) => b[1] - a[1]).filter((x) => x[1] > 0).map(([team, punti], i) => ({ pos: i + 1, team, punti }));
+    },
+  });
+
+  dash.calc('progressione', {
+    inputs: ['risultati', 'mondiale'],
+    title: 'Punti accumulati GP dopo GP',
+    description: 'Per i primi cinque della classifica, i punti totali dopo ogni GP della stagione (gara e sprint insieme).',
+    fn: (risultati, mondiale) => {
+      if (!mondiale[0]) return [];
+      const anno = mondiale[0].anno, top = mondiale.slice(0, 5).map((x) => x.pilota);
+      const righe = risultati.filter((r) => +r.anno === anno);
+      const ordine = [...d3.rollup(righe, (v) => d3.min(v, (r) => r.data), (r) => r.gp)].sort((a, b) => a[1].localeCompare(b[1])).map((x) => x[0]);
+      const out = [];
+      top.forEach((p) => {
+        let somma = 0;
+        ordine.forEach((gp, i) => {
+          somma += d3.sum(righe.filter((r) => r.gp === gp && r.pilota === p), (r) => +r.punti || 0);
+          out.push({ n: i + 1, gp, pilota: p, punti: somma });
+        });
+      });
+      return out;
+    },
+  });
+
+  // ---------- calcoli: scheda Gara ----------
+  dash.calc('gara', {
+    inputs: ['risultati'],
+    title: 'Classifica della gara scelta',
+    description: 'Ordine d’arrivo della gara o sprint scelta (di partenza l’ultima corsa), con ritirati in fondo.',
+    fn: (risultati) => {
+      const p = dash.params();
+      const ultimo = d3.max(risultati, (r) => +r.anno);
+      const anno = Number(p.g_anno) || ultimo;
+      const righe = risultati.filter((r) => +r.anno === anno);
+      const eventi = [...d3.rollup(righe, (v) => d3.min(v, (r) => r.data), (r) => r.gp)].sort((a, b) => a[1].localeCompare(b[1])).map((x) => x[0]);
+      let gp = eventi.includes(p.g_gp) ? p.g_gp : eventi[eventi.length - 1];
+      const sess = new Set(righe.filter((r) => r.gp === gp).map((r) => r.sessione));
+      const ses = sess.has(p.g_ses || 'RAC') ? (p.g_ses || 'RAC') : [...sess][0];
+      return righe.filter((r) => r.gp === gp && r.sessione === ses)
+        .map((r) => ({ anno, gp, nome_gp: r.nome_gp, data: r.data, sessione: ses, giri: r.giri, pista: r.pista, fonte: r.fonte,
+                       pos: r.pos ? +r.pos : '', numero: r.numero ? +r.numero : '', pilota: r.pilota, nazione: r.nazione, team: r.team,
+                       costruttore: r.costruttore, punti: +r.punti || 0, tempo: r.tempo, distacco: r.distacco, kmh: r.kmh ? +r.kmh : '', stato: r.stato }))
+        .sort((a, b) => (a.pos || 99) - (b.pos || 99));
+    },
+  });
+
+  dash.calc('gara_info', {
+    inputs: ['gara'],
+    title: 'Dati della gara scelta',
+    description: 'Nome, data, giri, condizioni della pista e numero di piloti partiti e classificati.',
+    fn: (gara) => {
+      const g = gara[0];
+      if (!g) return [{ nome_gp: '', data: '', sessione_nome: '', giri: '', pista: '', classificati: 0, partenti: 0, fonte: '' }];
+      return [{ anno: g.anno, gp: g.gp, nome_gp: g.nome_gp, data: g.data, sessione: g.sessione,
+                sessione_nome: g.sessione === 'SPR' ? 'Sprint' : 'Gara', giri: g.giri || '—', pista: g.pista === 'Wet' ? 'Bagnata' : g.pista === 'Dry' ? 'Asciutta' : '—',
+                classificati: gara.filter((x) => x.stato === 'classificato').length,
+                partenti: gara.filter((x) => x.stato !== 'non partito').length, fonte: g.fonte }];
+    },
+  });
+
+  // ---------- calcoli: Albo d'oro, Pilota, Varie (filtri del periodo) ----------
   dash.calc('riepilogo', {
     inputs: ['risultati'],
     title: 'Riepilogo del periodo',
     description: 'Gare, vincitori diversi e pilota e costruttore con più vittorie, nelle stagioni e nel tipo di gara scelti.',
     fn: (risultati) => {
       const p = dash.params(), da = Number(p.da ?? 2002), a = Number(p.a ?? 2026), tipo = p.tipo ?? 'RAC';
-      const righe = risultati.filter((r) => +r.anno >= da && +r.anno <= a && (tipo === 'tutte' || r.sessione === tipo));
-      const vinte = righe.filter((r) => r.pos === '1');
+      const vinte = risultati.filter((r) => r.pos === '1' && +r.anno >= da && +r.anno <= a && (tipo === 'tutte' || r.sessione === tipo));
       const conta = (campo) => { const m = new Map(); vinte.forEach((r) => m.set(r[campo], (m.get(r[campo]) || 0) + 1)); return [...m].sort((x, y) => y[1] - x[1]); };
       const piloti = conta('pilota'), costr = conta('costruttore');
-      return [{
-        primo_anno: da, ultimo_anno: a, gare: vinte.length, vincitori: piloti.length,
-        pilota_top: piloti[0]?.[0] ?? '', vittorie_pilota_top: piloti[0]?.[1] ?? 0,
-        costruttore_top: costr[0]?.[0] ?? '', vittorie_costruttore_top: costr[0]?.[1] ?? 0,
-      }];
+      return [{ primo_anno: da, ultimo_anno: a, gare: vinte.length, vincitori: piloti.length,
+                pilota_top: piloti[0]?.[0] ?? '', vittorie_pilota_top: piloti[0]?.[1] ?? 0,
+                costruttore_top: costr[0]?.[0] ?? '', vittorie_costruttore_top: costr[0]?.[1] ?? 0 }];
     },
   });
 
@@ -240,8 +554,7 @@
         if (r.pos !== '1' || +r.anno < da || +r.anno > a || (tipo !== 'tutte' && r.sessione !== tipo)) return;
         const k = r.anno + '|' + r.costruttore; m.set(k, (m.get(k) || 0) + 1);
       });
-      return [...m].map(([k, v]) => ({ anno: +k.split('|')[0], costruttore: k.split('|')[1], vittorie: v }))
-        .sort((x, y) => x.anno - y.anno || y.vittorie - x.vittorie);
+      return [...m].map(([k, v]) => ({ anno: +k.split('|')[0], costruttore: k.split('|')[1], vittorie: v })).sort((x, y) => x.anno - y.anno || y.vittorie - x.vittorie);
     },
   });
 
@@ -278,13 +591,13 @@
         const x = m.get(r.pilota) || { punti: 0, vittorie: 0, moto: new Map() };
         x.punti += +r.punti || 0;
         if (r.pos === '1' && r.sessione === 'RAC') x.vittorie++;
-        x.moto.set(r.costruttore, (x.moto.get(r.costruttore) || 0) + 1);
+        if (r.costruttore) x.moto.set(r.costruttore, (x.moto.get(r.costruttore) || 0) + 1);
         m.set(r.pilota, x);
       });
       return [...anni].map(([anno, m]) => {
         const c = [...m].sort((x, y) => y[1].punti - x[1].punti);
         const [nome, v] = c[0];
-        return { anno: +anno, campione: nome, costruttore: [...v.moto].sort((x, y) => y[1] - x[1])[0][0],
+        return { anno: +anno, campione: nome, costruttore: ([...v.moto].sort((x, y) => y[1] - x[1])[0] || [''])[0],
                  punti: v.punti, vittorie: v.vittorie, distacco: c[1] ? v.punti - c[1][1].punti : 0 };
       }).sort((x, y) => y.anno - x.anno);
     },
@@ -303,7 +616,7 @@
         const t = punti.get(r.anno) || new Map(); t.set(r.pilota, (t.get(r.pilota) || 0) + (+r.punti || 0)); punti.set(r.anno, t);
         if (r.pilota !== nome) return;
         const x = mio.get(r.anno) || { anno: +r.anno, costruttore: r.costruttore, team: r.team, gare: 0, vittorie: 0, podi: 0, ritiri: 0 };
-        x.costruttore = r.costruttore; x.team = r.team;
+        if (r.team) { x.costruttore = r.costruttore; x.team = r.team; }
         if (tipo === 'tutte' || r.sessione === tipo) {
           x.gare++;
           if (r.pos === '1') x.vittorie++;
@@ -326,80 +639,139 @@
     fn: (pilota_stagioni) => {
       const s = pilota_stagioni || [];
       const somma = (c) => s.reduce((t, x) => t + x[c], 0);
-      return [{ pilota: s[0]?.pilota ?? '', gare: somma('gare'), vittorie: somma('vittorie'), podi: somma('podi'),
-                titoli: s.filter((x) => x.posizione === 1).length }];
+      return [{ pilota: s[0]?.pilota ?? '', gare: somma('gare'), vittorie: somma('vittorie'), podi: somma('podi'), titoli: s.filter((x) => x.posizione === 1).length }];
     },
   });
 
-  // ---- utilità condivise per i disegni ----
-  window.mgp = {
-    fmt: d3.format(','),
-    stato(id) { return dash.data(id); },
-    // scrive un valore semplice in un elemento; rimette il trattino finché i dati non ci sono
-    testo(el, id, campo, f) {
-      const d = dash.data(id);
-      if (d.status !== 'loading') el.classList.remove('dash-skeleton');
-      if (d.status !== 'ok' || !d.data || !d.data[0]) { el.textContent = d.status === 'error' ? 'errore' : '—'; return; }
-      const v = d.data[0][campo];
-      el.textContent = f ? f(v) : (typeof v === 'number' ? mgp.fmt(v) : String(v));
+  dash.calc('nazioni', {
+    inputs: ['risultati'],
+    title: 'Vittorie per nazione',
+    description: 'Vittorie dei piloti di ogni paese e quanti piloti diversi hanno vinto, nel periodo e tipo di gara scelti.',
+    fn: (risultati) => {
+      const p = dash.params(), da = Number(p.da ?? 2002), a = Number(p.a ?? 2026), tipo = p.tipo ?? 'RAC';
+      const m = new Map();
+      risultati.forEach((r) => {
+        if (r.pos !== '1' || +r.anno < da || +r.anno > a || (tipo !== 'tutte' && r.sessione !== tipo)) return;
+        const x = m.get(r.nazione) || { nazione: r.nazione, vittorie: 0, piloti: new Set() };
+        x.vittorie++; x.piloti.add(r.pilota); m.set(r.nazione, x);
+      });
+      return [...m.values()].map((x) => ({ nazione: x.nazione, vittorie: x.vittorie, piloti_vincenti: x.piloti.size })).sort((a, b) => b.vittorie - a.vittorie);
     },
-    errore(el, msg) { el.replaceChildren(); const p = document.createElement('p'); p.className = 'mg-err'; p.textContent = msg; el.append(p); },
-    attesa(el) { el.replaceChildren(); el.textContent = '—'; },
-    tip(el) {
-      let t = el.querySelector('.mg-tip');
-      if (!t) { t = document.createElement('div'); t.className = 'mg-tip'; t.hidden = true; el.append(t); }
-      return {
-        show(ev, righe) {
-          t.replaceChildren(...righe.map(([b, s]) => { const d = document.createElement('div'); if (b) { const x = document.createElement('b'); x.textContent = b; d.append(x, ' '); } d.append(s); return d; }));
-          t.hidden = false;
-          const r = el.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight;
-          let x = ev.clientX - r.left + 12, y = ev.clientY - r.top - h - 8;
-          if (x + w > r.width) x = Math.max(0, ev.clientX - r.left - w - 12);
-          if (y < 0) y = ev.clientY - r.top + 16;
-          t.style.left = x + 'px'; t.style.top = y + 'px';
-        },
-        hide() { t.hidden = true; },
+  });
+
+  dash.calc('vincitori_stagione', {
+    inputs: ['risultati'],
+    title: 'Vincitori diversi per stagione',
+    description: 'In ogni stagione del periodo, quanti piloti diversi hanno vinto e su quante gare.',
+    fn: (risultati) => {
+      const p = dash.params(), da = Number(p.da ?? 2002), a = Number(p.a ?? 2026), tipo = p.tipo ?? 'RAC';
+      const m = new Map();
+      risultati.forEach((r) => {
+        if (r.pos !== '1' || +r.anno < da || +r.anno > a || (tipo !== 'tutte' && r.sessione !== tipo)) return;
+        const x = m.get(r.anno) || { anno: +r.anno, piloti: new Set(), gare: 0 };
+        x.gare++; x.piloti.add(r.pilota); m.set(r.anno, x);
+      });
+      return [...m.values()].map((x) => ({ anno: x.anno, vincitori: x.piloti.size, gare: x.gare })).sort((a, b) => a.anno - b.anno);
+    },
+  });
+
+  dash.calc('record', {
+    inputs: ['risultati'],
+    title: 'Record del periodo',
+    description: 'Più vittorie, podi e punti in una stagione, serie di vittorie consecutive più lunga e stagione con più vincitori diversi.',
+    fn: (risultati) => {
+      const p = dash.params(), da = Number(p.da ?? 2002), a = Number(p.a ?? 2026), tipo = p.tipo ?? 'RAC';
+      const righe = risultati.filter((r) => +r.anno >= da && +r.anno <= a && (tipo === 'tutte' || r.sessione === tipo));
+      const out = [];
+      const max = (mappa, voce, unita) => {
+        let best = null; mappa.forEach((v, k) => { if (!best || v > best[1]) best = [k, v]; });
+        if (best) { const [pil, anno] = best[0].split('|'); out.push({ voce, valore: best[1], chi: pil, dove: anno ? `stagione ${anno}` : unita }); }
       };
+      const vs = new Map(), ps = new Map(), pt = new Map();
+      righe.forEach((r) => {
+        const k = r.pilota + '|' + r.anno;
+        if (r.pos === '1') vs.set(k, (vs.get(k) || 0) + 1);
+        if (r.pos && +r.pos <= 3) ps.set(k, (ps.get(k) || 0) + 1);
+      });
+      risultati.filter((r) => +r.anno >= da && +r.anno <= a).forEach((r) => { const k = r.pilota + '|' + r.anno; pt.set(k, (pt.get(k) || 0) + (+r.punti || 0)); });
+      max(vs, 'Più vittorie in una stagione');
+      max(ps, 'Più podi in una stagione');
+      max(pt, 'Più punti in una stagione (gare + sprint)');
+      // serie di vittorie consecutive
+      const gare = [...d3.group(righe, (r) => r.anno + '|' + r.gp + '|' + r.sessione)].map(([k, v]) => ({ data: v[0].data + (v[0].sessione === 'RAC' ? 'b' : 'a'), vinc: (v.find((r) => r.pos === '1') || {}).pilota, anno: v[0].anno }))
+        .sort((x, y) => x.data.localeCompare(y.data));
+      let serie = { n: 0 }, cur = { chi: null, n: 0, da: '' };
+      gare.forEach((g) => {
+        if (g.vinc && g.vinc === cur.chi) cur.n++; else cur = { chi: g.vinc, n: 1, da: g.anno };
+        if (cur.n > serie.n) serie = { ...cur, a: g.anno };
+      });
+      if (serie.n) out.push({ voce: 'Vittorie consecutive', valore: serie.n, chi: serie.chi, dove: serie.da === serie.a ? `stagione ${serie.da}` : `${serie.da}–${serie.a}` });
+      const vd = new Map();
+      righe.filter((r) => r.pos === '1').forEach((r) => { if (!vd.has(r.anno)) vd.set(r.anno, new Set()); vd.get(r.anno).add(r.pilota); });
+      let bestA = null; vd.forEach((s, k) => { if (!bestA || s.size > bestA[1]) bestA = [k, s.size]; });
+      if (bestA) out.push({ voce: 'Più vincitori diversi in una stagione', valore: bestA[1], chi: `stagione ${bestA[0]}`, dove: '' });
+      const vinte = new Map();
+      righe.filter((r) => r.pos === '1').forEach((r) => vinte.set(r.pilota, (vinte.get(r.pilota) || 0) + 1));
+      const tot = new Map();
+      righe.forEach((r) => tot.set(r.pilota, (tot.get(r.pilota) || 0) + 1));
+      let bestP = null; vinte.forEach((v, k) => { const q = v / tot.get(k); if (tot.get(k) >= 30 && (!bestP || q > bestP[1])) bestP = [k, q]; });
+      if (bestP) out.push({ voce: 'Percentuale di vittorie (almeno 30 gare)', valore: Math.round(bestP[1] * 1000) / 10, chi: bestP[0], dove: `${vinte.get(bestP[0])} su ${tot.get(bestP[0])}` });
+      return out;
     },
-  };
+  });
 </script>
 
 <script>
-  // ---- frase di sintesi e numeri principali ----
-  const campi = { da_txt: 'primo_anno', a_txt: 'ultimo_anno', top_pil_txt: 'pilota_top', top_pil_n_txt: 'vittorie_pilota_top',
-    gare_txt: 'gare', top_cos_txt: 'costruttore_top', top_cos_n_txt: 'vittorie_costruttore_top',
-    k_gare: 'gare', k_vinc: 'vincitori', k_pil: 'pilota_top', k_pil_n: 'vittorie_pilota_top', k_cos: 'costruttore_top', k_cos_n: 'vittorie_costruttore_top' };
-  Object.entries(campi).forEach(([nome, campo]) => {
-    dash.draw(nome, (el) => mgp.testo(el, 'riepilogo', campo, campo.endsWith('anno') ? String : null));
+  // ---------- schede e filtri ----------
+  const SCHEDE = ['mondiale', 'gara', 'albo', 'pilota', 'varie'];
+  dash.onData(() => {
+    const s = SCHEDE.includes(dash.params().scheda) ? dash.params().scheda : 'mondiale';
+    document.querySelectorAll('.mg-pane').forEach((p) => { p.hidden = p.id !== 'tab-' + s; });
+    document.querySelectorAll('.mg-tab').forEach((b) => { b.setAttribute('aria-selected', String(b.dataset.tab === s)); b.tabIndex = b.dataset.tab === s ? 0 : -1; });
+    document.querySelectorAll('#filtri').forEach((f) => { f.hidden = !['albo', 'pilota', 'varie'].includes(s); });
   });
-  const campiP = { p_gare: 'gare', p_vitt: 'vittorie', p_podi: 'podi', p_titoli: 'titoli' };
-  Object.entries(campiP).forEach(([nome, campo]) => dash.draw(nome, (el) => mgp.testo(el, 'pilota_riepilogo', campo)));
+  document.querySelectorAll('.mg-tab').forEach((b) => b.addEventListener('click', () => { dash.setParams({ scheda: b.dataset.tab }); dash.setLink('tab-' + b.dataset.tab); }));
+  document.querySelectorAll('#azzera').forEach((b) => b.addEventListener('click', () => dash.setParams({ da: 2002, a: 2026, tipo: 'RAC', pilota: '' })));
 
-  // ---- filtri ----
   function anni() {
     const d = dash.data('risultati');
-    if (d.status !== 'ok') return [];
-    return [...new Set(d.data.map((r) => +r.anno))].sort((x, y) => x - y);
+    return d.status === 'ok' ? [...new Set(d.data.map((r) => +r.anno))].sort((x, y) => x - y) : [];
   }
-  dash.draw('sel_da', (sel) => {
-    const p = dash.params(), lista = anni();
-    sel.replaceChildren(...lista.map((y) => new Option(String(y), String(y))));
-    sel.value = String(p.da ?? lista[0] ?? '');
-    sel.onchange = () => { const v = +sel.value, a = +(dash.params().a ?? 9999); dash.setParams(v > a ? { da: v, a: v } : { da: v }); };
-  });
-  dash.draw('sel_a', (sel) => {
-    const p = dash.params(), lista = anni();
-    sel.replaceChildren(...lista.map((y) => new Option(String(y), String(y))));
-    sel.value = String(p.a ?? lista[lista.length - 1] ?? '');
-    sel.onchange = () => { const v = +sel.value, da = +(dash.params().da ?? 0); dash.setParams(v < da ? { a: v, da: v } : { a: v }); };
-  });
+  const opzioniAnni = (sel, valore, decrescente) => {
+    const l = anni(); if (decrescente) l.reverse();
+    sel.replaceChildren(...l.map((y) => new Option(String(y), String(y))));
+    sel.value = String(valore || (decrescente ? l[0] : '') || '');
+  };
+  dash.draw('sel_da', (sel) => { opzioniAnni(sel, dash.params().da ?? 2002); sel.onchange = () => { const v = +sel.value, a = +(dash.params().a ?? 9999); dash.setParams(v > a ? { da: v, a: v } : { da: v }); }; });
+  dash.draw('sel_a', (sel) => { opzioniAnni(sel, dash.params().a ?? 2026); sel.onchange = () => { const v = +sel.value, da = +(dash.params().da ?? 0); dash.setParams(v < da ? { a: v, da: v } : { a: v }); }; });
   dash.draw('sel_tipo', (sel) => {
     if (!sel.options.length) sel.replaceChildren(new Option('Gare', 'RAC'), new Option('Sprint', 'SPR'), new Option('Gare e sprint', 'tutte'));
     sel.value = dash.params().tipo ?? 'RAC';
     sel.onchange = () => dash.setParams({ tipo: sel.value });
   });
-  document.querySelectorAll('#azzera').forEach((b) => b.addEventListener('click', () => dash.resetParams()));
-
+  dash.draw('sel_stagione', (sel) => { opzioniAnni(sel, dash.params().stagione, true); sel.onchange = () => dash.setParams({ stagione: +sel.value }); });
+  dash.draw('sel_g_anno', (sel) => {
+    const g = dash.data('gara_info');
+    opzioniAnni(sel, g.status === 'ok' && g.data[0] ? g.data[0].anno : dash.params().g_anno, true);
+    sel.onchange = () => dash.setParams({ g_anno: +sel.value, g_gp: '' });
+  });
+  dash.draw('sel_g_gp', (sel) => {
+    const d = dash.data('risultati'), g = dash.data('gara_info');
+    if (d.status !== 'ok' || g.status !== 'ok' || !g.data[0]) { sel.replaceChildren(new Option('—', '')); return; }
+    const anno = g.data[0].anno;
+    const ev = [...d3.rollup(d.data.filter((r) => +r.anno === anno), (v) => ({ data: d3.min(v, (r) => r.data), nome: v[0].nome_gp }), (r) => r.gp)].sort((a, b) => a[1].data.localeCompare(b[1].data));
+    sel.replaceChildren(...ev.map(([gp, x], i) => new Option(`${i + 1}. ${gp} · ${x.nome}`, gp)));
+    sel.value = g.data[0].gp;
+    sel.onchange = () => dash.setParams({ g_gp: sel.value });
+  });
+  dash.draw('sel_g_ses', (sel) => {
+    const d = dash.data('risultati'), g = dash.data('gara_info');
+    if (d.status !== 'ok' || g.status !== 'ok' || !g.data[0]) { sel.replaceChildren(new Option('—', '')); return; }
+    const s = new Set(d.data.filter((r) => +r.anno === g.data[0].anno && r.gp === g.data[0].gp).map((r) => r.sessione));
+    sel.replaceChildren(...['RAC', 'SPR'].filter((x) => s.has(x)).map((x) => new Option(x === 'RAC' ? 'Gara' : 'Sprint', x)));
+    sel.value = g.data[0].sessione;
+    sel.onchange = () => dash.setParams({ g_ses: sel.value });
+  });
   dash.draw('sel_pilota', (sel) => {
     const d = dash.data('classifica_piloti'), r = dash.data('riepilogo');
     if (d.status !== 'ok' || !d.data) { sel.replaceChildren(new Option('—', '')); return; }
@@ -410,10 +782,129 @@
     sel.value = scelto;
     sel.onchange = () => dash.setParams({ pilota: sel.value });
   });
+
+  // ---------- numeri singoli ----------
+  const testi = {
+    m_anno: ['mondiale_info', 'anno', String], m_camp: ['mondiale_info', 'campione'], m_punti: ['mondiale_info', 'punti'], m_margine: ['mondiale_info', 'margine'],
+    m_secondo: ['mondiale_info', 'secondo'], m_gare: ['mondiale_info', 'eventi'], mk_camp: ['mondiale_info', 'campione'], mk_moto: ['mondiale_info', 'costruttore'],
+    mk_punti: ['mondiale_info', 'punti'], mk_vitt: ['mondiale_info', 'vittorie'], mk_gp: ['mondiale_info', 'eventi'],
+    g_nome: ['gara_info', 'nome_gp'], g_data: ['gara_info', 'data', (v) => (v ? d3.utcFormat('%d/%m/%Y')(new Date(v + 'T00:00:00Z')) : '—')], g_ses: ['gara_info', 'sessione_nome'],
+    g_giri: ['gara_info', 'giri'], g_pista: ['gara_info', 'pista'], g_class: ['gara_info', 'classificati'], g_part: ['gara_info', 'partenti'],
+    da_txt: ['riepilogo', 'primo_anno', String], a_txt: ['riepilogo', 'ultimo_anno', String], top_pil_txt: ['riepilogo', 'pilota_top'], top_pil_n_txt: ['riepilogo', 'vittorie_pilota_top'],
+    gare_txt: ['riepilogo', 'gare'], top_cos_txt: ['riepilogo', 'costruttore_top'], top_cos_n_txt: ['riepilogo', 'vittorie_costruttore_top'],
+    k_gare: ['riepilogo', 'gare'], k_vinc: ['riepilogo', 'vincitori'], k_pil: ['riepilogo', 'pilota_top'], k_pil_n: ['riepilogo', 'vittorie_pilota_top'],
+    k_cos: ['riepilogo', 'costruttore_top'], k_cos_n: ['riepilogo', 'vittorie_costruttore_top'],
+    p_gare: ['pilota_riepilogo', 'gare'], p_vitt: ['pilota_riepilogo', 'vittorie'], p_podi: ['pilota_riepilogo', 'podi'], p_titoli: ['pilota_riepilogo', 'titoli'],
+  };
+  Object.entries(testi).forEach(([nome, [id, campo, f]]) => dash.draw(nome, (el) => mgp.testo(el, id, campo, f)));
+  dash.draw('g_fonte', (el) => {
+    const g = dash.data('gara_info');
+    el.textContent = g.status === 'ok' && g.data[0] && g.data[0].fonte === 'classifica mondiale'
+      ? 'Per questa gara non c’è la classifica in PDF: l’ordine dei primi 15 è ricostruito dai punti della classifica mondiale; mancano tempi, ritirati e piloti oltre il 15° posto.' : '';
+  });
 </script>
 
 <script>
-  // ---- grafico: vittorie per costruttore e stagione (barre impilate) ----
+  // ---------- disegni: Mondiale ----------
+  dash.draw('tb_mondiale', (tb) => {
+    const d = dash.data('mondiale');
+    if (d.status !== 'ok' || !d.data) return mgp.vuota(tb, 9, d, 'Non è stato possibile calcolare la classifica.');
+    tb.replaceChildren();
+    d.data.forEach((r) => {
+      const tr = mgp.riga(tb, [[r.pos, 'mg-n'], [r.pilota], [r.nazione], [r.team], [r.costruttore], [r.vittorie, 'mg-n'], [r.podi, 'mg-n'], [r.punti, 'mg-n'], [r.distacco ? r.distacco : '', 'mg-n']], 'mg-sel');
+      tr.dataset.key = r.pilota;
+      tr.addEventListener('click', () => dash.setParams({ pilota: r.pilota, scheda: 'pilota' }));
+    });
+  });
+  dash.draw('tb_costruttori', (tb) => {
+    const d = dash.data('costruttori_mondiale');
+    if (d.status !== 'ok' || !d.data) return mgp.vuota(tb, 4, d, 'Non è stato possibile calcolare la classifica costruttori.');
+    tb.replaceChildren();
+    d.data.forEach((r) => { mgp.riga(tb, [[r.pos, 'mg-n'], [r.costruttore], [r.vittorie, 'mg-n'], [r.punti, 'mg-n']]).dataset.key = r.costruttore; });
+  });
+  dash.draw('tb_team', (tb) => {
+    const d = dash.data('team_mondiale');
+    if (d.status !== 'ok' || !d.data) return mgp.vuota(tb, 3, d, 'Non è stato possibile calcolare la classifica team.');
+    tb.replaceChildren();
+    d.data.forEach((r) => { mgp.riga(tb, [[r.pos, 'mg-n'], [r.team], [r.punti, 'mg-n']]).dataset.key = r.team; });
+  });
+  dash.draw('ch_progressione', (el) => {
+    const d = dash.data('progressione');
+    if (d.status === 'error') return mgp.errore(el, 'Non è stato possibile calcolare la progressione.');
+    if (d.status !== 'ok' || !d.data || !d.data.length) return mgp.attesa(el);
+    const serie = d3.groups(d.data, (r) => r.pilota);
+    const colori = ['#ef0000', '#ffffff', '#ffc21a', '#2d6ff0', '#8b959d'];
+    const gp = serie[0][1].map((r) => r.gp);
+    el.replaceChildren();
+    const W = el.clientWidth || 600, H = 300;
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+      .attr('aria-label', 'Punti accumulati GP dopo GP dai primi cinque del mondiale');
+    // spazio a destra per i cognomi
+    const prova = svg.append('g');
+    const larg = d3.max(serie, ([p]) => prova.append('text').attr('class', 'mg-lab-l').text(p.split(' ').slice(-1)[0]).node().getComputedTextLength()) || 60;
+    prova.remove();
+    const m = { t: 12, r: Math.min(larg + 14, W * 0.3), b: 26, l: 36 };
+    const x = d3.scalePoint().domain(gp).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([0, d3.max(d.data, (r) => r.punti) || 1]).nice().range([H - m.b, m.t]);
+    svg.append('g').attr('class', 'mg-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(''));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSizeOuter(0));
+    mgp.asseX(svg, x, H, m, W, gp);
+    const tip = mgp.tip(el);
+    const linea = d3.line().x((r) => x(r.gp)).y((r) => y(r.punti));
+    const g = svg.append('g');
+    serie.forEach(([p, v], i) => {
+      g.append('path').attr('class', 'mg-l').attr('d', linea(v)).style('stroke', colori[i]);
+      g.append('g').selectAll('circle').data(v).join('circle').attr('cx', (r) => x(r.gp)).attr('cy', (r) => y(r.punti)).attr('r', 3).style('fill', colori[i])
+        .on('pointermove', (ev, r) => tip.show(ev, [[r.pilota, ''], ['', `${r.punti} punti dopo ${r.gp} (GP ${r.n})`]])).on('pointerleave', () => tip.hide());
+    });
+    // cognomi a fine linea, distanziati per non sovrapporsi
+    const fine = serie.map(([p, v], i) => ({ p: p.split(' ').slice(-1)[0], y: y(v[v.length - 1].punti), c: colori[i] })).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < fine.length; i++) if (fine[i].y - fine[i - 1].y < 13) fine[i].y = fine[i - 1].y + 13;
+    svg.append('g').selectAll('text').data(fine).join('text').attr('class', 'mg-lab-l').attr('x', W - m.r + 6).attr('y', (f) => f.y).attr('dy', '0.35em').style('fill', (f) => f.c).text((f) => f.p);
+  });
+
+  // ---------- disegni: Gara ----------
+  dash.draw('g_podio', (el) => {
+    const d = dash.data('gara');
+    if (d.status !== 'ok' || !d.data) return mgp.attesa(el);
+    el.replaceChildren();
+    const ordine = [2, 1, 3];
+    ordine.forEach((pos) => {
+      const r = d.data.find((x) => x.pos === pos);
+      const c = document.createElement('div'); c.className = 'mg-step p' + pos;
+      if (!r) { el.append(c); return; }
+      const n = document.createElement('div'); n.className = 'mg-num'; n.textContent = pos + '°';
+      const nm = document.createElement('div'); nm.className = 'mg-nm'; nm.textContent = r.pilota;
+      nm.dataset.source = 'gara'; nm.dataset.field = 'pilota'; nm.dataset.where = 'pos=' + pos;
+      const det = document.createElement('div'); det.className = 'mg-det';
+      det.textContent = [r.team || r.costruttore, pos === 1 ? r.tempo : r.distacco ? '+' + r.distacco : ''].filter(Boolean).join(' · ');
+      c.append(n, nm, det); el.append(c);
+    });
+  });
+  dash.draw('tb_gara', (tb) => {
+    const d = dash.data('gara');
+    if (d.status !== 'ok' || !d.data) return mgp.vuota(tb, 9, d, 'Non è stato possibile leggere la gara.');
+    tb.replaceChildren();
+    const stati = { ritirato: 'Rit.', 'non partito': 'N.P.', squalificato: 'Squal.' };
+    d.data.forEach((r) => {
+      const tempo = r.pos === 1 ? r.tempo : r.pos ? (r.distacco ? (/lap/.test(r.distacco) ? r.distacco.replace('laps', 'giri').replace('lap', 'giro') : '+' + r.distacco) : '') : '';
+      const tr = mgp.riga(tb, [[r.pos || stati[r.stato] || '', 'mg-n'], [r.numero, 'mg-n'], [r.pilota], [r.nazione], [r.team], [r.costruttore], [r.punti || '', 'mg-n'], [tempo, 'mg-n'], [r.kmh, 'mg-n']], r.pos ? 'mg-sel' : 'mg-sel mg-nc');
+      tr.dataset.key = r.pilota;
+      tr.addEventListener('click', () => dash.setParams({ pilota: r.pilota, scheda: 'pilota' }));
+    });
+  });
+
+  // ---------- disegni: Albo d'oro ----------
+  dash.draw('tb_campioni', (tb) => {
+    const d = dash.data('campioni');
+    if (d.status !== 'ok' || !d.data) return mgp.vuota(tb, 6, d, 'Non è stato possibile calcolare i campioni.');
+    tb.replaceChildren();
+    d.data.forEach((r) => {
+      const tr = mgp.riga(tb, [[r.anno], [r.campione], [r.costruttore], [r.punti, 'mg-n'], [r.vittorie, 'mg-n'], [r.distacco, 'mg-n']], 'mg-sel');
+      tr.dataset.key = String(r.anno);
+      tr.addEventListener('click', () => dash.setParams({ pilota: r.campione, scheda: 'pilota' }));
+    });
+  });
   dash.draw('ch_costr', (el) => {
     const d = dash.data('vittorie_costruttori');
     if (d.status === 'error') return mgp.errore(el, 'Non è stato possibile calcolare le vittorie per costruttore.');
@@ -421,48 +912,52 @@
     const righe = d.data;
     if (!righe.length) return mgp.errore(el, 'Nessuna vittoria nel periodo scelto.');
     const tot = d3.rollups(righe, (v) => d3.sum(v, (x) => x.vittorie), (x) => x.costruttore).sort((x, y) => y[1] - x[1]);
-    const n = 7;
-    const principali = tot.slice(0, n).map((x) => x[0]);
+    const n = 7, principali = tot.slice(0, n).map((x) => x[0]);
     const chiavi = tot.length > n ? [...principali, 'Altri'] : principali;
-    // colori ispirati alle livree delle marche; le altre in grigi
-    const livree = { Ducati: '#ef0000', Honda: '#ff7a1a', Yamaha: '#2d6ff0', KTM: '#ffb000', Aprilia: '#9b5cf6', Suzuki: '#22b8e6', Kawasaki: '#3ccf6e' };
     const grigi = ['#8b959d', '#6c757d', '#c3cad0', '#4f585f'];
-    const colore = (k) => (k === 'Altri' ? 'var(--cds-chart-muted)' : livree[k] || grigi[principali.filter((p) => !livree[p]).indexOf(k) % grigi.length]);
+    const colore = (k) => (k === 'Altri' ? 'var(--cds-chart-muted)' : mgp.livree[k] || grigi[principali.filter((p) => !mgp.livree[p]).indexOf(k) % grigi.length]);
     const anniL = [...new Set(righe.map((x) => x.anno))].sort((x, y) => x - y);
     const tab = anniL.map((anno) => {
-      const o = { anno };
-      chiavi.forEach((k) => (o[k] = 0));
+      const o = { anno }; chiavi.forEach((k) => (o[k] = 0));
       righe.filter((x) => x.anno === anno).forEach((x) => { o[principali.includes(x.costruttore) ? x.costruttore : 'Altri'] += x.vittorie; });
       return o;
     });
     const serie = d3.stack().keys(chiavi)(tab);
     const W = el.clientWidth || 600, H = 300, m = { t: 10, r: 8, b: 26, l: 30 };
     el.replaceChildren();
-    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
-      .attr('aria-label', 'Vittorie per costruttore in ogni stagione, barre impilate');
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Vittorie per costruttore in ogni stagione, barre impilate');
     const x = d3.scaleBand().domain(anniL).range([m.l, W - m.r]).padding(0.18);
     const y = d3.scaleLinear().domain([0, d3.max(tab, (o) => d3.sum(chiavi, (k) => o[k])) || 1]).nice().range([H - m.b, m.t]);
     svg.append('g').attr('class', 'mg-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(''));
     svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSizeOuter(0));
-    const passo = Math.ceil(anniL.length / Math.max(1, Math.floor((W - m.l) / 42)));
-    svg.append('g').attr('transform', `translate(0,${H - m.b})`)
-      .call(d3.axisBottom(x).tickValues(anniL.filter((_, i) => i % passo === 0)).tickFormat((v) => (W < 520 ? "'" + String(v).slice(2) : v)).tickSizeOuter(0));
+    mgp.asseX(svg, x, H, m, W, anniL);
     const tip = mgp.tip(el);
     svg.append('g').selectAll('g').data(serie).join('g').style('fill', (s) => colore(s.key))
       .selectAll('rect').data((s) => s.map((v) => ({ v, k: s.key }))).join('rect')
-      .attr('x', (o) => x(o.v.data.anno)).attr('width', x.bandwidth())
-      .attr('y', (o) => y(o.v[1])).attr('height', (o) => Math.max(0, y(o.v[0]) - y(o.v[1])))
-      .on('pointermove', (ev, o) => {
-        const tot = d3.sum(chiavi, (k) => o.v.data[k]);
-        tip.show(ev, [[String(o.v.data.anno), ''], [o.k, `${o.v[1] - o.v[0]} vittorie`], ['', `su ${tot} nella stagione`]]);
-      })
+      .attr('x', (o) => x(o.v.data.anno)).attr('width', x.bandwidth()).attr('y', (o) => y(o.v[1])).attr('height', (o) => Math.max(0, y(o.v[0]) - y(o.v[1])))
+      .on('pointermove', (ev, o) => tip.show(ev, [[String(o.v.data.anno), ''], [o.k, `${o.v[1] - o.v[0]} vittorie`], ['', `su ${d3.sum(chiavi, (k) => o.v.data[k])} nella stagione`]]))
       .on('pointerleave', () => tip.hide());
     const leg = document.createElement('div'); leg.className = 'mg-legend';
     chiavi.forEach((k) => { const s = document.createElement('span'), i = document.createElement('i'); i.style.background = colore(k); s.append(i, k); leg.append(s); });
     el.append(leg);
   });
-
-  // ---- grafico: piloti più vincenti (barre orizzontali) ----
+  // barre orizzontali riusabili (piloti, nazioni)
+  window.mgpBarre = (el, righe, etichetta, valore, dettaglio, click, evidenzia) => {
+    el.replaceChildren();
+    const W = el.clientWidth || 400, riga = 20, m = { t: 4, r: 34, b: 4, l: 8 };
+    const H = righe.length * riga + m.t + m.b;
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Classifica a barre');
+    const nomi = svg.append('g').selectAll('text').data(righe).join('text').attr('class', 'mg-nome').attr('x', m.l).attr('y', (_, i) => m.t + i * riga + riga / 2).attr('dy', '0.35em').text(etichetta);
+    const larg = d3.max(nomi.nodes(), (n) => n.getComputedTextLength()) || 100;
+    const x0 = m.l + larg + 8;
+    const x = d3.scaleLinear().domain([0, d3.max(righe, valore) || 1]).range([x0, W - m.r]);
+    const tip = mgp.tip(el);
+    const barre = svg.append('g').selectAll('rect').data(righe).join('rect').attr('x', x0).attr('y', (_, i) => m.t + i * riga + 3).attr('height', riga - 6)
+      .attr('width', (r) => Math.max(1, x(valore(r)) - x0)).style('fill', (r, i) => (evidenzia && !evidenzia(r) ? '#4b555d' : i === 0 ? 'var(--mg-red)' : '#c40000'))
+      .on('pointermove', (ev, r) => tip.show(ev, dettaglio(r))).on('pointerleave', () => tip.hide());
+    if (click) barre.attr('class', 'mg-sel').on('click', (_, r) => click(r));
+    svg.append('g').selectAll('text').data(righe).join('text').attr('class', 'mg-val').attr('x', (r) => x(valore(r)) + 4).attr('y', (_, i) => m.t + i * riga + riga / 2).attr('dy', '0.35em').text(valore);
+  };
   dash.draw('ch_piloti', (el) => {
     const d = dash.data('classifica_piloti');
     if (d.status === 'error') return mgp.errore(el, 'Non è stato possibile calcolare la classifica dei piloti.');
@@ -470,48 +965,11 @@
     const righe = d.data.filter((x) => x.vittorie > 0).slice(0, 15);
     if (!righe.length) return mgp.errore(el, 'Nessuna vittoria nel periodo scelto.');
     const scelto = dash.params().pilota;
-    el.replaceChildren();
-    const W = el.clientWidth || 400, riga = 20, m = { t: 4, r: 34, b: 4, l: 8 };
-    const H = righe.length * riga + m.t + m.b;
-    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
-      .attr('aria-label', 'Piloti con più vittorie nel periodo');
-    const nomi = svg.append('g').selectAll('text').data(righe).join('text').attr('x', m.l).attr('y', (_, i) => m.t + i * riga + riga / 2).attr('dy', '0.35em')
-      .attr('class', 'mg-nome').text((r) => r.pilota);
-    const larg = d3.max(nomi.nodes(), (n) => n.getComputedTextLength()) || 100;
-    const x0 = m.l + larg + 8;
-    const x = d3.scaleLinear().domain([0, d3.max(righe, (r) => r.vittorie)]).range([x0, W - m.r]);
-    const tip = mgp.tip(el);
-    svg.append('g').selectAll('rect').data(righe).join('rect').attr('class', 'mg-sel')
-      .attr('x', x0).attr('y', (_, i) => m.t + i * riga + 3).attr('height', riga - 6)
-      .attr('width', (r) => Math.max(1, x(r.vittorie) - x0))
-      .style('fill', (r, i) => (scelto && r.pilota !== scelto ? '#4b555d' : i === 0 || r.pilota === scelto ? 'var(--mg-red)' : '#c40000'))
-      .on('pointermove', (ev, r) => tip.show(ev, [[r.pilota, `(${r.nazione})`], ['', `${r.vittorie} vittorie, ${r.podi} podi`], ['', `${r.gare} gare`]]))
-      .on('pointerleave', () => tip.hide())
-      .on('click', (_, r) => { dash.setParams({ pilota: r.pilota }); document.querySelectorAll('#scheda-pilota').forEach((s) => s.scrollIntoView({ behavior: 'smooth', block: 'start' })); });
-    svg.append('g').selectAll('text').data(righe).join('text').attr('x', (r) => x(r.vittorie) + 4).attr('y', (_, i) => m.t + i * riga + riga / 2).attr('dy', '0.35em')
-      .attr('class', 'mg-val').text((r) => r.vittorie);
+    mgpBarre(el, righe, (r) => r.pilota, (r) => r.vittorie, (r) => [[r.pilota, `(${r.nazione})`], ['', `${r.vittorie} vittorie, ${r.podi} podi`], ['', `${r.gare} gare`]],
+      (r) => dash.setParams({ pilota: r.pilota, scheda: 'pilota' }), scelto ? (r) => r.pilota === scelto : null);
   });
 
-  // ---- tabella campioni ----
-  dash.draw('tb_campioni', (tb) => {
-    const d = dash.data('campioni');
-    tb.replaceChildren();
-    if (d.status !== 'ok' || !d.data) {
-      const tr = tb.insertRow(), td = tr.insertCell(); td.colSpan = 6;
-      td.textContent = d.status === 'error' ? 'Non è stato possibile calcolare i campioni.' : '—';
-      return;
-    }
-    d.data.forEach((r) => {
-      const tr = tb.insertRow(); tr.dataset.key = String(r.anno);
-      [[r.anno, ''], [r.campione, ''], [r.costruttore, ''], [r.punti, 'mg-n'], [r.vittorie, 'mg-n'], [r.distacco, 'mg-n']].forEach(([v, c]) => {
-        const td = tr.insertCell(); td.textContent = String(v); if (c) td.className = c;
-      });
-      tr.className = 'mg-sel';
-      tr.addEventListener('click', () => dash.setParams({ pilota: r.campione }));
-    });
-  });
-
-  // ---- scheda pilota: grafico punti per stagione ----
+  // ---------- disegni: Pilota ----------
   dash.draw('ch_pilota', (el) => {
     const d = dash.data('pilota_stagioni');
     if (d.status === 'error') return mgp.errore(el, 'Non è stato possibile calcolare le stagioni del pilota.');
@@ -520,50 +978,78 @@
     if (!righe.length) return mgp.errore(el, 'Nessuna gara del pilota nel periodo scelto.');
     el.replaceChildren();
     const W = el.clientWidth || 500, H = 220, m = { t: 22, r: 8, b: 26, l: 34 };
-    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
-      .attr('aria-label', `Punti per stagione di ${righe[0].pilota}`);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', `Punti per stagione di ${righe[0].pilota}`);
     const x = d3.scaleBand().domain(righe.map((r) => r.anno)).range([m.l, W - m.r]).padding(0.2);
     const y = d3.scaleLinear().domain([0, d3.max(righe, (r) => r.punti) || 1]).nice().range([H - m.b, m.t]);
     svg.append('g').attr('class', 'mg-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat(''));
     svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSizeOuter(0));
-    const passo = Math.ceil(righe.length / Math.max(1, Math.floor((W - m.l) / 42)));
-    svg.append('g').attr('transform', `translate(0,${H - m.b})`)
-      .call(d3.axisBottom(x).tickValues(righe.map((r) => r.anno).filter((_, i) => i % passo === 0)).tickFormat((v) => (W < 520 ? "'" + String(v).slice(2) : v)).tickSizeOuter(0));
+    mgp.asseX(svg, x, H, m, W, righe.map((r) => r.anno));
     const tip = mgp.tip(el);
-    svg.append('g').selectAll('rect').data(righe).join('rect')
-      .attr('x', (r) => x(r.anno)).attr('width', x.bandwidth()).attr('y', (r) => y(r.punti)).attr('height', (r) => y(0) - y(r.punti))
+    svg.append('g').selectAll('rect').data(righe).join('rect').attr('x', (r) => x(r.anno)).attr('width', x.bandwidth()).attr('y', (r) => y(r.punti)).attr('height', (r) => y(0) - y(r.punti))
       .style('fill', (r) => (r.posizione === 1 ? 'var(--mg-gold)' : 'var(--mg-red)'))
       .on('pointermove', (ev, r) => tip.show(ev, [[String(r.anno), `${r.costruttore}`], ['', `${r.punti} punti, ${r.posizione}° nel mondiale`], ['', `${r.vittorie} vittorie, ${r.podi} podi`]]))
       .on('pointerleave', () => tip.hide());
-    if (x.bandwidth() >= 16) {
-      svg.append('g').selectAll('text').data(righe).join('text').attr('text-anchor', 'middle')
-        .attr('x', (r) => x(r.anno) + x.bandwidth() / 2).attr('y', (r) => y(r.punti) - 5)
-        .attr('class', 'mg-val').text((r) => r.posizione + '°');
-    }
+    if (x.bandwidth() >= 16) svg.append('g').selectAll('text').data(righe).join('text').attr('text-anchor', 'middle').attr('x', (r) => x(r.anno) + x.bandwidth() / 2).attr('y', (r) => y(r.punti) - 5).attr('class', 'mg-val').text((r) => r.posizione + '°');
   });
-
-  // ---- scheda pilota: tabella stagioni ----
   dash.draw('tb_pilota', (tb) => {
     const d = dash.data('pilota_stagioni');
+    if (d.status !== 'ok' || !d.data) return mgp.vuota(tb, 9, d, 'Non è stato possibile calcolare le stagioni del pilota.');
     tb.replaceChildren();
-    if (d.status !== 'ok' || !d.data) {
-      const tr = tb.insertRow(), td = tr.insertCell(); td.colSpan = 9;
-      td.textContent = d.status === 'error' ? 'Non è stato possibile calcolare le stagioni del pilota.' : '—';
-      return;
-    }
     [...d.data].reverse().forEach((r) => {
-      const tr = tb.insertRow(); tr.dataset.key = String(r.anno);
-      [[r.anno, ''], [r.costruttore, ''], [r.team, ''], [r.posizione, 'mg-n'], [r.punti, 'mg-n'], [r.gare, 'mg-n'], [r.vittorie, 'mg-n'], [r.podi, 'mg-n'], [r.ritiri, 'mg-n']].forEach(([v, c]) => {
-        const td = tr.insertCell(); td.textContent = String(v); if (c) td.className = c;
-      });
+      mgp.riga(tb, [[r.anno], [r.costruttore], [r.team], [r.posizione, 'mg-n'], [r.punti, 'mg-n'], [r.gare, 'mg-n'], [r.vittorie, 'mg-n'], [r.podi, 'mg-n'], [r.ritiri, 'mg-n']]).dataset.key = String(r.anno);
     });
+  });
+
+  // ---------- disegni: Varie ----------
+  dash.draw('v_record', (el) => {
+    const d = dash.data('record');
+    if (d.status === 'error') return mgp.errore(el, 'Non è stato possibile calcolare i record.');
+    if (d.status !== 'ok' || !d.data) return mgp.attesa(el);
+    el.replaceChildren();
+    d.data.forEach((r) => {
+      const c = document.createElement('div'); c.className = 'mg-card';
+      const l = document.createElement('p'); l.className = 'mg-lab'; l.textContent = r.voce;
+      const v = document.createElement('div'); v.className = 'mg-big'; v.textContent = String(r.valore).replace('.', ',') + (/Percentuale/.test(r.voce) ? '%' : '');
+      v.dataset.source = 'record'; v.dataset.field = 'valore'; v.dataset.where = 'voce=' + r.voce.replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D');
+      const chi = document.createElement('div'); chi.className = 'mg-chi'; chi.textContent = r.chi;
+      const dove = document.createElement('div'); dove.className = 'mg-dove'; dove.textContent = r.dove;
+      c.append(l, v, chi, dove); el.append(c);
+    });
+  });
+  dash.draw('ch_nazioni', (el) => {
+    const d = dash.data('nazioni');
+    if (d.status === 'error') return mgp.errore(el, 'Non è stato possibile calcolare le vittorie per nazione.');
+    if (d.status !== 'ok' || !d.data) return mgp.attesa(el);
+    if (!d.data.length) return mgp.errore(el, 'Nessuna vittoria nel periodo scelto.');
+    mgpBarre(el, d.data.slice(0, 12), (r) => r.nazione, (r) => r.vittorie, (r) => [[r.nazione, ''], ['', `${r.vittorie} vittorie`], ['', `${r.piloti_vincenti} piloti diversi`]]);
+  });
+  dash.draw('ch_vincitori', (el) => {
+    const d = dash.data('vincitori_stagione');
+    if (d.status === 'error') return mgp.errore(el, 'Non è stato possibile calcolare i vincitori per stagione.');
+    if (d.status !== 'ok' || !d.data) return mgp.attesa(el);
+    const righe = d.data;
+    if (!righe.length) return mgp.errore(el, 'Nessuna vittoria nel periodo scelto.');
+    el.replaceChildren();
+    const W = el.clientWidth || 500, H = 240, m = { t: 20, r: 8, b: 26, l: 26 };
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Vincitori diversi in ogni stagione');
+    const x = d3.scaleBand().domain(righe.map((r) => r.anno)).range([m.l, W - m.r]).padding(0.2);
+    const y = d3.scaleLinear().domain([0, d3.max(righe, (r) => r.vincitori) || 1]).nice().range([H - m.b, m.t]);
+    svg.append('g').attr('class', 'mg-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat(''));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat(d3.format('d')).tickSizeOuter(0));
+    mgp.asseX(svg, x, H, m, W, righe.map((r) => r.anno));
+    const tip = mgp.tip(el);
+    const top = d3.max(righe, (r) => r.vincitori);
+    svg.append('g').selectAll('rect').data(righe).join('rect').attr('x', (r) => x(r.anno)).attr('width', x.bandwidth()).attr('y', (r) => y(r.vincitori)).attr('height', (r) => y(0) - y(r.vincitori))
+      .style('fill', (r) => (r.vincitori === top ? 'var(--mg-red)' : '#8b959d'))
+      .on('pointermove', (ev, r) => tip.show(ev, [[String(r.anno), ''], ['', `${r.vincitori} vincitori su ${r.gare} gare`]])).on('pointerleave', () => tip.hide());
+    if (x.bandwidth() >= 14) svg.append('g').selectAll('text').data(righe).join('text').attr('text-anchor', 'middle').attr('x', (r) => x(r.anno) + x.bandwidth() / 2).attr('y', (r) => y(r.vincitori) - 5).attr('class', 'mg-val').text((r) => r.vincitori);
   });
 </script>
 
 </div>
 <script>
   dash._avvia({
-    params: { da: 2002, a: 2026, tipo: 'RAC', pilota: '' },
+    params: { scheda: 'mondiale', stagione: 0, g_anno: 0, g_gp: '', g_ses: 'RAC', da: 2002, a: 2026, tipo: 'RAC', pilota: '' },
     datasets: { risultati: 'data/risultati_motogp.csv' },
   });
 </script>
