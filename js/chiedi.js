@@ -470,7 +470,7 @@
     if (r.azioni && r.azioni.length) {
       const a = document.createElement('div'); a.className = 'mg-ask-az';
       r.azioni.forEach(([etichetta, parametri]) => {
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'mg-chip'; b.textContent = etichetta + ' →';
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'mg-chip'; b.textContent = etichetta;
         b.addEventListener('click', () => { dash.setParams(parametri); document.querySelectorAll('.mg-tabs').forEach((n) => n.scrollIntoView({ behavior: 'smooth' })); });
         a.append(b);
       });

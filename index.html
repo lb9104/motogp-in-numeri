@@ -179,15 +179,121 @@
   @media (max-width: 560px) { .mg-search { margin-bottom: 18px; } }
 </style>
 
+<style>
+  /* ===== revisione grafica: asfalto, cordolo e torre dei tempi ===== */
+  .mg {
+    --mg-ink: #171c20; --mg-ink-2: #20272c; --mg-ink-3: #2a3238; --mg-line: #323b42; --mg-muted: #9aa4ac;
+    --mg-cordolo: repeating-linear-gradient(115deg, #ef0000 0 22px, #ffffff 22px 44px);
+    background: var(--mg-ink); gap: 36px;
+  }
+  /* intestazione */
+  .mg-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); grid-template-areas: "cerca cerca" "titolo torre"; column-gap: 48px; row-gap: 28px;
+    align-items: end; background: var(--mg-ink); border-bottom: 0; padding-bottom: 44px; }
+  .mg-hero::before { content: none; }
+  .mg-hero::after { left: 0; right: 0; width: auto; height: 10px; background: var(--mg-cordolo); opacity: 1; }
+  .mg-hero .mg-search { grid-area: cerca; margin: 0 0 0 auto; width: min(100%, 560px); }
+  .mg-titolo { grid-area: titolo; min-width: 0; }
+  .mg h1 { font-size: clamp(38px, 7.2vw, 88px); line-height: .88; letter-spacing: -0.02em; }
+  .mg h1 em { color: inherit; }
+  .mg-hero .mg-sub { font-size: 15px; line-height: 1.5; color: #c9d0d5; max-width: 34em; margin-top: 18px !important; }
+  /* torre dei tempi */
+  .mg-torre { grid-area: torre; min-height: 210px; }
+  .mg-torre-head { display: flex; justify-content: space-between; align-items: baseline; background: #ef0000; color: #fff; padding: 7px 12px 6px; transform: skewX(-12deg); margin: 0 6px 4px; }
+  .mg-torre-head > * { transform: skewX(12deg); }
+  .mg-torre-head b { font-stretch: 125%; font-style: italic; font-weight: 800; font-size: 15px; }
+  .mg-torre-head span { font-size: 12px; opacity: .9; }
+  .mg-torre ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .mg-torre li { display: grid; grid-template-columns: 34px 4px minmax(0, 1fr) auto; align-items: center; gap: 10px; background: rgba(32,39,44,.92); padding: 0 12px 0 0; height: 34px; cursor: pointer; }
+  .mg-torre li:hover, .mg-torre li:focus-visible { background: var(--mg-ink-3); outline: none; }
+  .mg-torre li:focus-visible { box-shadow: inset 0 0 0 2px #fff; }
+  .mg-torre .t-pos { height: 100%; display: grid; place-items: center; background: #0e1215; font-stretch: 125%; font-style: italic; font-weight: 800; font-size: 15px; }
+  .mg-torre li:first-child .t-pos { background: #ef0000; }
+  .mg-torre .t-liv { height: 20px; transform: skewX(-12deg); }
+  .mg-torre .t-nome { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; color: #c9d0d5; }
+  .mg-torre .t-nome b { font-stretch: 112%; font-weight: 800; font-style: italic; color: #fff; font-size: 14px; margin-left: 4px; }
+  .mg-torre .t-pt { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 14px; }
+  .mg-torre .t-gap { color: var(--mg-muted); font-weight: 400; font-size: 12px; margin-left: 6px; }
+  .mg-torre .t-piu { display: block; margin: 8px 6px 0 auto; }
+
+  /* schede: in tondo, niente maiuscolo urlato */
+  .mg-tabs { background: var(--mg-ink); border-bottom: 1px solid var(--mg-line); gap: 2px; }
+  .mg-tab { text-transform: none; font-size: 15px; font-stretch: 115%; letter-spacing: 0; padding: 15px 14px 12px; }
+
+  /* titoli di sezione: segno a cordolo */
+  .mg h2 { text-transform: none; font-stretch: 118%; letter-spacing: -0.005em; font-size: clamp(18px, 2.4vw, 23px); gap: 12px; }
+  .mg h2::before { width: 24px; height: 12px; background: repeating-linear-gradient(90deg, #ef0000 0 6px, #ffffff 6px 12px); transform: skewX(-20deg); }
+  .mg-pane-head h2 { font-size: clamp(24px, 3.6vw, 36px); }
+  .mg-pane-head h2 b { color: inherit; }
+
+  /* etichette in tondo */
+  .mg-card .mg-lab, .mg-filtri label, .mg-pick label { text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 13px; }
+  .mg th { text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 700; color: var(--mg-muted); background: var(--mg-ink-2); border-bottom: 1px solid var(--mg-line); }
+  .mg details summary { text-transform: none; letter-spacing: 0; font-size: 13px; }
+
+  /* filtri */
+  .mg-filtri { background: transparent; border-left: 0; padding: 0; gap: 14px; }
+
+  /* numeri principali: una striscia, non quattro scatole */
+  .mg-kpi { gap: 0; border-top: 1px solid var(--mg-line); border-bottom: 1px solid var(--mg-line); }
+  .mg-kpi > .mg-card { background: transparent; border: 0; border-left: 1px solid var(--mg-line); border-radius: 0; padding: 18px 20px; }
+  .mg-kpi > .mg-card:first-child { border-left: 0; padding-left: 0; }
+  .mg-big { font-size: clamp(28px, 3.8vw, 42px); }
+  .mg-big small { color: var(--mg-muted); font-size: 13px; }
+
+  /* pannelli: superficie piatta, senza filo rosso */
+  .mg-card { background: var(--mg-ink-2); border: 0; border-radius: 2px; }
+  .mg-sec { border-top: 0; }
+  .mg-two { gap: 24px; }
+  .mg-record { gap: 0; border-top: 1px solid var(--mg-line); }
+  .mg-record .mg-card { background: transparent; border-top: 0; border-bottom: 1px solid var(--mg-line); border-radius: 0; padding: 18px 20px 18px 0; }
+  .mg-record .mg-big { color: #fff; }
+  .mg-chart text { font-size: 12px; }
+
+  /* tabelle come la grafica dei tempi */
+  .mg table { font-size: 14px; }
+  .mg td { border-bottom: 1px solid rgba(255,255,255,.05); padding: 8px; }
+  .mg tbody tr:nth-child(even) td { background: transparent; }
+  .mg tbody tr:hover td { background: rgba(255,255,255,.04); }
+  .mg td.mg-p { width: 44px; text-align: center; font-stretch: 125%; font-style: italic; font-weight: 800; color: #fff; background: #12171a !important; }
+  .mg tbody tr:first-child td.mg-p { background: #ef0000 !important; }
+  .mg td.mg-pil { font-weight: 700; color: #fff; box-shadow: inset 4px 0 0 var(--liv, #59636b); padding-left: 14px; }
+  .mg td:nth-child(2) { font-weight: inherit; color: inherit; }
+  .mg td.mg-pil { font-weight: 700; color: #fff; }
+
+  /* podio */
+  .mg-step { background: var(--mg-ink-2); border: 0; border-top: 4px solid #59636b; border-radius: 0; }
+  .mg-step.p1 { background: #262e34; }
+
+  /* ricerca */
+  .mg-search input { background-color: #0e1215; border: 1px solid var(--mg-line); border-bottom: 2px solid #ef0000; }
+  .mg-ask-out { background: var(--mg-ink-2); border: 0; border-left: 4px solid #ef0000; border-radius: 0; }
+  .mg-ask-q { font-style: normal; }
+  .mg-chip { border-radius: 2px; background: transparent; }
+  .mg-ask-guida { background: transparent; padding: 0; }
+
+  .mg-btn { text-transform: none; font-size: 14px; letter-spacing: 0; }
+  #tab-gara { gap: 22px; }
+  #tab-gara #g-info2 { margin-top: -12px; }
+  @media (max-width: 860px) {
+    .mg-hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "cerca" "titolo" "torre"; }
+    .mg-hero .mg-search { width: 100%; }
+    .mg-kpi > .mg-card { border-left: 0; border-top: 1px solid var(--mg-line); padding-left: 0; }
+    .mg-kpi > .mg-card:first-child { border-top: 0; }
+  }
+  @media (prefers-reduced-motion: no-preference) { .mg-torre li { transition: background-color 120ms linear; } }
+</style>
+
 <div class="mg">
   <header id="intestazione" class="mg-hero">
     <form class="mg-search" role="search" id="mg-search">
       <input id="mg-ask-in" type="search" autocomplete="off" placeholder="Chiedi ai dati… es. chi ha vinto il Mugello 2014?" maxlength="200" aria-label="Chiedi ai dati">
       <button type="submit" class="mg-btn">Chiedi</button>
     </form>
-    <div class="mg-kicker mg-disp"><span>Classe regina · 2002–2026</span></div>
-    <h1 class="mg-disp">MotoGP <em>in numeri</em></h1>
-    <p class="mg-sub" style="margin-top:10px;position:relative">Gare e sprint dalle classifiche ufficiali in PDF pubblicate su motogp.com</p>
+    <div class="mg-titolo">
+      <h1 class="mg-disp">MotoGP in numeri</h1>
+      <p class="mg-sub">Risultati, pole, griglie e giri veloci di ogni gara e sprint della classe regina dal 2002 al 2026, letti dalle classifiche ufficiali.</p>
+    </div>
+    <div class="mg-torre" id="torre" data-draw="hero_torre" data-source="mondiale" data-embeddable></div>
   </header>
 
   <nav class="mg-tabs" role="tablist" aria-label="Schede">
@@ -423,6 +529,12 @@
   // ---------- utilità comuni ----------
   window.mgp = {
     fmt: d3.format(','),
+    bello(n) {
+      const piccole = new Set(['of', 'the', 'and', 'de', 'del', 'della', 'dell', 'di', 'd', 'do', 'da', 'la', 'e', 'y']);
+      return String(n || '').toLowerCase().split(' ').map((w, i) => (i && piccole.has(w.replace(/'.*/, '')) ? w.replace(/'(\p{L})/u, (m, a) => "'" + a.toUpperCase())
+        : w.replace(/(^|[-'])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()))).join(' ').replace(/\bTt\b/, 'TT');
+    },
+    colore(c) { return mgp.livree[c] || '#59636b'; },
     ultimoAnno(righe) { return d3.max(righe, (r) => +r.anno); },
     testo(el, id, campo, f) {
       const d = dash.data(id);
@@ -435,7 +547,7 @@
     attesa(el) { el.replaceChildren(); el.textContent = '—'; },
     riga(tb, celle, cls) {
       const tr = tb.insertRow(); if (cls) tr.className = cls;
-      celle.forEach(([v, c]) => { const td = tr.insertCell(); td.textContent = v === null || v === undefined || v === '' ? '' : String(v); if (c) td.className = c; });
+      celle.forEach(([v, c, liv]) => { const td = tr.insertCell(); td.textContent = v === null || v === undefined || v === '' ? '' : String(v); if (c) td.className = c; if (liv) td.style.setProperty('--liv', liv); });
       return tr;
     },
     vuota(tb, n, d, msg) {
@@ -879,7 +991,7 @@
     if (d.status !== 'ok' || g.status !== 'ok' || !g.data[0]) { sel.replaceChildren(new Option('—', '')); return; }
     const anno = g.data[0].anno;
     const ev = [...d3.rollup(d.data.filter((r) => +r.anno === anno), (v) => ({ data: d3.min(v, (r) => r.data), nome: v[0].nome_gp }), (r) => r.gp)].sort((a, b) => a[1].data.localeCompare(b[1].data));
-    sel.replaceChildren(...ev.map(([gp, x], i) => new Option(`${i + 1}. ${gp} · ${x.nome}`, gp)));
+    sel.replaceChildren(...ev.map(([gp, x], i) => new Option(`${i + 1}. ${mgp.bello(x.nome)}`, gp)));
     sel.value = g.data[0].gp;
     sel.onchange = () => dash.setParams({ g_gp: sel.value });
   });
@@ -907,7 +1019,7 @@
     m_anno: ['mondiale_info', 'anno', String], m_camp: ['mondiale_info', 'campione'], m_punti: ['mondiale_info', 'punti'], m_margine: ['mondiale_info', 'margine'],
     m_secondo: ['mondiale_info', 'secondo'], m_gare: ['mondiale_info', 'eventi'], mk_camp: ['mondiale_info', 'campione'], mk_moto: ['mondiale_info', 'costruttore'],
     mk_punti: ['mondiale_info', 'punti'], mk_vitt: ['mondiale_info', 'vittorie'], mk_gp: ['mondiale_info', 'eventi'],
-    g_nome: ['gara_info', 'nome_gp'], g_data: ['gara_info', 'data', (v) => (v ? d3.utcFormat('%d/%m/%Y')(new Date(v + 'T00:00:00Z')) : '—')], g_ses: ['gara_info', 'sessione_nome'],
+    g_nome: ['gara_info', 'nome_gp', (v) => mgp.bello(v)], g_data: ['gara_info', 'data', (v) => (v ? d3.utcFormat('%d/%m/%Y')(new Date(v + 'T00:00:00Z')) : '—')], g_ses: ['gara_info', 'sessione_nome'],
     g_giri: ['gara_info', 'giri'], g_pista: ['gara_info', 'pista'], g_class: ['gara_info', 'classificati'], g_part: ['gara_info', 'partenti'],
     da_txt: ['riepilogo', 'primo_anno', String], a_txt: ['riepilogo', 'ultimo_anno', String], top_pil_txt: ['riepilogo', 'pilota_top'], top_pil_n_txt: ['riepilogo', 'vittorie_pilota_top'],
     gare_txt: ['riepilogo', 'gare'], top_cos_txt: ['riepilogo', 'costruttore_top'], top_cos_n_txt: ['riepilogo', 'vittorie_costruttore_top'],
@@ -932,7 +1044,7 @@
     if (d.status !== 'ok' || !d.data) return mgp.vuota(tb, 11, d, 'Non è stato possibile calcolare la classifica.');
     tb.replaceChildren();
     d.data.forEach((r) => {
-      const tr = mgp.riga(tb, [[r.pos, 'mg-n'], [r.pilota], [r.nazione], [r.team], [r.costruttore], [r.vittorie, 'mg-n'], [r.podi, 'mg-n'], [r.pole, 'mg-n'], [r.giri_veloci, 'mg-n'], [r.punti, 'mg-n'], [r.distacco ? r.distacco : '', 'mg-n']], 'mg-sel');
+      const tr = mgp.riga(tb, [[r.pos, 'mg-p'], [r.pilota, 'mg-pil', mgp.colore(r.costruttore)], [r.nazione], [r.team], [r.costruttore], [r.vittorie, 'mg-n'], [r.podi, 'mg-n'], [r.pole, 'mg-n'], [r.giri_veloci, 'mg-n'], [r.punti, 'mg-n'], [r.distacco ? r.distacco : '', 'mg-n']], 'mg-sel');
       tr.dataset.key = r.pilota;
       tr.addEventListener('click', () => dash.setParams({ pilota: r.pilota, scheda: 'pilota' }));
     });
@@ -941,13 +1053,13 @@
     const d = dash.data('costruttori_mondiale');
     if (d.status !== 'ok' || !d.data) return mgp.vuota(tb, 4, d, 'Non è stato possibile calcolare la classifica costruttori.');
     tb.replaceChildren();
-    d.data.forEach((r) => { mgp.riga(tb, [[r.pos, 'mg-n'], [r.costruttore], [r.vittorie, 'mg-n'], [r.punti, 'mg-n']]).dataset.key = r.costruttore; });
+    d.data.forEach((r) => { mgp.riga(tb, [[r.pos, 'mg-p'], [r.costruttore, 'mg-pil', mgp.colore(r.costruttore)], [r.vittorie, 'mg-n'], [r.punti, 'mg-n']]).dataset.key = r.costruttore; });
   });
   dash.draw('tb_team', (tb) => {
     const d = dash.data('team_mondiale');
     if (d.status !== 'ok' || !d.data) return mgp.vuota(tb, 3, d, 'Non è stato possibile calcolare la classifica team.');
     tb.replaceChildren();
-    d.data.forEach((r) => { mgp.riga(tb, [[r.pos, 'mg-n'], [r.team], [r.punti, 'mg-n']]).dataset.key = r.team; });
+    d.data.forEach((r) => { mgp.riga(tb, [[r.pos, 'mg-p'], [r.team, 'mg-pil'], [r.punti, 'mg-n']]).dataset.key = r.team; });
   });
   dash.draw('ch_progressione', (el) => {
     const d = dash.data('progressione');
@@ -984,6 +1096,40 @@
     svg.append('g').selectAll('text').data(fine).join('text').attr('class', 'mg-lab-l').attr('x', W - m.r + 6).attr('y', (f) => f.y).attr('dy', '0.35em').style('fill', (f) => f.c).text((f) => f.p);
   });
 
+  dash.draw('hero_torre', (el) => {
+    const d = dash.data('mondiale');
+    if (d.status === 'error') return mgp.errore(el, 'Non è stato possibile calcolare la classifica.');
+    if (d.status !== 'ok' || !d.data || !d.data.length) return mgp.attesa(el);
+    el.replaceChildren();
+    const righe = d.data.slice(0, window.innerWidth < 600 ? 5 : 8);
+    const head = document.createElement('div'); head.className = 'mg-torre-head';
+    const b = document.createElement('b'); b.textContent = 'Mondiale ' + righe[0].anno;
+    const eventi = new Set(dash.data('risultati').data.filter((r) => +r.anno === righe[0].anno).map((r) => r.gp)).size;
+    const s = document.createElement('span'); s.textContent = `dopo ${eventi} GP`;
+    head.append(b, s);
+    const ol = document.createElement('ol');
+    righe.forEach((r) => {
+      const li = document.createElement('li'); li.tabIndex = 0;
+      li.setAttribute('aria-label', `${r.pos}°, ${r.pilota}, ${r.punti} punti`);
+      const pos = document.createElement('span'); pos.className = 't-pos'; pos.textContent = r.pos;
+      const liv = document.createElement('span'); liv.className = 't-liv'; liv.style.background = mgp.colore(r.costruttore);
+      const nome = document.createElement('span'); nome.className = 't-nome';
+      const parti = r.pilota.split(' '), cogn = parti.filter((t) => t === t.toUpperCase()).join(' '), batt = parti.filter((t) => t !== t.toUpperCase()).join(' ');
+      const bb = document.createElement('b'); bb.textContent = cogn || r.pilota; nome.append(batt.charAt(0) ? batt.charAt(0) + '.' : '', bb);
+      const pt = document.createElement('span'); pt.className = 't-pt'; pt.textContent = r.punti;
+      pt.dataset.source = 'mondiale'; pt.dataset.field = 'punti'; pt.dataset.where = 'pilota=' + r.pilota.replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D');
+      if (r.distacco) { const g = document.createElement('span'); g.className = 't-gap'; g.textContent = '−' + r.distacco; pt.append(g); }
+      li.append(pos, liv, nome, pt);
+      const apri = () => dash.setParams({ pilota: r.pilota, scheda: 'pilota' });
+      li.addEventListener('click', apri);
+      li.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); apri(); } });
+      ol.append(li);
+    });
+    const piu = document.createElement('button'); piu.type = 'button'; piu.className = 'mg-chip t-piu'; piu.textContent = 'Classifica completa';
+    piu.addEventListener('click', () => { dash.setParams({ scheda: 'mondiale' }); document.querySelectorAll('#m-piloti').forEach((n) => n.scrollIntoView({ behavior: 'smooth', block: 'start' })); });
+    el.append(head, ol, piu);
+  });
+
   // ---------- disegni: Gara ----------
   dash.draw('g_podio', (el) => {
     const d = dash.data('gara');
@@ -998,7 +1144,7 @@
       const nm = document.createElement('div'); nm.className = 'mg-nm'; nm.textContent = r.pilota;
       nm.dataset.source = 'gara'; nm.dataset.field = 'pilota'; nm.dataset.where = 'pos=' + pos;
       const det = document.createElement('div'); det.className = 'mg-det';
-      det.textContent = [r.team || r.costruttore, pos === 1 ? r.tempo : r.distacco ? '+' + r.distacco : ''].filter(Boolean).join(' · ');
+      det.textContent = [r.team || r.costruttore, pos === 1 ? r.tempo : r.distacco ? '+' + r.distacco : ''].filter(Boolean).join(', ');
       c.append(n, nm, det); el.append(c);
     });
   });
@@ -1010,7 +1156,7 @@
     d.data.forEach((r) => {
       const giro = r.miglior_giro ? r.miglior_giro + (r.giro_veloce ? ' ★' : '') : '';
       const tempo = r.pos === 1 ? r.tempo : r.pos ? (r.distacco ? (/lap/.test(r.distacco) ? r.distacco.replace('laps', 'giri').replace('lap', 'giro') : '+' + r.distacco) : '') : '';
-      const tr = mgp.riga(tb, [[r.pos || stati[r.stato] || '', 'mg-n'], [r.numero, 'mg-n'], [r.pilota], [r.nazione], [r.team], [r.costruttore], [r.griglia, 'mg-n'], [r.punti || '', 'mg-n'], [tempo, 'mg-n'], [giro, 'mg-n'], [r.kmh, 'mg-n']], r.pos ? 'mg-sel' : 'mg-sel mg-nc');
+      const tr = mgp.riga(tb, [[r.pos || stati[r.stato] || '', 'mg-p'], [r.numero, 'mg-n'], [r.pilota, 'mg-pil', mgp.colore(r.costruttore)], [r.nazione], [r.team], [r.costruttore], [r.griglia, 'mg-n'], [r.punti || '', 'mg-n'], [tempo, 'mg-n'], [giro, 'mg-n'], [r.kmh, 'mg-n']], r.pos ? 'mg-sel' : 'mg-sel mg-nc');
       tr.dataset.key = r.pilota;
       tr.addEventListener('click', () => dash.setParams({ pilota: r.pilota, scheda: 'pilota' }));
     });
@@ -1022,7 +1168,7 @@
     tb.replaceChildren();
     if (!d.data.length) { const tr = tb.insertRow(), td = tr.insertCell(); td.colSpan = 6; td.textContent = 'Per questo Gran Premio non c’è la griglia nei PDF del sito.'; return; }
     d.data.forEach((r) => {
-      const tr = mgp.riga(tb, [[r.pos, 'mg-n'], [r.numero, 'mg-n'], [r.pilota], [r.tempo, 'mg-n'], [r.distacco, 'mg-n'], [r.arrivo, 'mg-n']], 'mg-sel');
+      const tr = mgp.riga(tb, [[r.pos, 'mg-p'], [r.numero, 'mg-n'], [r.pilota, 'mg-pil'], [r.tempo, 'mg-n'], [r.distacco, 'mg-n'], [r.arrivo, 'mg-n']], 'mg-sel');
       tr.dataset.key = r.pilota;
       tr.addEventListener('click', () => dash.setParams({ pilota: r.pilota, scheda: 'pilota' }));
     });
@@ -1034,7 +1180,7 @@
     if (d.status !== 'ok' || !d.data) return mgp.vuota(tb, 6, d, 'Non è stato possibile calcolare i campioni.');
     tb.replaceChildren();
     d.data.forEach((r) => {
-      const tr = mgp.riga(tb, [[r.anno], [r.campione], [r.costruttore], [r.punti, 'mg-n'], [r.vittorie, 'mg-n'], [r.distacco, 'mg-n']], 'mg-sel');
+      const tr = mgp.riga(tb, [[r.anno, 'mg-p'], [r.campione, 'mg-pil', mgp.colore(r.costruttore)], [r.costruttore], [r.punti, 'mg-n'], [r.vittorie, 'mg-n'], [r.distacco, 'mg-n']], 'mg-sel');
       tr.dataset.key = String(r.anno);
       tr.addEventListener('click', () => dash.setParams({ pilota: r.campione, scheda: 'pilota' }));
     });
