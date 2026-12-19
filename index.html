@@ -115,21 +115,6 @@
   @media (prefers-reduced-motion: no-preference) { .mg-btn, .mg tbody tr td { transition: background-color var(--cds-dur-slow) var(--cds-ease-out); } }
   .mg-foot { color: var(--mg-muted); font-size: 11px; border-top: 1px solid var(--mg-line); padding-top: 12px; }
   .mg-foot p { margin: 0; }
-  .mg-ask { background: linear-gradient(135deg, #2a0000 0%, var(--mg-ink-2) 45%); border: 1px solid var(--mg-line); border-left: 4px solid var(--mg-red); padding: 16px; }
-  .mg-ask-lab { display: block; font-stretch: 125%; font-style: italic; font-weight: 800; text-transform: uppercase; font-size: 15px; margin-bottom: 10px; }
-  .mg-ask-row { display: flex; gap: 8px; }
-  .mg-ask input { flex: 1; min-width: 0; font: inherit; font-size: 15px; color: #fff; background: #0f1316; border: 1px solid var(--mg-line); padding: 10px 12px; border-radius: 0; }
-  .mg-ask input:focus-visible { outline: 2px solid var(--mg-red); outline-offset: 0; }
-  .mg-ask-es, .mg-ask-az { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-  .mg-chip { font: inherit; font-size: 12px; color: #dfe4e8; background: var(--mg-ink-3); border: 1px solid var(--mg-line); padding: 5px 10px; cursor: pointer; border-radius: 999px; }
-  .mg-chip:hover { border-color: var(--mg-red); color: #fff; }
-  .mg-chip:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-  .mg-ask-out { margin-top: 14px; border-top: 1px solid var(--mg-line); padding-top: 12px; }
-  .mg-ask-out[hidden] { display: none; }
-  .mg-ask-txt { margin: 0 0 8px; font-size: 15px; line-height: 1.5; }
-  .mg-ask-out .mg-tw { margin-top: 8px; }
-  .mg-ask td:nth-child(2) { font-weight: 400; color: #e3e7ea; }
-  .mg-ask td:first-child { font-weight: 700; color: #fff; }
   @media print { .mg { background: #fff; color: #000; } .mg-tw { max-height: none; overflow: visible; } .mg-filtri .mg-btn { display: none; } }
 </style>
 <style>
@@ -171,10 +156,35 @@
   .mg-record .mg-dove { color: var(--mg-muted); font-size: 12px; margin-top: 2px; }
   .mg-linee path.mg-l { fill: none; stroke-width: 2.5; }
   .mg-linee text.mg-lab-l { font-weight: 800; font-style: italic; font-stretch: 115%; font-size: 11px; }
+
+  /* ricerca in cima e scheda Chiedi */
+  .mg-search { position: relative; z-index: 1; display: flex; gap: 8px; max-width: 640px; margin: 0 0 22px auto; }
+  .mg-search input { flex: 1; min-width: 0; font: inherit; font-size: 15px; color: #fff; background: rgba(12,15,18,.85); border: 1px solid var(--mg-line); border-bottom: 2px solid var(--mg-red); padding: 10px 14px 10px 38px; border-radius: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a3acb4' stroke-width='2.5'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: 12px center; }
+  .mg-search input::placeholder { color: #8b959d; }
+  .mg-search input:focus-visible { outline: 2px solid var(--mg-red); outline-offset: 0; }
+  .mg-search .mg-btn { padding: 9px 16px; }
+  .mg-chip { font: inherit; font-size: 12px; color: #dfe4e8; background: var(--mg-ink-3); border: 1px solid var(--mg-line); padding: 5px 10px; cursor: pointer; border-radius: 999px; }
+  .mg-chip:hover { border-color: var(--mg-red); color: #fff; }
+  .mg-chip:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .mg-ask-esempi, .mg-ask-az { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .mg-ask-out:empty { display: none; }
+  .mg-ask-out { background: linear-gradient(135deg, #2a0000 0%, var(--mg-ink-2) 45%); border: 1px solid var(--mg-line); border-left: 4px solid var(--mg-red); padding: 16px; }
+  .mg-ask-q { margin: 0 0 6px; color: var(--mg-muted); font-style: italic; }
+  .mg-ask-txt { margin: 0 0 8px; font-size: 15px; line-height: 1.5; }
+  .mg-ask-out .mg-tw { margin-top: 8px; }
+  .mg-ask-out td:nth-child(2) { font-weight: 400; color: #e3e7ea; }
+  .mg-ask-out td:first-child { font-weight: 700; color: #fff; }
+  @media (max-width: 560px) { .mg-search { margin-bottom: 18px; } }
 </style>
 
 <div class="mg">
   <header id="intestazione" class="mg-hero">
+    <form class="mg-search" role="search" id="mg-search">
+      <input id="mg-ask-in" type="search" autocomplete="off" placeholder="Chiedi ai dati… es. chi ha vinto il Mugello 2014?" maxlength="200" aria-label="Chiedi ai dati">
+      <button type="submit" class="mg-btn">Chiedi</button>
+    </form>
     <div class="mg-kicker mg-disp"><span>Classe regina · 2002–2026</span></div>
     <h1 class="mg-disp">MotoGP <em>in numeri</em></h1>
     <p class="mg-sub" style="margin-top:10px;position:relative">Gare e sprint dalle classifiche ufficiali in PDF pubblicate su motogp.com</p>
@@ -186,21 +196,10 @@
     <button type="button" class="mg-tab" role="tab" data-tab="albo" aria-controls="tab-albo">Albo d’oro</button>
     <button type="button" class="mg-tab" role="tab" data-tab="pilota" aria-controls="tab-pilota">Pilota</button>
     <button type="button" class="mg-tab" role="tab" data-tab="varie" aria-controls="tab-varie">Varie</button>
+    <button type="button" class="mg-tab" role="tab" data-tab="chiedi" aria-controls="tab-chiedi">Chiedi</button>
   </nav>
 
   <div class="mg-in">
-
-  <section class="mg-ask" id="chiedi" aria-label="Chiedi ai dati">
-    <form class="mg-ask-form" role="search">
-      <label class="mg-ask-lab" for="mg-ask-in">Chiedi ai dati</label>
-      <div class="mg-ask-row">
-        <input id="mg-ask-in" type="search" autocomplete="off" placeholder="Es. chi ha vinto il Mugello 2014? · quante vittorie ha Rossi?" maxlength="200">
-        <button type="submit" class="mg-btn">Chiedi</button>
-      </div>
-      <div class="mg-ask-esempi"></div>
-    </form>
-    <div class="mg-ask-out" aria-live="polite" hidden></div>
-  </section>
 
   <section class="mg-filtri" id="filtri" aria-label="Filtri del periodo" hidden>
     <label>Dalla stagione<select class="dash-select" data-draw="sel_da" aria-label="Dalla stagione"></select></label>
@@ -234,7 +233,7 @@
       <h2 class="mg-disp">Classifica piloti</h2>
       <div class="mg-tw">
         <table data-source="mondiale" data-row-key="pilota" aria-label="Classifica piloti">
-          <thead><tr><th data-field="pos" class="mg-n">Pos</th><th data-field="pilota">Pilota</th><th data-field="nazione">Naz</th><th data-field="team">Team</th><th data-field="costruttore">Moto</th><th data-field="vittorie" class="mg-n">Vitt.</th><th data-field="podi" class="mg-n">Podi</th><th data-field="punti" class="mg-n">Punti</th><th data-field="distacco" class="mg-n">Dist.</th></tr></thead>
+          <thead><tr><th data-field="pos" class="mg-n">Pos</th><th data-field="pilota">Pilota</th><th data-field="nazione">Naz</th><th data-field="team">Team</th><th data-field="costruttore">Moto</th><th data-field="vittorie" class="mg-n">Vitt.</th><th data-field="podi" class="mg-n">Podi</th><th data-field="pole" class="mg-n">Pole</th><th data-field="giri_veloci" class="mg-n">G.V.</th><th data-field="punti" class="mg-n">Punti</th><th data-field="distacco" class="mg-n">Dist.</th></tr></thead>
           <tbody data-draw="tb_mondiale"></tbody>
         </table>
       </div>
@@ -281,14 +280,28 @@
       <span>Pista: <b data-draw="g_pista" data-source="gara_info" data-field="pista" data-row="0" class="dash-skeleton">—</b></span>
       <span>Classificati: <b data-draw="g_class" data-source="gara_info" data-field="classificati" data-row="0" class="dash-skeleton">—</b> su <b data-draw="g_part" data-source="gara_info" data-field="partenti" data-row="0" class="dash-skeleton">—</b></span>
     </p>
+    <p class="mg-info" id="g-info2">
+      <span>Pole: <b data-draw="g_pole" data-source="gara_info" data-field="pole" data-row="0" class="dash-skeleton">—</b> <span data-draw="g_pole_t" data-source="gara_info" data-field="pole_tempo" data-row="0" class="dash-skeleton">—</span></span>
+      <span>Giro veloce: <b data-draw="g_gv" data-source="gara_info" data-field="giro_veloce" data-row="0" class="dash-skeleton">—</b> <span data-draw="g_gv_t" data-source="gara_info" data-field="giro_veloce_tempo" data-row="0" class="dash-skeleton">—</span></span>
+    </p>
     <p class="mg-sub" data-draw="g_fonte"></p>
     <div class="mg-podio" id="g-podio" data-draw="g_podio" data-source="gara"></div>
     <section class="mg-card mg-sec" id="g-classifica" data-embeddable>
       <h2 class="mg-disp">Classifica</h2>
       <div class="mg-tw">
         <table data-source="gara" data-row-key="pilota" aria-label="Classifica della gara">
-          <thead><tr><th data-field="pos" class="mg-n">Pos</th><th data-field="numero" class="mg-n">#</th><th data-field="pilota">Pilota</th><th data-field="nazione">Naz</th><th data-field="team">Team</th><th data-field="costruttore">Moto</th><th data-field="punti" class="mg-n">Punti</th><th data-field="tempo" class="mg-n">Tempo / distacco</th><th data-field="kmh" class="mg-n">Km/h</th></tr></thead>
+          <thead><tr><th data-field="pos" class="mg-n">Pos</th><th data-field="numero" class="mg-n">#</th><th data-field="pilota">Pilota</th><th data-field="nazione">Naz</th><th data-field="team">Team</th><th data-field="costruttore">Moto</th><th data-field="griglia" class="mg-n">Griglia</th><th data-field="punti" class="mg-n">Punti</th><th data-field="tempo" class="mg-n">Tempo / distacco</th><th data-field="miglior_giro" class="mg-n">Miglior giro</th><th data-field="kmh" class="mg-n">Km/h</th></tr></thead>
           <tbody data-draw="tb_gara"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="mg-card mg-sec" id="g-griglia" data-embeddable>
+      <h2 class="mg-disp">Qualifiche e griglia di partenza</h2>
+      <p class="mg-sub">Posizione in griglia e miglior tempo in qualifica; il primo è la pole.</p>
+      <div class="mg-tw">
+        <table data-source="griglia" data-row-key="pilota" aria-label="Griglia di partenza">
+          <thead><tr><th data-field="pos" class="mg-n">Pos</th><th data-field="numero" class="mg-n">#</th><th data-field="pilota">Pilota</th><th data-field="tempo" class="mg-n">Tempo</th><th data-field="distacco" class="mg-n">Distacco</th><th data-field="arrivo" class="mg-n">Arrivo</th></tr></thead>
+          <tbody data-draw="tb_griglia"></tbody>
         </table>
       </div>
     </section>
@@ -340,13 +353,15 @@
         <div class="mg-card"><p class="mg-lab">Gare disputate</p><div class="mg-big"><span data-draw="p_gare" data-source="pilota_riepilogo" data-field="gare" data-row="0" class="dash-skeleton">—</span></div></div>
         <div class="mg-card"><p class="mg-lab">Vittorie</p><div class="mg-big"><span data-draw="p_vitt" data-source="pilota_riepilogo" data-field="vittorie" data-row="0" class="dash-skeleton">—</span></div></div>
         <div class="mg-card"><p class="mg-lab">Podi</p><div class="mg-big"><span data-draw="p_podi" data-source="pilota_riepilogo" data-field="podi" data-row="0" class="dash-skeleton">—</span></div></div>
+        <div class="mg-card"><p class="mg-lab">Pole</p><div class="mg-big"><span data-draw="p_pole" data-source="pilota_riepilogo" data-field="pole" data-row="0" class="dash-skeleton">—</span></div></div>
+        <div class="mg-card"><p class="mg-lab">Giri veloci</p><div class="mg-big"><span data-draw="p_gv" data-source="pilota_riepilogo" data-field="giri_veloci" data-row="0" class="dash-skeleton">—</span></div></div>
         <div class="mg-card"><p class="mg-lab">Titoli mondiali</p><div class="mg-big"><span data-draw="p_titoli" data-source="pilota_riepilogo" data-field="titoli" data-row="0" class="dash-skeleton">—</span></div></div>
       </div>
       <h2 class="mg-disp" style="margin-top:var(--cds-gap-lg)">Punti per stagione e posizione nel mondiale</h2>
       <div class="mg-chart mg-short" data-draw="ch_pilota" data-source="pilota_stagioni"></div>
       <div class="mg-tw">
         <table data-source="pilota_stagioni" data-row-key="anno" aria-label="Stagioni del pilota">
-          <thead><tr><th data-field="anno">Anno</th><th data-field="costruttore">Moto</th><th data-field="team">Team</th><th data-field="posizione" class="mg-n">Mondiale</th><th data-field="punti" class="mg-n">Punti</th><th data-field="gare" class="mg-n">Gare</th><th data-field="vittorie" class="mg-n">Vittorie</th><th data-field="podi" class="mg-n">Podi</th><th data-field="ritiri" class="mg-n">Ritiri</th></tr></thead>
+          <thead><tr><th data-field="anno">Anno</th><th data-field="costruttore">Moto</th><th data-field="team">Team</th><th data-field="posizione" class="mg-n">Mondiale</th><th data-field="punti" class="mg-n">Punti</th><th data-field="gare" class="mg-n">Gare</th><th data-field="vittorie" class="mg-n">Vittorie</th><th data-field="podi" class="mg-n">Podi</th><th data-field="pole" class="mg-n">Pole</th><th data-field="giri_veloci" class="mg-n">G.V.</th><th data-field="ritiri" class="mg-n">Ritiri</th></tr></thead>
           <tbody data-draw="tb_pilota"></tbody>
         </table>
       </div>
@@ -366,6 +381,16 @@
         <p class="mg-sub">Successi dei piloti di ogni paese.</p>
         <div class="mg-chart mg-short" data-draw="ch_nazioni" data-source="nazioni"></div>
       </section>
+      <section class="mg-card mg-sec" id="pole-piloti" data-embeddable>
+        <h2 class="mg-disp">Più pole</h2>
+        <p class="mg-sub">Pole position del periodo, con quante sono diventate vittorie in gara.</p>
+        <div class="mg-chart mg-short" data-draw="ch_pole" data-source="pole_piloti"></div>
+      </section>
+      <section class="mg-card mg-sec" id="gv-piloti" data-embeddable>
+        <h2 class="mg-disp">Più giri veloci</h2>
+        <p class="mg-sub">Giri più veloci in corsa, nel tipo di gara scelto.</p>
+        <div class="mg-chart mg-short" data-draw="ch_gv" data-source="gv_piloti"></div>
+      </section>
       <section class="mg-card mg-sec" id="vincitori-stagione" data-embeddable>
         <h2 class="mg-disp">Vincitori diversi per stagione</h2>
         <p class="mg-sub">Quanti piloti hanno vinto almeno una volta in ogni stagione.</p>
@@ -374,13 +399,22 @@
     </div>
   </section>
 
+  <section class="mg-pane" id="tab-chiedi" role="tabpanel" hidden>
+    <h2 class="mg-disp">Chiedi ai dati</h2>
+    <div class="mg-ask-out" aria-live="polite"></div>
+    <div class="mg-card mg-sec mg-ask-guida">
+      <p class="mg-ask-txt">Scrivi una domanda nella barra in alto. Rispondo su vittorie, podi, punti, gare, titoli, pole, qualifiche, giri veloci, classifiche e vincitori di gare e sprint MotoGP dal 2002 al 2026. Qualche esempio:</p>
+      <div class="mg-ask-esempi"></div>
+    </div>
+  </section>
+
   <details id="note">
     <summary>Note sui dati</summary>
-    <p>Nell’albo d’oro, nella scheda pilota e nelle varie, vittorie, podi e gare contano solo il tipo di gara scelto nel filtro; punti, titoli e posizione nel mondiale sommano sempre gare e sprint (le sprint esistono dal 2023). Una gara interrotta e ripartita conta con la classifica della seconda parte. La classifica costruttori segue la regola ufficiale: in ogni gara conta il pilota meglio piazzato di ogni marca.</p>
+    <p>Nell’albo d’oro, nella scheda pilota e nelle varie, vittorie, podi e gare contano solo il tipo di gara scelto nel filtro; punti, titoli e posizione nel mondiale sommano sempre gare e sprint (le sprint esistono dal 2023). Una gara interrotta e ripartita conta con la classifica della seconda parte. Pole e griglie vengono dalla griglia di partenza dopo le qualifiche; giri veloci e migliori giri dal riepilogo dei giri veloci di ogni corsa. Per Rio e Pacific 2002 e 2003, Rio 2004 e Laguna Seca 2008 non ci sono pole, griglie e giri veloci. La classifica costruttori segue la regola ufficiale: in ogni gara conta il pilota meglio piazzato di ogni marca.</p>
     <p>Per 8 gare motogp.com non pubblica la classifica in PDF: Rio e Pacific 2002, Mugello, Rio e Pacific 2003, Rio 2004, Laguna Seca 2008 e Mugello 2014. Sono ricostruite dalla classifica mondiale di fine stagione, che riporta i punti di ogni pilota GP per GP: dai punti si ricava l’ordine dei primi 15, mentre mancano chi è arrivato oltre il 15° posto, i ritirati e i tempi. La gara d’Australia 2026 non c’è perché è stata cancellata per maltempo; si è corsa solo la sprint.</p>
   </details>
   <footer class="mg-foot">
-    <p>Pagina non ufficiale, non collegata a MotoGP™ né a Dorna Sports. Dati elaborati dalle classifiche in PDF pubblicate su motogp.com, aggiornati al 19 dicembre 2026. Font Archivo (licenza SIL OFL), grafici con D3.</p>
+    <p>Pagina non ufficiale, non collegata a MotoGP™ né a Dorna Sports. Dati elaborati dai PDF di classifiche, griglie e giri veloci pubblicati su motogp.com, aggiornati al 19 dicembre 2026. Font Archivo (licenza SIL OFL), grafici con D3.</p>
   </footer>
   </div>
 </div>
@@ -436,20 +470,22 @@
 <script>
   // ---------- calcoli: scheda Mondiale ----------
   dash.calc('mondiale', {
-    inputs: ['risultati'],
+    inputs: ['risultati', 'qualifiche'],
     title: 'Classifica piloti della stagione',
-    description: 'Punti di gare e sprint di ogni pilota nella stagione scelta (di partenza l’ultima), con vittorie e podi in gara e distacco dal primo.',
-    fn: (risultati) => {
+    description: 'Punti di gare e sprint di ogni pilota nella stagione scelta (di partenza l’ultima), con vittorie e podi in gara, pole, giri veloci in gara e distacco dal primo.',
+    fn: (risultati, qualifiche) => {
       const ultimo = d3.max(risultati, (r) => +r.anno);
       const anno = Number(dash.params().stagione) || ultimo;
       const m = new Map();
       risultati.filter((r) => +r.anno === anno).forEach((r) => {
-        const x = m.get(r.pilota) || { pilota: r.pilota, nazione: r.nazione, team: r.team, costruttore: r.costruttore, punti: 0, vittorie: 0, podi: 0 };
+        const x = m.get(r.pilota) || { pilota: r.pilota, nazione: r.nazione, team: r.team, costruttore: r.costruttore, punti: 0, vittorie: 0, podi: 0, pole: 0, giri_veloci: 0 };
         x.punti += +r.punti || 0; if (r.team) { x.team = r.team; x.costruttore = r.costruttore; }
         if (r.sessione === 'RAC' && r.pos === '1') x.vittorie++;
         if (r.sessione === 'RAC' && r.pos && +r.pos <= 3) x.podi++;
+        if (r.sessione === 'RAC' && r.giro_veloce === '1') x.giri_veloci++;
         m.set(r.pilota, x);
       });
+      qualifiche.filter((q) => +q.anno === anno && q.pole === '1').forEach((q) => { if (m.has(q.pilota)) m.get(q.pilota).pole++; });
       const cl = [...m.values()].sort((a, b) => b.punti - a.punti || b.vittorie - a.vittorie);
       return cl.map((x, i) => ({ ...x, anno, pos: i + 1, distacco: i ? cl[0].punti - x.punti : 0 }));
     },
@@ -521,10 +557,10 @@
 
   // ---------- calcoli: scheda Gara ----------
   dash.calc('gara', {
-    inputs: ['risultati'],
+    inputs: ['risultati', 'qualifiche'],
     title: 'Classifica della gara scelta',
     description: 'Ordine d’arrivo della gara o sprint scelta (di partenza l’ultima corsa), con ritirati in fondo.',
-    fn: (risultati) => {
+    fn: (risultati, qualifiche) => {
       const p = dash.params();
       const ultimo = d3.max(risultati, (r) => +r.anno);
       const anno = Number(p.g_anno) || ultimo;
@@ -533,25 +569,45 @@
       let gp = eventi.includes(p.g_gp) ? p.g_gp : eventi[eventi.length - 1];
       const sess = new Set(righe.filter((r) => r.gp === gp).map((r) => r.sessione));
       const ses = sess.has(p.g_ses || 'RAC') ? (p.g_ses || 'RAC') : [...sess][0];
+      const griglia = new Map(qualifiche.filter((q) => +q.anno === anno && q.gp === gp).map((q) => [q.pilota, +q.pos]));
       return righe.filter((r) => r.gp === gp && r.sessione === ses)
-        .map((r) => ({ anno, gp, nome_gp: r.nome_gp, data: r.data, sessione: ses, giri: r.giri, pista: r.pista, fonte: r.fonte,
+        .map((r) => ({ griglia: griglia.get(r.pilota) || '', miglior_giro: r.miglior_giro, giro_veloce: r.giro_veloce === '1', anno, gp, nome_gp: r.nome_gp, data: r.data, sessione: ses, giri: r.giri, pista: r.pista, fonte: r.fonte,
                        pos: r.pos ? +r.pos : '', numero: r.numero ? +r.numero : '', pilota: r.pilota, nazione: r.nazione, team: r.team,
                        costruttore: r.costruttore, punti: +r.punti || 0, tempo: r.tempo, distacco: r.distacco, kmh: r.kmh ? +r.kmh : '', stato: r.stato }))
         .sort((a, b) => (a.pos || 99) - (b.pos || 99));
     },
   });
 
-  dash.calc('gara_info', {
-    inputs: ['gara'],
-    title: 'Dati della gara scelta',
-    description: 'Nome, data, giri, condizioni della pista e numero di piloti partiti e classificati.',
-    fn: (gara) => {
+  dash.calc('griglia', {
+    inputs: ['qualifiche', 'gara'],
+    title: 'Griglia di partenza della gara scelta',
+    description: 'Ordine della griglia dopo le qualifiche, con miglior tempo, distacco dalla pole e posizione d’arrivo in gara.',
+    fn: (qualifiche, gara) => {
       const g = gara[0];
-      if (!g) return [{ nome_gp: '', data: '', sessione_nome: '', giri: '', pista: '', classificati: 0, partenti: 0, fonte: '' }];
+      if (!g) return [];
+      const arrivo = new Map(gara.map((x) => [x.pilota, x.pos || (x.stato === 'ritirato' ? 'Rit.' : x.stato === 'non partito' ? 'N.P.' : '')]));
+      const sec = (t) => { const m = /^(\d+)'(\d+\.\d+)$/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
+      const righe = qualifiche.filter((q) => +q.anno === g.anno && q.gp === g.gp).map((q) => ({ pos: +q.pos, numero: +q.numero, pilota: q.pilota, tempo: q.tempo, s: sec(q.tempo), arrivo: arrivo.get(q.pilota) ?? '—' }))
+        .sort((a, b) => a.pos - b.pos);
+      const p0 = righe[0] && righe[0].s;
+      return righe.map(({ s, ...x }) => ({ ...x, distacco: s && p0 && x.pos > 1 ? '+' + (s - p0).toFixed(3) : '' }));
+    },
+  });
+
+  dash.calc('gara_info', {
+    inputs: ['gara', 'griglia'],
+    title: 'Dati della gara scelta',
+    description: 'Nome, data, giri, condizioni della pista, pilota in pole, giro più veloce e numero di piloti partiti e classificati.',
+    fn: (gara, griglia) => {
+      const g = gara[0];
+      if (!g) return [{ nome_gp: '', data: '', sessione_nome: '', giri: '', pista: '', classificati: 0, partenti: 0, fonte: '', pole: '', pole_tempo: '', giro_veloce: '', giro_veloce_tempo: '' }];
+      const gv = gara.find((x) => x.giro_veloce), pole = griglia.find((x) => x.pos === 1);
       return [{ anno: g.anno, gp: g.gp, nome_gp: g.nome_gp, data: g.data, sessione: g.sessione,
                 sessione_nome: g.sessione === 'SPR' ? 'Sprint' : 'Gara', giri: g.giri || '—', pista: g.pista === 'Wet' ? 'Bagnata' : g.pista === 'Dry' ? 'Asciutta' : '—',
                 classificati: gara.filter((x) => x.stato === 'classificato').length,
-                partenti: gara.filter((x) => x.stato !== 'non partito').length, fonte: g.fonte }];
+                partenti: gara.filter((x) => x.stato !== 'non partito').length, fonte: g.fonte,
+                pole: pole ? pole.pilota : '—', pole_tempo: pole && pole.tempo ? `(${pole.tempo})` : '',
+                giro_veloce: gv ? gv.pilota : '—', giro_veloce_tempo: gv && gv.miglior_giro ? `(${gv.miglior_giro})` : '' }];
     },
   });
 
@@ -632,10 +688,10 @@
   });
 
   dash.calc('pilota_stagioni', {
-    inputs: ['risultati', 'riepilogo'],
+    inputs: ['risultati', 'riepilogo', 'qualifiche'],
     title: 'Stagioni del pilota scelto',
-    description: 'Per il pilota scelto (di partenza il più vincente del periodo): punti e posizione nel mondiale, gare, vittorie, podi e ritiri di ogni stagione.',
-    fn: (risultati, riepilogo) => {
+    description: 'Per il pilota scelto (di partenza il più vincente del periodo): punti e posizione nel mondiale, gare, vittorie, podi, pole, giri veloci e ritiri di ogni stagione.',
+    fn: (risultati, riepilogo, qualifiche) => {
       const p = dash.params(), da = Number(p.da ?? 2002), a = Number(p.a ?? 2026), tipo = p.tipo ?? 'RAC';
       const nome = p.pilota || (riepilogo && riepilogo[0] ? riepilogo[0].pilota_top : '');
       const punti = new Map(), mio = new Map();
@@ -643,16 +699,18 @@
         if (+r.anno < da || +r.anno > a) return;
         const t = punti.get(r.anno) || new Map(); t.set(r.pilota, (t.get(r.pilota) || 0) + (+r.punti || 0)); punti.set(r.anno, t);
         if (r.pilota !== nome) return;
-        const x = mio.get(r.anno) || { anno: +r.anno, costruttore: r.costruttore, team: r.team, gare: 0, vittorie: 0, podi: 0, ritiri: 0 };
+        const x = mio.get(r.anno) || { anno: +r.anno, costruttore: r.costruttore, team: r.team, gare: 0, vittorie: 0, podi: 0, ritiri: 0, pole: 0, giri_veloci: 0 };
         if (r.team) { x.costruttore = r.costruttore; x.team = r.team; }
         if (tipo === 'tutte' || r.sessione === tipo) {
           x.gare++;
           if (r.pos === '1') x.vittorie++;
           if (r.pos && +r.pos <= 3) x.podi++;
           if (r.stato !== 'classificato') x.ritiri++;
+          if (r.giro_veloce === '1') x.giri_veloci++;
         }
         mio.set(r.anno, x);
       });
+      qualifiche.filter((q) => q.pole === '1' && q.pilota === nome && mio.has(q.anno)).forEach((q) => mio.get(q.anno).pole++);
       return [...mio.values()].map((x) => {
         const cl = [...punti.get(String(x.anno))].sort((u, v) => v[1] - u[1]);
         return { ...x, pilota: nome, punti: punti.get(String(x.anno)).get(nome), posizione: cl.findIndex((c) => c[0] === nome) + 1 };
@@ -663,11 +721,11 @@
   dash.calc('pilota_riepilogo', {
     inputs: ['pilota_stagioni'],
     title: 'Totali del pilota scelto',
-    description: 'Somma delle stagioni del pilota scelto: gare, vittorie, podi e titoli mondiali nel periodo.',
+    description: 'Somma delle stagioni del pilota scelto: gare, vittorie, podi, pole, giri veloci e titoli mondiali nel periodo.',
     fn: (pilota_stagioni) => {
       const s = pilota_stagioni || [];
       const somma = (c) => s.reduce((t, x) => t + x[c], 0);
-      return [{ pilota: s[0]?.pilota ?? '', gare: somma('gare'), vittorie: somma('vittorie'), podi: somma('podi'), titoli: s.filter((x) => x.posizione === 1).length }];
+      return [{ pilota: s[0]?.pilota ?? '', gare: somma('gare'), vittorie: somma('vittorie'), podi: somma('podi'), pole: somma('pole'), giri_veloci: somma('giri_veloci'), titoli: s.filter((x) => x.posizione === 1).length }];
     },
   });
 
@@ -703,11 +761,39 @@
     },
   });
 
-  dash.calc('record', {
+  dash.calc('pole_piloti', {
+    inputs: ['qualifiche', 'risultati'],
+    title: 'Pole position per pilota',
+    description: 'Pole del periodo per ogni pilota e quante di queste sono finite con la vittoria in gara.',
+    fn: (qualifiche, risultati) => {
+      const p = dash.params(), da = Number(p.da ?? 2002), a = Number(p.a ?? 2026);
+      const vinte = new Set(risultati.filter((r) => r.sessione === 'RAC' && r.pos === '1').map((r) => r.anno + r.gp + r.pilota));
+      const m = new Map();
+      qualifiche.filter((q) => q.pole === '1' && +q.anno >= da && +q.anno <= a).forEach((q) => {
+        const x = m.get(q.pilota) || { pilota: q.pilota, pole: 0, convertite: 0 };
+        x.pole++; if (vinte.has(q.anno + q.gp + q.pilota)) x.convertite++; m.set(q.pilota, x);
+      });
+      return [...m.values()].sort((a, b) => b.pole - a.pole || b.convertite - a.convertite);
+    },
+  });
+
+  dash.calc('gv_piloti', {
     inputs: ['risultati'],
-    title: 'Record del periodo',
-    description: 'Più vittorie, podi e punti in una stagione, serie di vittorie consecutive più lunga e stagione con più vincitori diversi.',
+    title: 'Giri veloci per pilota',
+    description: 'Quante volte ogni pilota ha fatto il giro più veloce in corsa, nel periodo e tipo di gara scelti.',
     fn: (risultati) => {
+      const p = dash.params(), da = Number(p.da ?? 2002), a = Number(p.a ?? 2026), tipo = p.tipo ?? 'RAC';
+      const m = new Map();
+      risultati.filter((r) => r.giro_veloce === '1' && +r.anno >= da && +r.anno <= a && (tipo === 'tutte' || r.sessione === tipo)).forEach((r) => m.set(r.pilota, (m.get(r.pilota) || 0) + 1));
+      return [...m].map(([pilota, giri_veloci]) => ({ pilota, giri_veloci })).sort((a, b) => b.giri_veloci - a.giri_veloci);
+    },
+  });
+
+  dash.calc('record', {
+    inputs: ['risultati', 'qualifiche'],
+    title: 'Record del periodo',
+    description: 'Più vittorie, podi, punti, pole e giri veloci in una stagione, serie di vittorie consecutive più lunga, stagione con più vincitori diversi e percentuale di vittorie.',
+    fn: (risultati, qualifiche) => {
       const p = dash.params(), da = Number(p.da ?? 2002), a = Number(p.a ?? 2026), tipo = p.tipo ?? 'RAC';
       const righe = risultati.filter((r) => +r.anno >= da && +r.anno <= a && (tipo === 'tutte' || r.sessione === tipo));
       const out = [];
@@ -725,6 +811,11 @@
       max(vs, 'Più vittorie in una stagione');
       max(ps, 'Più podi in una stagione');
       max(pt, 'Più punti in una stagione (gare + sprint)');
+      const pl = new Map(), gv = new Map();
+      qualifiche.filter((q) => q.pole === '1' && +q.anno >= da && +q.anno <= a).forEach((q) => { const k = q.pilota + '|' + q.anno; pl.set(k, (pl.get(k) || 0) + 1); });
+      righe.filter((r) => r.giro_veloce === '1').forEach((r) => { const k = r.pilota + '|' + r.anno; gv.set(k, (gv.get(k) || 0) + 1); });
+      max(pl, 'Più pole in una stagione');
+      max(gv, 'Più giri veloci in una stagione');
       // serie di vittorie consecutive
       const gare = [...d3.group(righe, (r) => r.anno + '|' + r.gp + '|' + r.sessione)].map(([k, v]) => ({ data: v[0].data + (v[0].sessione === 'RAC' ? 'b' : 'a'), vinc: (v.find((r) => r.pos === '1') || {}).pilota, anno: v[0].anno }))
         .sort((x, y) => x.data.localeCompare(y.data));
@@ -751,7 +842,7 @@
 
 <script>
   // ---------- schede e filtri ----------
-  const SCHEDE = ['mondiale', 'gara', 'albo', 'pilota', 'varie'];
+  const SCHEDE = ['mondiale', 'gara', 'albo', 'pilota', 'varie', 'chiedi'].filter((s) => document.getElementById('tab-' + s));
   dash.onData(() => {
     const s = SCHEDE.includes(dash.params().scheda) ? dash.params().scheda : 'mondiale';
     document.querySelectorAll('.mg-pane').forEach((p) => { p.hidden = p.id !== 'tab-' + s; });
@@ -822,6 +913,8 @@
     gare_txt: ['riepilogo', 'gare'], top_cos_txt: ['riepilogo', 'costruttore_top'], top_cos_n_txt: ['riepilogo', 'vittorie_costruttore_top'],
     k_gare: ['riepilogo', 'gare'], k_vinc: ['riepilogo', 'vincitori'], k_pil: ['riepilogo', 'pilota_top'], k_pil_n: ['riepilogo', 'vittorie_pilota_top'],
     k_cos: ['riepilogo', 'costruttore_top'], k_cos_n: ['riepilogo', 'vittorie_costruttore_top'],
+    p_pole: ['pilota_riepilogo', 'pole'], p_gv: ['pilota_riepilogo', 'giri_veloci'],
+    g_pole: ['gara_info', 'pole'], g_pole_t: ['gara_info', 'pole_tempo'], g_gv: ['gara_info', 'giro_veloce'], g_gv_t: ['gara_info', 'giro_veloce_tempo'],
     p_gare: ['pilota_riepilogo', 'gare'], p_vitt: ['pilota_riepilogo', 'vittorie'], p_podi: ['pilota_riepilogo', 'podi'], p_titoli: ['pilota_riepilogo', 'titoli'],
   };
   Object.entries(testi).forEach(([nome, [id, campo, f]]) => dash.draw(nome, (el) => mgp.testo(el, id, campo, f)));
@@ -836,10 +929,10 @@
   // ---------- disegni: Mondiale ----------
   dash.draw('tb_mondiale', (tb) => {
     const d = dash.data('mondiale');
-    if (d.status !== 'ok' || !d.data) return mgp.vuota(tb, 9, d, 'Non è stato possibile calcolare la classifica.');
+    if (d.status !== 'ok' || !d.data) return mgp.vuota(tb, 11, d, 'Non è stato possibile calcolare la classifica.');
     tb.replaceChildren();
     d.data.forEach((r) => {
-      const tr = mgp.riga(tb, [[r.pos, 'mg-n'], [r.pilota], [r.nazione], [r.team], [r.costruttore], [r.vittorie, 'mg-n'], [r.podi, 'mg-n'], [r.punti, 'mg-n'], [r.distacco ? r.distacco : '', 'mg-n']], 'mg-sel');
+      const tr = mgp.riga(tb, [[r.pos, 'mg-n'], [r.pilota], [r.nazione], [r.team], [r.costruttore], [r.vittorie, 'mg-n'], [r.podi, 'mg-n'], [r.pole, 'mg-n'], [r.giri_veloci, 'mg-n'], [r.punti, 'mg-n'], [r.distacco ? r.distacco : '', 'mg-n']], 'mg-sel');
       tr.dataset.key = r.pilota;
       tr.addEventListener('click', () => dash.setParams({ pilota: r.pilota, scheda: 'pilota' }));
     });
@@ -911,12 +1004,25 @@
   });
   dash.draw('tb_gara', (tb) => {
     const d = dash.data('gara');
-    if (d.status !== 'ok' || !d.data) return mgp.vuota(tb, 9, d, 'Non è stato possibile leggere la gara.');
+    if (d.status !== 'ok' || !d.data) return mgp.vuota(tb, 11, d, 'Non è stato possibile leggere la gara.');
     tb.replaceChildren();
     const stati = { ritirato: 'Rit.', 'non partito': 'N.P.', squalificato: 'Squal.' };
     d.data.forEach((r) => {
+      const giro = r.miglior_giro ? r.miglior_giro + (r.giro_veloce ? ' ★' : '') : '';
       const tempo = r.pos === 1 ? r.tempo : r.pos ? (r.distacco ? (/lap/.test(r.distacco) ? r.distacco.replace('laps', 'giri').replace('lap', 'giro') : '+' + r.distacco) : '') : '';
-      const tr = mgp.riga(tb, [[r.pos || stati[r.stato] || '', 'mg-n'], [r.numero, 'mg-n'], [r.pilota], [r.nazione], [r.team], [r.costruttore], [r.punti || '', 'mg-n'], [tempo, 'mg-n'], [r.kmh, 'mg-n']], r.pos ? 'mg-sel' : 'mg-sel mg-nc');
+      const tr = mgp.riga(tb, [[r.pos || stati[r.stato] || '', 'mg-n'], [r.numero, 'mg-n'], [r.pilota], [r.nazione], [r.team], [r.costruttore], [r.griglia, 'mg-n'], [r.punti || '', 'mg-n'], [tempo, 'mg-n'], [giro, 'mg-n'], [r.kmh, 'mg-n']], r.pos ? 'mg-sel' : 'mg-sel mg-nc');
+      tr.dataset.key = r.pilota;
+      tr.addEventListener('click', () => dash.setParams({ pilota: r.pilota, scheda: 'pilota' }));
+    });
+  });
+
+  dash.draw('tb_griglia', (tb) => {
+    const d = dash.data('griglia');
+    if (d.status !== 'ok' || !d.data) return mgp.vuota(tb, 6, d, 'Non è stato possibile leggere la griglia.');
+    tb.replaceChildren();
+    if (!d.data.length) { const tr = tb.insertRow(), td = tr.insertCell(); td.colSpan = 6; td.textContent = 'Per questo Gran Premio non c’è la griglia nei PDF del sito.'; return; }
+    d.data.forEach((r) => {
+      const tr = mgp.riga(tb, [[r.pos, 'mg-n'], [r.numero, 'mg-n'], [r.pilota], [r.tempo, 'mg-n'], [r.distacco, 'mg-n'], [r.arrivo, 'mg-n']], 'mg-sel');
       tr.dataset.key = r.pilota;
       tr.addEventListener('click', () => dash.setParams({ pilota: r.pilota, scheda: 'pilota' }));
     });
@@ -1015,16 +1121,16 @@
     const tip = mgp.tip(el);
     svg.append('g').selectAll('rect').data(righe).join('rect').attr('x', (r) => x(r.anno)).attr('width', x.bandwidth()).attr('y', (r) => y(r.punti)).attr('height', (r) => y(0) - y(r.punti))
       .style('fill', (r) => (r.posizione === 1 ? 'var(--mg-gold)' : 'var(--mg-red)'))
-      .on('pointermove', (ev, r) => tip.show(ev, [[String(r.anno), `${r.costruttore}`], ['', `${r.punti} punti, ${r.posizione}° nel mondiale`], ['', `${r.vittorie} vittorie, ${r.podi} podi`]]))
+      .on('pointermove', (ev, r) => tip.show(ev, [[String(r.anno), `${r.costruttore}`], ['', `${r.punti} punti, ${r.posizione}° nel mondiale`], ['', `${r.vittorie} vittorie, ${r.podi} podi, ${r.pole} pole`]]))
       .on('pointerleave', () => tip.hide());
     if (x.bandwidth() >= 16) svg.append('g').selectAll('text').data(righe).join('text').attr('text-anchor', 'middle').attr('x', (r) => x(r.anno) + x.bandwidth() / 2).attr('y', (r) => y(r.punti) - 5).attr('class', 'mg-val').text((r) => r.posizione + '°');
   });
   dash.draw('tb_pilota', (tb) => {
     const d = dash.data('pilota_stagioni');
-    if (d.status !== 'ok' || !d.data) return mgp.vuota(tb, 9, d, 'Non è stato possibile calcolare le stagioni del pilota.');
+    if (d.status !== 'ok' || !d.data) return mgp.vuota(tb, 11, d, 'Non è stato possibile calcolare le stagioni del pilota.');
     tb.replaceChildren();
     [...d.data].reverse().forEach((r) => {
-      mgp.riga(tb, [[r.anno], [r.costruttore], [r.team], [r.posizione, 'mg-n'], [r.punti, 'mg-n'], [r.gare, 'mg-n'], [r.vittorie, 'mg-n'], [r.podi, 'mg-n'], [r.ritiri, 'mg-n']]).dataset.key = String(r.anno);
+      mgp.riga(tb, [[r.anno], [r.costruttore], [r.team], [r.posizione, 'mg-n'], [r.punti, 'mg-n'], [r.gare, 'mg-n'], [r.vittorie, 'mg-n'], [r.podi, 'mg-n'], [r.pole, 'mg-n'], [r.giri_veloci, 'mg-n'], [r.ritiri, 'mg-n']]).dataset.key = String(r.anno);
     });
   });
 
@@ -1043,6 +1149,20 @@
       const dove = document.createElement('div'); dove.className = 'mg-dove'; dove.textContent = r.dove;
       c.append(l, v, chi, dove); el.append(c);
     });
+  });
+  dash.draw('ch_pole', (el) => {
+    const d = dash.data('pole_piloti');
+    if (d.status === 'error') return mgp.errore(el, 'Non è stato possibile calcolare le pole.');
+    if (d.status !== 'ok' || !d.data) return mgp.attesa(el);
+    if (!d.data.length) return mgp.errore(el, 'Nessuna pole nel periodo scelto.');
+    mgpBarre(el, d.data.slice(0, 12), (r) => r.pilota, (r) => r.pole, (r) => [[r.pilota, ''], ['', `${r.pole} pole, ${r.convertite} trasformate in vittoria`]], (r) => dash.setParams({ pilota: r.pilota, scheda: 'pilota' }));
+  });
+  dash.draw('ch_gv', (el) => {
+    const d = dash.data('gv_piloti');
+    if (d.status === 'error') return mgp.errore(el, 'Non è stato possibile calcolare i giri veloci.');
+    if (d.status !== 'ok' || !d.data) return mgp.attesa(el);
+    if (!d.data.length) return mgp.errore(el, 'Nessun giro veloce nel periodo scelto.');
+    mgpBarre(el, d.data.slice(0, 12), (r) => r.pilota, (r) => r.giri_veloci, (r) => [[r.pilota, ''], ['', `${r.giri_veloci} giri veloci`]], (r) => dash.setParams({ pilota: r.pilota, scheda: 'pilota' }));
   });
   dash.draw('ch_nazioni', (el) => {
     const d = dash.data('nazioni');
@@ -1078,7 +1198,7 @@
 <script>
   dash._avvia({
     params: { scheda: 'mondiale', stagione: 0, g_anno: 0, g_gp: '', g_ses: 'RAC', da: 2002, a: 2026, tipo: 'RAC', pilota: '' },
-    datasets: { risultati: 'data/risultati_motogp.csv' },
+    datasets: { risultati: 'data/risultati_motogp.csv', qualifiche: 'data/qualifiche_motogp.csv' },
   });
 </script>
 </body>

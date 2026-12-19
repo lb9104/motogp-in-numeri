@@ -5,18 +5,18 @@ Pagina web con vittorie, podi, campioni e statistiche di tutte le gare e le spri
 Cinque schede:
 
 - **Mondiale**: classifica piloti, costruttori e team della stagione (di partenza l'ultima) e la corsa al titolo GP dopo GP
-- **Gara**: ordine d'arrivo completo di ogni gara e sprint, con podio, tempi e distacchi
+- **Gara**: ordine d'arrivo completo di ogni gara e sprint, con podio, tempi, distacchi, miglior giro di ogni pilota, pole, giro veloce e griglia di partenza
 - **Albo d'oro**: campioni, vittorie per costruttore e piloti più vincenti
 - **Pilota**: carriera stagione per stagione
 - **Varie**: record, vittorie per nazione e vincitori diversi per stagione
 
-In alto c'è il box **Chiedi ai dati**: risponde in italiano a domande sui risultati raccolti ("chi ha vinto il Mugello 2014?", "quante vittorie ha Rossi?", "Bagnaia contro Martin", "classifica costruttori 2024"…). Funziona tutto nella pagina (`js/chiedi.js`), senza servizi esterni, e conosce solo questi dati: niente pole, qualifiche o giri veloci.
+In cima c'è la barra **Chiedi ai dati**: risponde in italiano a domande sui dati raccolti ("chi ha vinto il Mugello 2014?", "quante pole ha Marquez?", "griglia di Misano 2023", "Bagnaia contro Martin", "classifica costruttori 2024"…) e mostra la risposta nella scheda **Chiedi**. Cambiando scheda la ricerca si azzera. Funziona tutto nella pagina (`js/chiedi.js`), senza servizi esterni.
 
 Scheda e filtri restano nell'indirizzo, quindi un link copiato apre la stessa vista.
 
 ## Dati
 
-`data/risultati_motogp.csv` contiene un pilota per riga per ogni gara e sprint, ricavato dalle classifiche in PDF pubblicate su motogp.com. Per 8 gare senza classifica in PDF (Rio e Pacific 2002, Mugello, Rio e Pacific 2003, Rio 2004, Laguna Seca 2008, Mugello 2014) l'ordine dei primi 15 è ricostruito dalla classifica mondiale di fine stagione (colonna `fonte`).
+`data/qualifiche_motogp.csv` contiene la griglia di partenza dopo le qualifiche di ogni GP (la posizione 1 è la pole). `data/risultati_motogp.csv` contiene un pilota per riga per ogni gara e sprint, ricavato dalle classifiche in PDF pubblicate su motogp.com. Per 8 gare senza classifica in PDF (Rio e Pacific 2002, Mugello, Rio e Pacific 2003, Rio 2004, Laguna Seca 2008, Mugello 2014) l'ordine dei primi 15 è ricostruito dalla classifica mondiale di fine stagione (colonna `fonte`).
 
 ## Struttura
 

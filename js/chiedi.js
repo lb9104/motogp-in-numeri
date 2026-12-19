@@ -61,7 +61,7 @@
 
   let I = null; // indici costruiti al primo uso
 
-  function prepara(righe) {
+  function prepara(righe, qual) {
     const piloti = new Map();
     righe.forEach((r) => {
       let p = piloti.get(r.pilota);
@@ -79,7 +79,9 @@
       anno: +v[0].anno, gp: v[0].gp, nome: v[0].nome_gp, sessione: v[0].sessione, data: v[0].data,
       righe: v.slice().sort((a, b) => (+a.pos || 99) - (+b.pos || 99)),
     })).sort((a, b) => a.data.localeCompare(b.data) || (a.sessione === 'SPR' ? -1 : 1));
-    I = { righe, piloti: [...piloti.values()], anni, gare, primo: anni[0], ultimo: anni[anni.length - 1] };
+    const griglie = [...d3.group(qual || [], (q) => q.anno + '|' + q.gp)].map(([k, v]) => ({ anno: +v[0].anno, gp: v[0].gp, nome: v[0].nome_gp, data: v[0].data, righe: v.slice().sort((a, b) => +a.pos - +b.pos) }))
+      .sort((a, b) => a.data.localeCompare(b.data));
+    I = { righe, qual: qual || [], griglie, piloti: [...piloti.values()], anni, gare, primo: anni[0], ultimo: anni[anni.length - 1] };
   }
 
   // ---- riconoscimento ----
@@ -140,7 +142,7 @@
 
   // ---- utilità di risposta ----
   const MARCA = (m) => ({ ktm: 'KTM' }[m] || m.charAt(0).toUpperCase() + m.slice(1));
-  const PICCOLE = new Set(['of', 'the', 'and', 'de', 'del', 'della', 'dell', 'di', 'do', 'da', 'la', 'e', 'y', 'von', 'des']);
+  const PICCOLE = new Set(['of', 'the', 'and', 'de', 'del', 'della', 'dell', 'di', 'd', 'do', 'da', 'la', 'e', 'y', 'von', 'des']);
   const bello = (n) => String(n || '').toLowerCase().split(' ').map((w, i) => (i && PICCOLE.has(w.replace(/'.*/, '')) ? w : w.replace(/(^|[-'])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()))).join(' ').replace(/\bTt\b/, 'TT').replace(/\bU\.s\./, 'U.S.');
   const pl = (n, uno, molti) => n + ' ' + (n === 1 ? uno : molti);
   const fdata = (d) => (d ? d3.utcFormat('%d/%m/%Y')(new Date(d + 'T00:00:00Z')) : '');
@@ -185,9 +187,55 @@
     const qRitiri = chiede(/ritir|cadut|dnf/);
     const qQuanti = chiede(/quant/);
 
+    const qPole = chiede(/\bpole/), qGriglia = chiede(/qualifich|griglia|schieramento/), qGv = chiede(/giro veloce|giri veloci|giro piu veloce|miglior giro/);
+    const filtraQ = (o) => I.qual.filter((q) => (!o.anni || (+q.anno >= o.anni.da && +q.anno <= o.anni.a)) && (!o.gp || o.gp.includes(q.gp)) && (!o.pilota || q.pilota === o.pilota));
+
     // dati che non abbiamo
-    if (chiede(/\bpole|qualifich|griglia|giro veloce|giri veloci|velocita massima|top speed/)) {
-      return risposta('Nei dati raccolti ci sono solo le classifiche di gare e sprint: pole position, qualifiche, griglie e giri veloci non sono inclusi.');
+    if (chiede(/velocita massima|top speed|velocita di punta/)) {
+      return risposta('Nei dati raccolti ci sono classifiche di gare e sprint, griglie di partenza, pole e giri veloci: le velocità massime non sono incluse.');
+    }
+
+    // pole, qualifiche e giri veloci di un Gran Premio preciso
+    if (gp && !pil && (qPole || qGriglia || qGv)) {
+      const anno = anni ? anni.a : null;
+      if (qGv) {
+        const ses = sessione === 'SPR' ? 'SPR' : 'RAC';
+        const lista = I.gare.filter((x) => gp.includes(x.gp) && x.sessione === ses && (!anni || (x.anno >= anni.da && x.anno <= anni.a)));
+        if (!lista.length) return risposta(`Non trovo ${nomeSes(ses)} di quel Gran Premio ${periodo(anni)}.`);
+        const riga = (g) => g.righe.find((r) => r.giro_veloce === '1');
+        if (anni && anni.singolo) {
+          const g = lista[lista.length - 1], r = riga(g);
+          return risposta(r ? `Giro veloce ${g.sessione === 'SPR' ? 'della sprint' : 'in gara'} a ${bello(g.nome)} ${g.anno}: ${r.pilota} su ${r.costruttore}, ${r.miglior_giro}.` : `Per ${bello(g.nome)} ${g.anno} non c'è il dato del giro veloce.`,
+            { azioni: [['Classifica completa', { scheda: 'gara', g_anno: g.anno, g_gp: g.gp, g_ses: g.sessione }]] });
+        }
+        return risposta(`Giri veloci ${ses === 'SPR' ? 'in sprint' : 'in gara'} in questo Gran Premio ${periodo(anni)}:`, {
+          tabella: { colonne: ['Anno', 'Pilota', 'Tempo'], righe: lista.slice().reverse().map((g) => { const r = riga(g); return [g.anno, r ? r.pilota : '—', r ? r.miglior_giro : '']; }) } });
+      }
+      const lista = I.griglie.filter((x) => gp.includes(x.gp) && (!anni || (x.anno >= anni.da && x.anno <= anni.a)));
+      if (!lista.length) return risposta(`Non c'è la griglia di quel Gran Premio ${periodo(anni)}.`);
+      if (anni && anni.singolo || qGriglia) {
+        const g = lista[lista.length - 1];
+        return risposta(`${qGriglia ? 'Griglia' : 'Pole'} di ${bello(g.nome)} ${g.anno}: in pole ${g.righe[0].pilota}${g.righe[0].tempo ? ' con ' + g.righe[0].tempo : ''}` + (g.righe[1] ? `, poi ${g.righe[1].pilota}` + (g.righe[2] ? ` e ${g.righe[2].pilota}.` : '.') : '.'), {
+          tabella: qGriglia ? { colonne: ['Pos', 'Pilota', 'Tempo'], righe: g.righe.slice(0, 12).map((q) => [+q.pos, q.pilota, q.tempo]) } : null,
+          azioni: [['Griglia e classifica', { scheda: 'gara', g_anno: g.anno, g_gp: g.gp, g_ses: 'RAC' }]] });
+      }
+      if (chiede(/piu pole|di piu|piu volte/)) {
+        const top = d3.rollups(lista, (v) => v.length, (g) => g.righe[0].pilota).sort((a, b) => b[1] - a[1]);
+        return risposta(`Più pole in questo Gran Premio ${periodo(anni)}: ${top[0][0]} con ${top[0][1]}.`, { tabella: { colonne: ['Pilota', 'Pole'], righe: top.slice(0, 10) } });
+      }
+      return risposta(`Pole in questo Gran Premio ${periodo(anni)}:`, { tabella: { colonne: ['Anno', 'Pilota', 'Tempo'], righe: lista.slice().reverse().map((g) => [g.anno, g.righe[0].pilota, g.righe[0].tempo]) } });
+    }
+
+    // classifiche di pole o giri veloci
+    if (!pil && (qPole || qGv) && !gp) {
+      if (qPole) {
+        const top = d3.rollups(filtraQ({ anni }).filter((q) => q.pole === '1'), (v) => v.length, (q) => q.pilota).sort((a, b) => b[1] - a[1]);
+        if (!top.length) return risposta(`Nessuna pole ${periodo(anni)} nei dati.`);
+        return risposta(`Più pole ${periodo(anni)}: ${top[0][0]} con ${top[0][1]}.`, { tabella: { colonne: ['Pilota', 'Pole'], righe: top.slice(0, 10) } });
+      }
+      const top = d3.rollups(filtra({ anni, sessione }).filter((r) => r.giro_veloce === '1'), (v) => v.length, (r) => r.pilota).sort((a, b) => b[1] - a[1]);
+      if (!top.length) return risposta(`Nessun giro veloce ${periodo(anni)} nei dati.`);
+      return risposta(`Più giri veloci ${periodo(anni)} (${sessione === 'SPR' ? 'sprint' : sessione === 'tutte' ? 'gare e sprint' : 'gare'}): ${top[0][0]} con ${top[0][1]}.`, { tabella: { colonne: ['Pilota', 'Giri veloci'], righe: top.slice(0, 10) } });
     }
 
     // confronto tra due piloti
@@ -196,7 +244,7 @@
       const righe = [a, b].map((p) => {
         const rr = filtra({ anni, sessione, pilota: p });
         const tit = [...new Set(I.righe.filter((r) => r.pilota === p).map((r) => +r.anno))].filter((y) => (!anni || (y >= anni.da && y <= anni.a)) && campione(y)[0] === p).length;
-        return { p, gare: rr.length, vittorie: rr.filter((r) => r.pos === '1').length, podi: rr.filter((r) => r.pos && +r.pos <= 3).length, punti: nPunti(filtra({ anni, pilota: p })), titoli: tit };
+        return { p, gare: rr.length, vittorie: rr.filter((r) => r.pos === '1').length, podi: rr.filter((r) => r.pos && +r.pos <= 3).length, pole: filtraQ({ anni, pilota: p }).filter((q) => q.pole === '1').length, punti: nPunti(filtra({ anni, pilota: p })), titoli: tit };
       });
       // scontri diretti: gare in cui c'erano entrambi
       const ins = d3.group(filtra({ anni, sessione }).filter((r) => r.pilota === a || r.pilota === b), (r) => r.anno + r.gp + r.sessione);
@@ -204,7 +252,7 @@
       ins.forEach((v) => { if (v.length < 2) return; const pa = v.find((r) => r.pilota === a), pb = v.find((r) => r.pilota === b);
         const x = +pa.pos || 99, y = +pb.pos || 99; if (x < y) va++; else if (y < x) vb++; });
       return risposta(`${a} contro ${b} ${periodo(anni)} (${sessione === 'SPR' ? 'sprint' : sessione === 'tutte' ? 'gare e sprint' : 'gare'}): negli scontri diretti ${a} è arrivato davanti ${va} volte, ${b} ${vb} volte.`, {
-        tabella: { colonne: ['Pilota', 'Gare', 'Vittorie', 'Podi', 'Punti', 'Titoli'], righe: righe.map((r) => [r.p, r.gare, r.vittorie, r.podi, r.punti, r.titoli]) },
+        tabella: { colonne: ['Pilota', 'Gare', 'Vittorie', 'Podi', 'Pole', 'Punti', 'Titoli'], righe: righe.map((r) => [r.p, r.gare, r.vittorie, r.podi, r.pole, r.punti, r.titoli]) },
         azioni: [[`Scheda di ${a}`, { scheda: 'pilota', pilota: a }], [`Scheda di ${b}`, { scheda: 'pilota', pilota: b }]],
       });
     }
@@ -340,6 +388,21 @@
         const r = rr[0];
         return risposta(r ? `${pil}, ${bello(r.nome_gp)} ${r.anno}: ${r.pos ? r.pos + '° posto' : r.stato}${+r.punti ? ', ' + r.punti + ' punti' : ''}.${nota}` : `${pil} non risulta in quella gara.${nota}`, { azioni });
       }
+      if (qPole || qGv || qGriglia) {
+        const pezzi = [];
+        if (qPole || qGriglia) {
+          const pp = filtraQ({ anni, gp, pilota: pil }), pole = pp.filter((q) => q.pole === '1');
+          if (anni && anni.singolo && gp && pp[0]) return risposta(`${pil}, qualifiche di ${bello(pp[0].nome_gp)} ${pp[0].anno}: ${pp[0].pos}° in griglia${pp[0].tempo ? ' con ' + pp[0].tempo : ''}.${nota}`, { azioni });
+          pezzi.push(pl(pole.length, 'pole', 'pole'));
+          if (qGriglia || pp.length) pezzi.push(pl(pp.filter((q) => +q.pos <= 3).length, 'partenza in prima fila', 'partenze in prima fila'));
+          if (pole.length && !anni && !gp && !qGv) {
+            return risposta(`${pil} ${periodo(anni)}: ${pezzi.join(', ')}. La prima pole è ${bello(pole[0].nome_gp)} ${pole[0].anno}, l'ultima ${bello(pole[pole.length - 1].nome_gp)} ${pole[pole.length - 1].anno}.${nota}`, {
+              tabella: { colonne: ['Anno', 'Pole'], righe: d3.rollups(pole, (v) => v.length, (q) => +q.anno).sort((a, b) => a[0] - b[0]) }, azioni });
+          }
+        }
+        if (qGv) pezzi.push(pl(rr.filter((r) => r.giro_veloce === '1').length, 'giro veloce', 'giri veloci') + ` (${sessione === 'SPR' ? 'sprint' : sessione === 'tutte' ? 'gare e sprint' : 'gare'})`);
+        return risposta(`${pil}${gp && rr[0] ? ' in ' + bello(rr[0].nome_gp) : ''} ${periodo(anni)}: ${pezzi.join(', ')}.${nota}`, { azioni });
+      }
       if (qTitoli) {
         const t = [...new Set(tutte.map((r) => +r.anno))].filter((y) => (!anni || (y >= anni.da && y <= anni.a)) && campione(y)[0] === pil);
         return risposta(`${pil} ha vinto ${pl(t.length, 'titolo mondiale', 'titoli mondiali')} MotoGP ${periodo(anni)}${t.length ? ': ' + t.join(', ') : ''}.${nota}`, { azioni });
@@ -349,13 +412,15 @@
         const cl = classificaAnno(anni.da), pos = cl.findIndex((x) => x[0] === pil) + 1;
         if (!pos) return risposta(`${pil} non ha corso in MotoGP nel ${anni.da}.${nota}`);
         const g = filtra({ anni, sessione: 'RAC', pilota: pil });
-        return risposta(`${pil} nel ${anni.da}: ${pos}° nel mondiale con ${cl[pos - 1][1]} punti, ${g.filter((r) => r.pos === '1').length} vittorie e ${g.filter((r) => r.pos && +r.pos <= 3).length} podi in ${g.length} gare, su ${g.find((r) => r.costruttore)?.costruttore || '—'}.${nota}`, { azioni });
+        const npole = filtraQ({ anni, pilota: pil }).filter((q) => q.pole === '1').length;
+        return risposta(`${pil} nel ${anni.da}: ${pos}° nel mondiale con ${cl[pos - 1][1]} punti, ${pl(g.filter((r) => r.pos === '1').length, 'vittoria', 'vittorie')}, ${pl(g.filter((r) => r.pos && +r.pos <= 3).length, 'podio', 'podi')} e ${pl(npole, 'pole', 'pole')} in ${g.length} gare, su ${g.find((r) => r.costruttore)?.costruttore || '—'}.${nota}`, { azioni });
       }
       const pezzi = [];
       const tipoTxt = sessione === 'SPR' ? 'sprint' : sessione === 'tutte' ? 'gare e sprint' : 'gare';
       if (qVittorie || (!qPodi && !qPunti && !qGare && !qRitiri)) pezzi.push(pl(vinte.length, 'vittoria', 'vittorie'));
       if (qPodi || (!qVittorie && !qPunti && !qGare && !qRitiri)) pezzi.push(pl(rr.filter((r) => r.pos && +r.pos <= 3).length, 'podio', 'podi'));
       if (qPunti || (!qVittorie && !qPodi && !qGare && !qRitiri)) pezzi.push(`${nPunti(filtra({ anni, gp, pilota: pil }))} punti (gare e sprint)`);
+      if (!qVittorie && !qPodi && !qPunti && !qGare && !qRitiri) pezzi.push(pl(filtraQ({ anni, gp, pilota: pil }).filter((q) => q.pole === '1').length, 'pole', 'pole'));
       if (qGare || (!qVittorie && !qPodi && !qPunti && !qRitiri)) pezzi.push(`${rr.length} ${tipoTxt} disputate`);
       if (qRitiri) pezzi.push(`${rr.filter((r) => r.stato !== 'classificato').length} ritiri o mancati arrivi`);
       const dove = gp ? ` in ${rr[0] ? bello(rr[0].nome_gp) : 'quel Gran Premio'}` : '';
@@ -374,28 +439,32 @@
     return null;
   }
 
-  // ---- interfaccia ----
-  const ESEMPI = ['Chi ha vinto il Mugello 2014?', 'Quante vittorie ha Rossi?', 'Campione 2006', 'Bagnaia contro Martin', 'Classifica 2026', 'Più vittorie con Ducati', 'Ultima vittoria di Lorenzo', 'Quanti titoli ha Marquez?'];
+  // ---- interfaccia: barra in cima, risposte nella scheda "Chiedi" ----
+  const ESEMPI = ['Chi ha vinto il Mugello 2014?', 'Quante pole ha Marquez?', 'Quante vittorie ha Rossi?', 'Griglia di Misano 2023', 'Campione 2006',
+    'Bagnaia contro Martin', 'Chi ha più giri veloci?', 'Classifica costruttori 2024', 'Più vittorie con Ducati', 'Ultima vittoria di Lorenzo'];
+  let ultimaDomanda = '';
 
-  function mostra(box, domanda) {
-    const out = box.querySelector('.mg-ask-out');
-    const d = dash.data('risultati');
-    out.hidden = false; out.replaceChildren();
-    if (d.status !== 'ok') { out.textContent = 'I dati si stanno ancora caricando, riprova tra un attimo.'; return; }
-    if (!I) prepara(d.data);
+  function uscita() { return document.querySelector('#tab-chiedi .mg-ask-out'); }
+
+  function mostra(domanda) {
+    const out = uscita();
+    if (!out) return;
+    out.replaceChildren();
+    const d = dash.data('risultati'), dq = dash.data('qualifiche');
+    if (d.status !== 'ok' || dq.status !== 'ok') { out.textContent = 'I dati si stanno ancora caricando, riprova tra un attimo.'; return; }
+    if (!I) prepara(d.data, dq.data);
     let r = null;
     try { r = rispondi(domanda); } catch (e) { console.error(e); }
+    const q = document.createElement('p'); q.className = 'mg-ask-q'; q.textContent = '“' + domanda + '”';
     const p = document.createElement('p'); p.className = 'mg-ask-txt';
-    if (!r) {
-      p.textContent = 'Non ho capito la domanda. Posso rispondere su vittorie, podi, punti, gare, titoli, classifiche e vincitori di gare e sprint MotoGP dal 2002 al 2026. Prova per esempio:';
-      out.append(p, esempi(box)); return;
-    }
-    p.textContent = r.testo; out.append(p);
+    out.append(q, p);
+    if (!r) { p.textContent = 'Non ho capito la domanda. Prova a riformularla, per esempio con uno degli esempi qui sotto.'; return; }
+    p.textContent = r.testo;
     if (r.tabella && r.tabella.righe.length) {
-      const w = document.createElement('div'); w.className = 'mg-tw'; w.style.maxHeight = '340px';
+      const w = document.createElement('div'); w.className = 'mg-tw'; w.style.maxHeight = '420px';
       const t = document.createElement('table'), th = t.createTHead().insertRow(), tb = t.createTBody();
       r.tabella.colonne.forEach((c, i) => { const x = document.createElement('th'); x.textContent = c; if (i && typeof r.tabella.righe[0][i] === 'number') x.className = 'mg-n'; th.append(x); });
-      r.tabella.righe.forEach((riga) => { const tr = tb.insertRow(); riga.forEach((v) => { const td = tr.insertCell(); td.textContent = String(v); if (typeof v === 'number') td.className = 'mg-n'; }); });
+      r.tabella.righe.forEach((riga) => { const tr = tb.insertRow(); riga.forEach((v, i) => { const td = tr.insertCell(); td.textContent = String(v); if (i && typeof v === 'number') td.className = 'mg-n'; }); });
       w.append(t); out.append(w);
     }
     if (r.azioni && r.azioni.length) {
@@ -409,22 +478,35 @@
     }
   }
 
-  function esempi(box) {
-    const c = document.createElement('div'); c.className = 'mg-ask-es';
-    ESEMPI.forEach((e) => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'mg-chip'; b.textContent = e;
-      b.addEventListener('click', () => { box.querySelector('input').value = e; mostra(box, e); });
-      c.append(b);
-    });
-    return c;
+  function chiedi(domanda) {
+    ultimaDomanda = domanda;
+    document.querySelectorAll('#mg-ask-in').forEach((i) => { i.value = domanda; });
+    dash.setParams({ scheda: 'chiedi' });
+    mostra(domanda);
+    document.querySelectorAll('#tab-chiedi').forEach((n) => n.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }
 
-  window.mgChiedi = { rispondi: (q, righe) => { if (!I && righe) prepara(righe); return rispondi(q); } };
+  function azzera() {
+    ultimaDomanda = '';
+    document.querySelectorAll('#mg-ask-in').forEach((i) => { i.value = ''; });
+    const out = uscita(); if (out) out.replaceChildren();
+  }
+
+  window.mgChiedi = { rispondi: (q, righe, qual) => { if (!I && righe) prepara(righe, qual); return rispondi(q); } };
 
   document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('.mg-ask').forEach((box) => {
-      box.querySelector('.mg-ask-esempi')?.append(esempi(box));
-      box.querySelector('form').addEventListener('submit', (ev) => { ev.preventDefault(); const v = box.querySelector('input').value.trim(); if (v) mostra(box, v); });
+    const form = document.getElementById('mg-search');
+    if (!form) return;
+    form.addEventListener('submit', (ev) => { ev.preventDefault(); const v = form.querySelector('input').value.trim(); if (v) chiedi(v); });
+    document.querySelectorAll('#tab-chiedi .mg-ask-esempi').forEach((c) => ESEMPI.forEach((e) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'mg-chip'; b.textContent = e;
+      b.addEventListener('click', () => chiedi(e)); c.append(b);
+    }));
+    // lasciando la scheda "Chiedi" la ricerca si azzera
+    dash.onData(() => {
+      const s = dash.params().scheda;
+      if (s !== 'chiedi' && (ultimaDomanda || form.querySelector('input').value)) azzera();
+      if (s === 'chiedi' && ultimaDomanda && uscita() && !uscita().childNodes.length) mostra(ultimaDomanda);
     });
   });
 })();
