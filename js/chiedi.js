@@ -143,7 +143,7 @@
   // ---- utilità di risposta ----
   const MARCA = (m) => ({ ktm: 'KTM' }[m] || m.charAt(0).toUpperCase() + m.slice(1));
   const PICCOLE = new Set(['of', 'the', 'and', 'de', 'del', 'della', 'dell', 'di', 'd', 'do', 'da', 'la', 'e', 'y', 'von', 'des']);
-  const bello = (n) => String(n || '').toLowerCase().split(' ').map((w, i) => (i && PICCOLE.has(w.replace(/'.*/, '')) ? w : w.replace(/(^|[-'])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()))).join(' ').replace(/\bTt\b/, 'TT').replace(/\bU\.s\./, 'U.S.');
+  const bello = (n) => String(n || '').toLowerCase().split(' ').map((w, i) => (i && PICCOLE.has(w.replace(/'.*/, '')) ? w.replace(/'(\p{L})/u, (m, a) => "'" + a.toUpperCase()) : w.replace(/(^|[-'])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()))).join(' ').replace(/\bTt\b/, 'TT').replace(/\bU\.s\./, 'U.S.');
   const pl = (n, uno, molti) => n + ' ' + (n === 1 ? uno : molti);
   const fdata = (d) => (d ? d3.utcFormat('%d/%m/%Y')(new Date(d + 'T00:00:00Z')) : '');
   const nomeSes = (s) => (s === 'SPR' ? 'la sprint' : s === 'tutte' ? 'gare e sprint' : 'la gara');
