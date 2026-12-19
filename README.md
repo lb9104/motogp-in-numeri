@@ -10,6 +10,8 @@ Cinque schede:
 - **Pilota**: carriera stagione per stagione
 - **Varie**: record, vittorie per nazione e vincitori diversi per stagione
 
+In alto c'è il box **Chiedi ai dati**: risponde in italiano a domande sui risultati raccolti ("chi ha vinto il Mugello 2014?", "quante vittorie ha Rossi?", "Bagnaia contro Martin", "classifica costruttori 2024"…). Funziona tutto nella pagina (`js/chiedi.js`), senza servizi esterni, e conosce solo questi dati: niente pole, qualifiche o giri veloci.
+
 Scheda e filtri restano nell'indirizzo, quindi un link copiato apre la stessa vista.
 
 ## Dati
@@ -20,6 +22,7 @@ Scheda e filtri restano nell'indirizzo, quindi un link copiato apre la stessa vi
 
 - `index.html`: la pagina
 - `js/dash.js`: piccolo motore per dati, calcoli, grafici e filtri
+- `js/chiedi.js`: risposte alle domande dei visitatori
 - `js/d3.min.js`: [D3](https://d3js.org) v7 (licenza ISC)
 - `fonts/`: [Archivo](https://github.com/Omnibus-Type/Archivo) (licenza SIL OFL 1.1)
 
