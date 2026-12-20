@@ -10,7 +10,7 @@ Cinque schede:
 - **Pilota**: carriera stagione per stagione
 - **Varie**: record, vittorie per nazione e vincitori diversi per stagione
 
-In cima c'è la barra **Chiedi ai dati**: risponde in italiano a domande sui dati raccolti ("chi ha vinto il Mugello 2014?", "quante pole ha Marquez?", "griglia di Misano 2023", "Bagnaia contro Martin", "classifica costruttori 2024"…) e mostra la risposta nella scheda **Chiedi**. Cambiando scheda la ricerca si azzera. Funziona tutto nella pagina (`js/chiedi.js`), senza servizi esterni.
+Nella scheda **Ricerca** c'è il box delle domande: risponde in italiano a domande sui dati raccolti ("chi ha vinto il Mugello 2014?", "quante pole ha Marquez?", "griglia di Misano 2023", "Bagnaia contro Martin", "classifica costruttori 2024"…). Cambiando scheda la ricerca si azzera. Funziona tutto nella pagina (`js/chiedi.js`), senza servizi esterni.
 
 Scheda e filtri restano nell'indirizzo, quindi un link copiato apre la stessa vista.
 

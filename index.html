@@ -187,11 +187,12 @@
     background: var(--mg-ink); gap: 36px;
   }
   /* intestazione */
-  .mg-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); grid-template-areas: "cerca cerca" "titolo torre"; column-gap: 48px; row-gap: 28px;
+  .mg-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); grid-template-areas: "titolo torre"; column-gap: 48px; row-gap: 28px;
     align-items: end; background: var(--mg-ink); border-bottom: 0; padding-bottom: 44px; }
   .mg-hero::before { content: none; }
   .mg-hero::after { left: 0; right: 0; width: auto; height: 10px; background: var(--mg-cordolo); opacity: 1; }
-  .mg-hero .mg-search { grid-area: cerca; margin: 0 0 0 auto; width: min(100%, 560px); }
+  #tab-chiedi .mg-search { margin: 0; max-width: 760px; width: 100%; }
+  #tab-chiedi .mg-search input { font-size: 16px; padding-top: 13px; padding-bottom: 13px; }
   .mg-titolo { grid-area: titolo; min-width: 0; }
   .mg h1 { font-size: clamp(38px, 7.2vw, 88px); line-height: .88; letter-spacing: -0.02em; }
   .mg h1 em { color: inherit; }
@@ -275,8 +276,7 @@
   #tab-gara { gap: 22px; }
   #tab-gara #g-info2 { margin-top: -12px; }
   @media (max-width: 860px) {
-    .mg-hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "cerca" "titolo" "torre"; }
-    .mg-hero .mg-search { width: 100%; }
+    .mg-hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "titolo" "torre"; }
     .mg-kpi > .mg-card { border-left: 0; border-top: 1px solid var(--mg-line); padding-left: 0; }
     .mg-kpi > .mg-card:first-child { border-top: 0; }
   }
@@ -285,10 +285,6 @@
 
 <div class="mg">
   <header id="intestazione" class="mg-hero">
-    <form class="mg-search" role="search" id="mg-search">
-      <input id="mg-ask-in" type="search" autocomplete="off" placeholder="Chiedi ai dati… es. chi ha vinto il Mugello 2014?" maxlength="200" aria-label="Chiedi ai dati">
-      <button type="submit" class="mg-btn">Chiedi</button>
-    </form>
     <div class="mg-titolo">
       <h1 class="mg-disp">MotoGP in numeri</h1>
       <p class="mg-sub">Risultati, pole, griglie e giri veloci di ogni gara e sprint della classe regina dal 2002 al 2026, letti dalle classifiche ufficiali.</p>
@@ -302,7 +298,7 @@
     <button type="button" class="mg-tab" role="tab" data-tab="albo" aria-controls="tab-albo">Albo d’oro</button>
     <button type="button" class="mg-tab" role="tab" data-tab="pilota" aria-controls="tab-pilota">Pilota</button>
     <button type="button" class="mg-tab" role="tab" data-tab="varie" aria-controls="tab-varie">Varie</button>
-    <button type="button" class="mg-tab" role="tab" data-tab="chiedi" aria-controls="tab-chiedi">Chiedi</button>
+    <button type="button" class="mg-tab" role="tab" data-tab="chiedi" aria-controls="tab-chiedi">Ricerca</button>
   </nav>
 
   <div class="mg-in">
@@ -506,10 +502,14 @@
   </section>
 
   <section class="mg-pane" id="tab-chiedi" role="tabpanel" hidden>
-    <h2 class="mg-disp">Chiedi ai dati</h2>
+    <h2 class="mg-disp">Ricerca</h2>
+    <form class="mg-search" role="search" id="mg-search">
+      <input id="mg-ask-in" type="search" autocomplete="off" placeholder="Es. chi ha vinto il Mugello 2014? Quante pole ha Marquez?" maxlength="200" aria-label="Fai una domanda sui dati">
+      <button type="submit" class="mg-btn">Cerca</button>
+    </form>
     <div class="mg-ask-out" aria-live="polite"></div>
     <div class="mg-card mg-sec mg-ask-guida">
-      <p class="mg-ask-txt">Scrivi una domanda nella barra in alto. Rispondo su vittorie, podi, punti, gare, titoli, pole, qualifiche, giri veloci, classifiche e vincitori di gare e sprint MotoGP dal 2002 al 2026. Qualche esempio:</p>
+      <p class="mg-ask-txt">Scrivi una domanda qui sopra. Rispondo su vittorie, podi, punti, gare, titoli, pole, qualifiche, giri veloci, classifiche e vincitori di gare e sprint MotoGP dal 2002 al 2026. Qualche esempio:</p>
       <div class="mg-ask-esempi"></div>
     </div>
   </section>

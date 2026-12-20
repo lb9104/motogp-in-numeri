@@ -483,7 +483,6 @@
     document.querySelectorAll('#mg-ask-in').forEach((i) => { i.value = domanda; });
     dash.setParams({ scheda: 'chiedi' });
     mostra(domanda);
-    document.querySelectorAll('#tab-chiedi').forEach((n) => n.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }
 
   function azzera() {
@@ -502,7 +501,9 @@
       const b = document.createElement('button'); b.type = 'button'; b.className = 'mg-chip'; b.textContent = e;
       b.addEventListener('click', () => chiedi(e)); c.append(b);
     }));
-    // lasciando la scheda "Chiedi" la ricerca si azzera
+    // aprendo la scheda Ricerca il cursore va nel campo
+    document.querySelectorAll('.mg-tab[data-tab="chiedi"]').forEach((t) => t.addEventListener('click', () => setTimeout(() => form.querySelector('input').focus({ preventScroll: true }), 0)));
+    // lasciando la scheda Ricerca la domanda si azzera
     dash.onData(() => {
       const s = dash.params().scheda;
       if (s !== 'chiedi' && (ultimaDomanda || form.querySelector('input').value)) azzera();
