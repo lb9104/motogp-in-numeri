@@ -290,6 +290,8 @@
   .mg-turno:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
   #g-prova-info { margin: 0 0 10px; }
   @media (max-width: 560px) { .mg-turni { width: 100%; } .mg-turno { flex: 1 1 auto; padding: 8px 10px; border-bottom: 1px solid var(--mg-line); } }
+  .mg-h3 { font-stretch: 115%; font-style: italic; font-weight: 800; font-size: 17px; margin: 26px 0 4px; }
+  .mg td.mg-giri { color: var(--mg-muted); font-variant-numeric: tabular-nums; font-size: 13px; }
 </style>
 
 <div class="mg">
@@ -425,6 +427,14 @@
         <table data-source="prova" data-row-key="pilota" aria-label="Classifica del turno di prova">
           <thead><tr><th data-field="pos" class="mg-n">Pos</th><th data-field="numero" class="mg-n">#</th><th data-field="pilota">Pilota</th><th data-field="nazione">Naz</th><th data-field="team">Team</th><th data-field="costruttore">Moto</th><th data-field="tempo" class="mg-n">Tempo</th><th data-field="distacco" class="mg-n">Distacco</th><th data-field="giri" class="mg-n">Giri</th></tr></thead>
           <tbody data-draw="tb_prova"></tbody>
+        </table>
+      </div>
+      <h3 class="mg-h3">Passo gara</h3>
+      <p class="mg-sub">Giri più veloci di ogni pilota in questo turno con la gomma posteriore usata, cioè con almeno 5 giri alle spalle. La classifica è per media dei 5 giri migliori; esclusi giro di uscita, rientro ai box e giri annullati. Dati delle gomme dal 2018.</p>
+      <div class="mg-tw">
+        <table data-source="passo_turno" data-row-key="pilota" aria-label="Passo gara del turno">
+          <thead><tr><th data-field="pos" class="mg-n">Pos</th><th data-field="pilota">Pilota</th><th data-field="costruttore">Moto</th><th data-field="media5" class="mg-n">Media</th><th data-field="distacco" class="mg-n">Distacco</th><th data-field="miglior" class="mg-n">Miglior giro</th><th data-field="gomma">Gomma del miglior giro</th><th data-field="giri_usata" class="mg-n">Giri usata</th><th data-field="giri_migliori">I giri più veloci</th></tr></thead>
+          <tbody data-draw="tb_passo"></tbody>
         </table>
       </div>
     </section>
@@ -770,6 +780,25 @@
     fn: (prova) => {
       const r = prova[0];
       return [r ? { turno: r.turno, data: r.data, primo: r.pilota, tempo: `(${r.tempo})`, piloti: prova.length } : { turno: 'Nessun turno di prova', data: '', primo: '—', tempo: '', piloti: 0 }];
+    },
+  });
+
+  const MESCOLA = { Soft: 'morbida', Medium: 'media', Hard: 'dura' };
+  const gomma = (p, eta) => { const [t, m] = String(p || '').split('-'); const n = MESCOLA[m] ? MESCOLA[m] : (m || p || '—'); return (t === 'Wet' ? 'Rain ' + n : n.charAt(0).toUpperCase() + n.slice(1)) + (eta !== '' && eta !== undefined ? `, ${eta} giri` : ''); };
+  dash.calc('passo_turno', {
+    inputs: ['passo', 'prova_info', 'gara_info'],
+    title: 'Passo gara del turno di prova scelto',
+    description: 'Per ogni pilota, media dei 5 giri più veloci con gomma posteriore usata (almeno 5 giri) nel turno scelto, miglior giro, gomma e distacco dal primo.',
+    fn: (passo, info, ginfo) => {
+      const g = ginfo[0], t = info[0];
+      if (!g || !g.gp || !t) return [];
+      const turno = Object.keys(TURNI).find((k) => TURNI[k] === t.turno);
+      const righe = passo.filter((r) => +r.anno === g.anno && r.gp === g.gp && r.sessione === turno)
+        .map((r) => ({ pilota: r.pilota, numero: +r.numero, costruttore: r.costruttore, media5: r.media5, s: +r.media5_s, n_media: +r.n_media, miglior: r.miglior,
+                       gomma: gomma(r.posteriore, r.eta_miglior), giri_usata: +r.giri_usata, giri_migliori: r.giri_migliori.split(' ').join(', ') }))
+        .sort((a, b) => (a.n_media < 5) - (b.n_media < 5) || a.s - b.s);
+      const s0 = righe[0] ? righe[0].s : 0;
+      return righe.map(({ s, ...x }, i) => ({ pos: i + 1, ...x, distacco: i ? '+' + (s - s0).toFixed(3) : '' }));
     },
   });
 
@@ -1238,6 +1267,22 @@
       tr.addEventListener('click', () => dash.setParams({ pilota: r.pilota, scheda: 'pilota' }));
     });
   });
+  dash.draw('tb_passo', (tb) => {
+    const d = dash.data('passo_turno'), g = dash.data('gara_info');
+    if (d.status !== 'ok' || !d.data) return mgp.vuota(tb, 9, d, 'Non è stato possibile calcolare il passo gara.');
+    if (!d.data.length) {
+      tb.replaceChildren(); const td = tb.insertRow().insertCell(); td.colSpan = 9;
+      td.textContent = g.status === 'ok' && g.data[0] && g.data[0].anno < 2018 ? 'I PDF riportano le gomme dal 2018: per gli anni precedenti il passo gara non si può calcolare.' : 'In questo turno nessun pilota ha girato con una gomma posteriore con almeno 5 giri.';
+      return;
+    }
+    tb.replaceChildren();
+    d.data.forEach((r) => {
+      const media = r.n_media < 5 ? `${r.media5} (${r.n_media} ${r.n_media === 1 ? 'giro' : 'giri'})` : r.media5;
+      const tr = mgp.riga(tb, [[r.pos, 'mg-p'], [r.pilota, 'mg-pil', mgp.colore(r.costruttore)], [r.costruttore], [media, 'mg-n'], [r.distacco, 'mg-n'], [r.miglior, 'mg-n'], [r.gomma], [r.giri_usata, 'mg-n'], [r.giri_migliori, 'mg-giri']], 'mg-sel');
+      tr.dataset.key = r.pilota;
+      tr.addEventListener('click', () => dash.setParams({ pilota: r.pilota, scheda: 'pilota' }));
+    });
+  });
   dash.draw('tb_griglia', (tb) => {
     const d = dash.data('griglia');
     if (d.status !== 'ok' || !d.data) return mgp.vuota(tb, 6, d, 'Non è stato possibile leggere la griglia.');
@@ -1420,7 +1465,7 @@
 <script>
   dash._avvia({
     params: { scheda: 'mondiale', stagione: 0, g_anno: 0, g_gp: '', g_ses: 'RAC', g_prova: '', da: 2002, a: 2026, tipo: 'RAC', pilota: '' },
-    datasets: { risultati: 'data/risultati_motogp.csv', qualifiche: 'data/qualifiche_motogp.csv', prove: 'data/prove_motogp.csv' },
+    datasets: { risultati: 'data/risultati_motogp.csv', qualifiche: 'data/qualifiche_motogp.csv', prove: 'data/prove_motogp.csv', passo: 'data/passo_motogp.csv' },
   });
 </script>
 </body>
