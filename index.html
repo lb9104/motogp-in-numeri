@@ -292,6 +292,16 @@
   @media (max-width: 560px) { .mg-turni { width: 100%; } .mg-turno { flex: 1 1 auto; padding: 8px 10px; border-bottom: 1px solid var(--mg-line); } }
   .mg-h3 { font-stretch: 115%; font-style: italic; font-weight: 800; font-size: 17px; margin: 26px 0 4px; }
   .mg td.mg-giri { color: var(--mg-muted); font-variant-numeric: tabular-nums; font-size: 13px; }
+  .mg-report-az { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+  .mg-report:empty { display: none; }
+  .mg-report { margin-top: 16px; max-width: 72ch; }
+  .mg-report h3 { font-stretch: 115%; font-style: italic; font-weight: 800; font-size: 20px; margin: 0 0 8px; }
+  .mg-report h4 { font-weight: 700; font-size: 15px; margin: 18px 0 4px; color: #fff; }
+  .mg-report p { margin: 0; line-height: 1.6; color: #dfe4e8; font-size: 15px; }
+  .mg-tab-az { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+  .mg-tab-az + .mg-tw { margin-top: 8px; }
+  .mg-tab-msg { font-size: 12px; color: var(--mg-muted); }
+  @media print { .mg-tab-az { display: none; } }
 </style>
 
 <div class="mg">
@@ -400,7 +410,7 @@
     <p class="mg-sub" data-draw="g_fonte"></p>
     <div class="mg-podio" id="g-podio" data-draw="g_podio" data-source="gara"></div>
     <section class="mg-card mg-sec" id="g-classifica" data-embeddable>
-      <h2 class="mg-disp">Classifica <span data-draw="g_ses_min" data-source="gara_info" data-field="sessione_nome" data-row="0">della gara</span></h2>
+      <h2 class="mg-disp"><span>Classifica <span data-draw="g_ses_min" data-source="gara_info" data-field="sessione_nome" data-row="0"></span></span></h2>
       <div class="mg-tw">
         <table data-source="gara" data-row-key="pilota" aria-label="Classifica della gara">
           <thead><tr><th data-field="pos" class="mg-n">Pos</th><th data-field="numero" class="mg-n">#</th><th data-field="pilota">Pilota</th><th data-field="nazione">Naz</th><th data-field="team">Team</th><th data-field="costruttore">Moto</th><th data-field="griglia" class="mg-n">Griglia</th><th data-field="punti" class="mg-n">Punti</th><th data-field="tempo" class="mg-n">Tempo / distacco</th><th data-field="miglior_giro" class="mg-n">Miglior giro</th><th data-field="kmh" class="mg-n">Km/h</th></tr></thead>
@@ -438,6 +448,7 @@
         </table>
       </div>
     </section>
+    
   </section>
 
   <!-- ============ ALBO D'ORO ============ -->
@@ -1460,6 +1471,65 @@
     if (x.bandwidth() >= 14) svg.append('g').selectAll('text').data(righe).join('text').attr('text-anchor', 'middle').attr('x', (r) => x(r.anno) + x.bandwidth() / 2).attr('y', (r) => y(r.vincitori) - 5).attr('class', 'mg-val').text((r) => r.vincitori);
   });
 </script>
+
+
+<script>
+  // ---------- copia, condividi, scarica CSV per ogni tabella (solo sito) ----------
+  (() => {
+    const titolo = (tw) => {
+      let n = tw.previousElementSibling, h = null;
+      while (n && !h) { if (/^H[23]$/.test(n.tagName)) h = n; n = n.previousElementSibling; }
+      if (!h) { const s = tw.closest('section, .mg-ask-out'); h = s && s.querySelector('h2, h3'); }
+      let t = (h ? h.textContent : document.title).trim().replace(/\s+/g, ' ');
+      const gp = tw.closest('#tab-gara') && document.querySelector('#tab-gara .mg-pane-head h2');
+      if (gp && !t.includes(gp.textContent.trim())) t = `${gp.textContent.trim()} ${(dash.data('gara_info').data || [{}])[0]?.anno ?? ''} – ${t}`.replace('  ', ' ');
+      return t;
+    };
+    const righe = (t) => [...t.querySelectorAll('tr')].map((tr) => [...tr.cells].map((c) => c.textContent.trim()))
+      .filter((r) => r.length > 1 || (r[0] && r[0] !== '—'));
+    const csv = (rr) => '\ufeff' + rr.map((r) => r.map((v) => (/[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v)).join(';')).join('\r\n') + '\r\n';
+    const tsv = (rr) => rr.map((r) => r.join('\t')).join('\n');
+    const nomeFile = (s) => (s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tabella') + '.csv';
+    const avviso = (bar, msg) => { const n = bar.querySelector('.mg-tab-msg'); n.textContent = msg; clearTimeout(n._t); n._t = setTimeout(() => (n.textContent = ''), 2500); };
+    async function copia(testo) {
+      try { await navigator.clipboard.writeText(testo); return true; } catch (e) {
+        const ta = document.createElement('textarea'); ta.value = testo; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.append(ta); ta.select();
+        let ok = false; try { ok = document.execCommand('copy'); } catch (e2) { ok = false; } ta.remove(); return ok;
+      }
+    }
+    function bottone(testo, etichetta, fn) { const b = document.createElement('button'); b.type = 'button'; b.className = 'mg-chip'; b.textContent = testo; b.setAttribute('aria-label', etichetta); b.addEventListener('click', fn); return b; }
+    function barra(tw) {
+      if (tw.previousElementSibling && tw.previousElementSibling.classList.contains('mg-tab-az')) return;
+      const t = tw.querySelector('table'); if (!t) return;
+      const bar = document.createElement('div'); bar.className = 'mg-tab-az';
+      const msg = document.createElement('span'); msg.className = 'mg-tab-msg'; msg.setAttribute('aria-live', 'polite');
+      const nomeT = () => titolo(tw);
+      bar.append(
+        bottone('Copia', 'Copia la tabella ' + nomeT(), async () => { avviso(bar, (await copia(tsv(righe(t)))) ? 'Tabella copiata: incollala in un foglio di calcolo.' : 'Copia non riuscita.'); }),
+        bottone('Condividi', 'Condividi la tabella ' + nomeT(), async () => {
+          const rr = righe(t), nome = nomeFile(nomeT()), url = location.href;
+          const file = new File([csv(rr)], nome, { type: 'text/csv' });
+          try {
+            if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: nomeT(), text: `${nomeT()} – MotoGP in numeri` });
+            else if (navigator.share) await navigator.share({ title: nomeT(), text: `${nomeT()} – MotoGP in numeri`, url });
+            else avviso(bar, (await copia(url)) ? 'Link alla pagina copiato.' : 'Condivisione non disponibile.');
+          } catch (e) { if (e && e.name !== 'AbortError') avviso(bar, (await copia(url)) ? 'Link alla pagina copiato.' : 'Condivisione non riuscita.'); }
+        }),
+        bottone('Scarica CSV', 'Scarica la tabella ' + nomeT() + ' in CSV', () => {
+          const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv(righe(t))], { type: 'text/csv;charset=utf-8' })); a.download = nomeFile(nomeT());
+          document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+        }),
+        msg);
+      tw.before(bar);
+    }
+    const tutte = () => document.querySelectorAll('.mg .mg-tw').forEach(barra);
+    tutte();
+    new MutationObserver(tutte).observe(document.querySelector('.mg'), { childList: true, subtree: true });
+  })();
+</script>
+
+
+
 
 </div>
 <script>
