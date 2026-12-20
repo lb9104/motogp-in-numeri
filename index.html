@@ -1519,8 +1519,33 @@
           const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv(righe(t))], { type: 'text/csv;charset=utf-8' })); a.download = nomeFile(nomeT());
           document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
         }),
+        bottone('Scarica PDF', 'Scarica la tabella ' + nomeT() + ' in PDF', () => pdf(t, nomeT(), bar)),
         msg);
       tw.before(bar);
+    }
+    let caricaPdf = null;
+    const script = (src) => new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.head.append(s); });
+    const pdfLib = () => (caricaPdf ||= script('js/jspdf.umd.min.js').then(() => script('js/jspdf.plugin.autotable.min.js')).then(() => window.jspdf.jsPDF).catch((e) => { caricaPdf = null; throw e; }));
+    const pulito = (v) => String(v).replace(/★/g, '*').replace(/[−–]/g, '-').replace(/[’]/g, "'");
+    async function pdf(t, nomeT, bar) {
+      const rr = righe(t); if (rr.length < 2) return avviso(bar, 'La tabella è vuota.');
+      let JsPDF; try { JsPDF = await pdfLib(); } catch (e) { return avviso(bar, 'Non è stato possibile preparare il PDF.'); }
+      const [testa, ...corpo] = rr.map((r) => r.map(pulito));
+      const doc = new JsPDF({ orientation: testa.length > 6 ? 'landscape' : 'portrait', unit: 'pt', format: 'a4' });
+      const W = doc.internal.pageSize.getWidth();
+      doc.setFillColor(239, 0, 0); doc.rect(0, 0, W, 6, 'F');
+      doc.setFont('helvetica', 'bolditalic'); doc.setFontSize(16); doc.setTextColor(23, 28, 32); doc.text(pulito(nomeT), 40, 40);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(110, 118, 125);
+      doc.text(`MotoGP in numeri, dati dai PDF ufficiali di motogp.com. Scaricato il ${new Date().toLocaleDateString('it-IT')}.`, 40, 56);
+      const num = testa.map((_, j) => corpo.every((r) => r[j] === '' || /^[+\-]?[\d.,':]+( \*)?$|^\d+°?$/.test(r[j] || '')));
+      doc.autoTable({ head: [testa], body: corpo, startY: 70, margin: { left: 40, right: 40 }, theme: 'striped',
+        styles: { font: 'helvetica', fontSize: corpo[0].length > 8 ? 7.5 : 9, cellPadding: 4, textColor: [32, 39, 44], overflow: 'linebreak' },
+        headStyles: { fillColor: [23, 28, 32], textColor: 255, fontStyle: 'bold' },
+        alternateRowStyles: { fillColor: [244, 245, 246] },
+        columnStyles: Object.fromEntries(num.map((n, j) => [j, { halign: n ? 'right' : 'left' }])),
+        didParseCell: (d) => { if (d.section === 'head' && num[d.column.index]) d.cell.styles.halign = 'right'; },
+        didDrawPage: () => { const H = doc.internal.pageSize.getHeight(); doc.setFontSize(8); doc.setTextColor(140); doc.text(`Pagina ${doc.internal.getNumberOfPages()}`, W - 40, H - 20, { align: 'right' }); } });
+      doc.save(nomeFile(nomeT).replace(/\.csv$/, '.pdf'));
     }
     const tutte = () => document.querySelectorAll('.mg .mg-tw').forEach(barra);
     tutte();
