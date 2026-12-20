@@ -5,7 +5,7 @@ Pagina web con vittorie, podi, campioni e statistiche di tutte le gare e le spri
 Cinque schede:
 
 - **Mondiale**: classifica piloti, costruttori e team della stagione (di partenza l'ultima) e la corsa al titolo GP dopo GP
-- **Gara**: ordine d'arrivo completo di ogni gara e sprint, con podio, tempi, distacchi, miglior giro di ogni pilota, pole, giro veloce e griglia di partenza
+- **Gran Premio**: ordine d'arrivo completo di ogni gara e sprint, con podio, tempi, distacchi, miglior giro di ogni pilota, pole, giro veloce, griglia di partenza e classifiche dei turni di prova (libere, practice, qualifiche, warm up)
 - **Albo d'oro**: campioni, vittorie per costruttore e piloti più vincenti
 - **Pilota**: carriera stagione per stagione
 - **Varie**: record, vittorie per nazione e vincitori diversi per stagione
@@ -16,7 +16,7 @@ Scheda e filtri restano nell'indirizzo, quindi un link copiato apre la stessa vi
 
 ## Dati
 
-`data/qualifiche_motogp.csv` contiene la griglia di partenza dopo le qualifiche di ogni GP (la posizione 1 è la pole). `data/risultati_motogp.csv` contiene un pilota per riga per ogni gara e sprint, ricavato dalle classifiche in PDF pubblicate su motogp.com. Per 8 gare senza classifica in PDF (Rio e Pacific 2002, Mugello, Rio e Pacific 2003, Rio 2004, Laguna Seca 2008, Mugello 2014) l'ordine dei primi 15 è ricostruito dalla classifica mondiale di fine stagione (colonna `fonte`).
+`data/prove_motogp.csv` contiene la classifica di ogni turno di prova (libere, practice, qualifiche, warm up) per miglior tempo. `data/qualifiche_motogp.csv` contiene la griglia di partenza dopo le qualifiche di ogni GP (la posizione 1 è la pole). `data/risultati_motogp.csv` contiene un pilota per riga per ogni gara e sprint, ricavato dalle classifiche in PDF pubblicate su motogp.com. Per 8 gare senza classifica in PDF (Rio e Pacific 2002, Mugello, Rio e Pacific 2003, Rio 2004, Laguna Seca 2008, Mugello 2014) l'ordine dei primi 15 è ricostruito dalla classifica mondiale di fine stagione (colonna `fonte`).
 
 ## Struttura
 
