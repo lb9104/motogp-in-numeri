@@ -25,6 +25,7 @@ Scheda e filtri restano nell'indirizzo, quindi un link copiato apre la stessa vi
 - `js/chiedi.js`: risposte alle domande dei visitatori
 - `js/d3.min.js`: [D3](https://d3js.org) v7 (licenza ISC)
 - `fonts/`: [Archivo](https://github.com/Omnibus-Type/Archivo) (licenza SIL OFL 1.1)
+- `img/circuiti/`: foto e tracciati dei circuiti da [Wikimedia Commons](https://commons.wikimedia.org), con licenze libere; autori e licenze in `data/circuiti.json` e in info.html
 
 Pagina non ufficiale, non collegata a MotoGP™ né a Dorna Sports.
 

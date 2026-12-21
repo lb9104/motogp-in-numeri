@@ -2,7 +2,7 @@
 // Pagine e dati: prima la rete (così sono sempre aggiornati), se manca la connessione l'ultima copia salvata.
 // Caratteri, librerie e icone: prima la copia salvata.
 // Notifiche: arrivano dal workflow di GitHub dopo ogni turno; toccandole si apre il turno sul sito.
-const VERSIONE = 'v2';
+const VERSIONE = 'v3';
 const BASE = 'base-' + VERSIONE, DATI = 'dati-' + VERSIONE;
 const GUSCIO = ['./', 'index.html', 'info.html', 'manifest.webmanifest', 'js/dash.js', 'js/d3.min.js', 'js/chiedi.js',
   'fonts/archivo-wdth-normal.woff2', 'fonts/archivo-wdth-italic.woff2', 'icona-192.png', 'icona-512.png',
@@ -38,7 +38,7 @@ const primaCopia = async (req) => {
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  const statico = /\.(woff2|png|svg)$/.test(u.pathname) || /\/js\/(d3|jspdf)/.test(u.pathname);
+  const statico = /\.(woff2|png|svg|jpg)$/.test(u.pathname) || /\/js\/(d3|jspdf)/.test(u.pathname);
   e.respondWith(statico ? primaCopia(e.request) : primaRete(e.request));
 });
 
