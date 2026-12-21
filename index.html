@@ -1504,6 +1504,65 @@
         let ok = false; try { ok = document.execCommand('copy'); } catch (e2) { ok = false; } ta.remove(); return ok;
       }
     }
+    const esc = (v) => String(v).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    const numerica = (rr, j) => rr.slice(1).every((r) => !r[j] || /^[+\-−]?[\d.,':]+( ★)?$|^\d+°?$/.test(r[j]));
+    function htmlTabella(rr, nome) {
+      const al = rr[0].map((_, j) => (numerica(rr, j) ? 'right' : 'left'));
+      const td = 'padding:4px 10px;border-bottom:1px solid #dde1e4;font-size:13px;';
+      const testa = rr[0].map((v, j) => `<th style="${td}background:#171c20;color:#ffffff;text-align:${al[j]};font-weight:bold;">${esc(v)}</th>`).join('');
+      const corpo = rr.slice(1).map((r, i) => `<tr style="background:${i % 2 ? '#f4f5f6' : '#ffffff'};">${r.map((v, j) => `<td style="${td}text-align:${al[j]};color:#20272c;${j === 0 ? 'font-weight:bold;' : ''}">${esc(v)}</td>`).join('')}</tr>`).join('');
+      return `<div style="font-family:Arial,Helvetica,sans-serif;"><p style="margin:0 0 6px;font-size:16px;font-weight:bold;color:#171c20;">${esc(nome)}</p>` +
+        `<table style="border-collapse:collapse;border-top:3px solid #ef0000;font-family:Arial,Helvetica,sans-serif;"><thead><tr>${testa}</tr></thead><tbody>${corpo}</tbody></table>` +
+        `<p style="margin:6px 0 0;font-size:11px;color:#6e767d;">MotoGP in numeri, dati dai PDF ufficiali di motogp.com</p></div>`;
+    }
+    function testoAllineato(rr, nome) {
+      const w = rr[0].map((_, j) => Math.max(...rr.map((r) => (r[j] || '').length)));
+      const al = rr[0].map((_, j) => numerica(rr, j));
+      const riga = (r) => r.map((v, j) => (al[j] ? (v || '').padStart(w[j]) : (v || '').padEnd(w[j]))).join('  ').trimEnd();
+      return [nome, '', riga(rr[0]), w.map((n) => '-'.repeat(n)).join('  '), ...rr.slice(1).map(riga)].join('\n');
+    }
+    async function copiaTabella(rr, nome) {
+      const html = htmlTabella(rr, nome), testo = testoAllineato(rr, nome);
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([testo], { type: 'text/plain' }) })]);
+        return true;
+      } catch (e) {
+        const div = document.createElement('div'); div.contentEditable = 'true'; div.style.cssText = 'position:fixed;left:-9999px;top:0;background:#fff;color:#000;';
+        div.innerHTML = html; document.body.append(div);
+        const r = document.createRange(); r.selectNodeContents(div); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+        let ok = false; try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+        s.removeAllRanges(); div.remove(); return ok;
+      }
+    }
+    // immagine PNG della tabella, per condividerla dove le tabelle non si incollano (Telegram, WhatsApp)
+    async function immagine(rr, nome) {
+      try { await document.fonts.ready; } catch (e) { /* va bene anche senza */ }
+      const F = '"MG Archivo", Arial, sans-serif', S = 2, pad = 12, rh = 28, top = 58, foot = 30;
+      const cv = document.createElement('canvas'), x = cv.getContext('2d');
+      const al = rr[0].map((_, j) => numerica(rr, j));
+      x.font = `600 13px ${F}`;
+      const w = rr[0].map((_, j) => Math.ceil(Math.max(...rr.map((r) => x.measureText(r[j] || '').width))) + pad * 2);
+      const W = Math.max(w.reduce((a, b) => a + b, 0) + 32, 360), H = top + rr.length * rh + foot;
+      cv.width = W * S; cv.height = H * S; x.scale(S, S);
+      x.fillStyle = '#171c20'; x.fillRect(0, 0, W, H);
+      for (let i = 0; i < W; i += 22) { x.fillStyle = (i / 22) % 2 ? '#ffffff' : '#ef0000'; x.fillRect(i, 0, 22, 5); }
+      x.fillStyle = '#ffffff'; x.font = `italic 800 18px ${F}`; x.textBaseline = 'middle'; x.fillText(nome, 16, 30);
+      rr.forEach((r, i) => {
+        const y = top + i * rh;
+        x.fillStyle = i === 0 ? '#2a3238' : i % 2 ? '#20272c' : '#1b2125'; x.fillRect(16, y, W - 32, rh);
+        if (i === 1) { x.fillStyle = '#ef0000'; x.fillRect(16, y, w[0], rh); }
+        let cx = 16;
+        r.forEach((v, j) => {
+          x.font = i === 0 ? `700 12px ${F}` : j === 0 ? `italic 800 13px ${F}` : `500 13px ${F}`;
+          x.fillStyle = i === 0 ? '#9aa4ac' : '#e9edf0';
+          x.textAlign = al[j] ? 'right' : 'left';
+          x.fillText(v || '', al[j] ? cx + w[j] - pad : cx + pad, y + rh / 2);
+          cx += w[j];
+        });
+      });
+      x.textAlign = 'left'; x.fillStyle = '#9aa4ac'; x.font = `500 11px ${F}`; x.fillText('MotoGP in numeri, dati dai PDF ufficiali di motogp.com', 16, H - foot / 2);
+      return new Promise((ok) => cv.toBlob(ok, 'image/png'));
+    }
     // icone a tratto, 24x24
     const ICONE = {
       Copia: ['M9 9h11v11H9z', 'M5 15H4V4h11v1'],
@@ -1513,7 +1572,7 @@
     };
     const ETICH = { 'Scarica CSV': 'CSV', 'Scarica PDF': 'PDF' };
     function bottone(testo, etichetta, fn) {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'mg-ico'; b.setAttribute('aria-label', etichetta); b.dataset.tip = testo;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'mg-ico'; b.setAttribute('aria-label', etichetta); b.dataset.tip = ({ Copia: 'Copia la tabella', Condividi: 'Condividi come immagine' })[testo] || testo;
       const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
       svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
       (ICONE[testo] || []).forEach((d) => { const p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); svg.append(p); });
@@ -1528,15 +1587,16 @@
       const msg = document.createElement('span'); msg.className = 'mg-tab-msg'; msg.setAttribute('aria-live', 'polite');
       const nomeT = () => titolo(tw);
       bar.append(
-        bottone('Copia', 'Copia la tabella ' + nomeT(), async () => { avviso(bar, (await copia(tsv(righe(t)))) ? 'Tabella copiata: incollala in un foglio di calcolo.' : 'Copia non riuscita.'); }),
-        bottone('Condividi', 'Condividi la tabella ' + nomeT(), async () => {
-          const rr = righe(t), nome = nomeFile(nomeT()), url = location.href;
-          const file = new File([csv(rr)], nome, { type: 'text/csv' });
+        bottone('Copia', 'Copia la tabella ' + nomeT(), async () => { avviso(bar, (await copiaTabella(righe(t), nomeT())) ? 'Tabella copiata: incollala in un’email, un documento o un foglio di calcolo.' : 'Copia non riuscita.'); }),
+        bottone('Condividi', 'Condividi la tabella ' + nomeT() + ' come immagine', async () => {
+          const rr = righe(t); if (rr.length < 2) return avviso(bar, 'La tabella è vuota.');
+          const png = await immagine(rr, nomeT());
+          const file = new File([png], nomeFile(nomeT()).replace(/\.csv$/, '.png'), { type: 'image/png' });
           try {
-            if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: nomeT(), text: `${nomeT()} – MotoGP in numeri` });
-            else if (navigator.share) await navigator.share({ title: nomeT(), text: `${nomeT()} – MotoGP in numeri`, url });
-            else avviso(bar, (await copia(url)) ? 'Link alla pagina copiato.' : 'Condivisione non disponibile.');
-          } catch (e) { if (e && e.name !== 'AbortError') avviso(bar, (await copia(url)) ? 'Link alla pagina copiato.' : 'Condivisione non riuscita.'); }
+            if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: nomeT(), text: `${nomeT()} – MotoGP in numeri` }); return; }
+          } catch (e) { if (e && e.name === 'AbortError') return; }
+          try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]); avviso(bar, 'Immagine della tabella copiata: incollala in Telegram, WhatsApp o in un’email.'); }
+          catch (e) { avviso(bar, (await copiaTabella(rr, nomeT())) ? 'Qui non si può condividere un’immagine: ho copiato la tabella, incollala dove vuoi.' : 'Condivisione non riuscita.'); }
         }),
         bottone('Scarica CSV', 'Scarica la tabella ' + nomeT() + ' in CSV', () => {
           const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv(righe(t))], { type: 'text/csv;charset=utf-8' })); a.download = nomeFile(nomeT());
