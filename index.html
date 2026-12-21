@@ -1578,11 +1578,17 @@
     el.replaceChildren();
     const quadro = document.createElement('div'); quadro.className = 'mg-circuito-quadro' + (c.foto ? '' : ' solo-tracciato');
     if (c.foto) {
-      const im = document.createElement('img'); im.src = c.foto.file; im.alt = 'Il circuito ' + ev[1]; im.loading = 'lazy'; im.decoding = 'async';
+      const im = document.createElement('img'); im.alt = 'Foto: ' + ev[1]; im.decoding = 'async';
+      // se la foto non arriva riprova una volta senza cache, poi mostra solo il tracciato
+      im.onerror = () => {
+        if (!im.dataset.riprova) { im.dataset.riprova = '1'; im.src = c.foto.file + '?r=' + Date.now(); return; }
+        im.remove(); quadro.classList.add('solo-tracciato');
+      };
+      im.src = c.foto.file;
       quadro.append(im);
     }
     if (c.tracciato) {
-      const t = document.createElement('img'); t.src = c.tracciato.file; t.alt = 'Tracciato del circuito ' + ev[1]; t.className = 'mg-tracciato'; t.loading = 'lazy';
+      const t = document.createElement('img'); t.src = c.tracciato.file; t.alt = 'Tracciato: ' + ev[1]; t.className = 'mg-tracciato';
       quadro.append(t);
     }
     const cap = document.createElement('figcaption');
