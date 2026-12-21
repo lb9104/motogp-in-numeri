@@ -5,7 +5,7 @@ Pagina web con vittorie, podi, campioni e statistiche di tutte le gare e le spri
 Cinque schede:
 
 - **Mondiale**: classifica piloti, costruttori e team della stagione (di partenza l'ultima) e la corsa al titolo GP dopo GP
-- **Gran Premio**: ordine d'arrivo completo di ogni gara e sprint, con podio, tempi, distacchi, miglior giro di ogni pilota, pole, giro veloce, griglia di partenza e classifiche dei turni di prova (libere, practice, qualifiche, warm up) con il passo gara: media dei 5 giri più veloci con gomma posteriore usata, cioè con almeno 5 giri (dal 2018)
+- **Gran Premio**: ordine d'arrivo completo di ogni gara e sprint, con podio, tempi, distacchi, miglior giro di ogni pilota, pole, giro veloce, griglia di partenza, mescole delle gomme in gara (dal 2018) e classifiche dei turni di prova (libere, practice, qualifiche, warm up) con il passo gara: media dei 5 giri più veloci con gomma posteriore usata, cioè con almeno 5 giri (dal 2018)
 - **Albo d'oro**: campioni, vittorie per costruttore e piloti più vincenti
 - **Pilota**: carriera stagione per stagione
 - **Varie**: record, vittorie per nazione e vincitori diversi per stagione

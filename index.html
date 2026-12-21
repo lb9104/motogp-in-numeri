@@ -309,6 +309,7 @@
   .mg-ico:hover::after, .mg-ico:focus-visible::after { opacity: 1; visibility: visible; }
   .mg-tab-msg { font-size: 12px; color: var(--mg-muted); }
   @media print { .mg-tab-az { display: none; } }
+  .mg td.mg-gomme { color: #c9d0d5; font-size: 13px; }
 </style>
 
 <div class="mg">
@@ -420,7 +421,7 @@
       <h2 class="mg-disp"><span>Classifica <span data-draw="g_ses_min" data-source="gara_info" data-field="sessione_nome" data-row="0"></span></span></h2>
       <div class="mg-tw">
         <table data-source="gara" data-row-key="pilota" aria-label="Classifica della gara">
-          <thead><tr><th data-field="pos" class="mg-n">Pos</th><th data-field="numero" class="mg-n">#</th><th data-field="pilota">Pilota</th><th data-field="nazione">Naz</th><th data-field="team">Team</th><th data-field="costruttore">Moto</th><th data-field="griglia" class="mg-n">Griglia</th><th data-field="punti" class="mg-n">Punti</th><th data-field="tempo" class="mg-n">Tempo / distacco</th><th data-field="miglior_giro" class="mg-n">Miglior giro</th><th data-field="kmh" class="mg-n">Km/h</th></tr></thead>
+          <thead><tr><th data-field="pos" class="mg-n">Pos</th><th data-field="numero" class="mg-n">#</th><th data-field="pilota">Pilota</th><th data-field="nazione">Naz</th><th data-field="team">Team</th><th data-field="costruttore">Moto</th><th data-field="griglia" class="mg-n">Griglia</th><th data-field="punti" class="mg-n">Punti</th><th data-field="tempo" class="mg-n">Tempo / distacco</th><th data-field="miglior_giro" class="mg-n">Miglior giro</th><th data-field="gomme">Gomme (ant. / post.)</th><th data-field="kmh" class="mg-n">Km/h</th></tr></thead>
           <tbody data-draw="tb_gara"></tbody>
         </table>
       </div>
@@ -565,7 +566,7 @@
 
   <details id="note">
     <summary>Note sui dati</summary>
-    <p>Nell’albo d’oro, nella scheda pilota e nelle varie, vittorie, podi e gare contano solo il tipo di gara scelto nel filtro; punti, titoli e posizione nel mondiale sommano sempre gare e sprint (le sprint esistono dal 2023). Una gara interrotta e ripartita conta con la classifica della seconda parte. Pole e griglie vengono dalla griglia di partenza dopo le qualifiche; giri veloci e migliori giri dal riepilogo dei giri veloci di ogni corsa. Per Rio e Pacific 2002 e 2003, Rio 2004 e Laguna Seca 2008 non ci sono pole, griglie e giri veloci. La classifica costruttori segue la regola ufficiale: in ogni gara conta il pilota meglio piazzato di ogni marca.</p>
+    <p>Nell’albo d’oro, nella scheda pilota e nelle varie, vittorie, podi e gare contano solo il tipo di gara scelto nel filtro; punti, titoli e posizione nel mondiale sommano sempre gare e sprint (le sprint esistono dal 2023). Una gara interrotta e ripartita conta con la classifica della seconda parte. Pole e griglie vengono dalla griglia di partenza dopo le qualifiche; giri veloci e migliori giri dal riepilogo dei giri veloci di ogni corsa. Per Rio e Pacific 2002 e 2003, Rio 2004 e Laguna Seca 2008 non ci sono pole, griglie e giri veloci. La classifica costruttori segue la regola ufficiale: in ogni gara conta il pilota meglio piazzato di ogni marca. Le mescole di gara (anteriore / posteriore) vengono dall’analisi giro per giro e ci sono dal 2018; una freccia indica un cambio di moto o di gomme durante la corsa.</p>
     <p>Per 8 gare motogp.com non pubblica la classifica in PDF: Rio e Pacific 2002, Mugello, Rio e Pacific 2003, Rio 2004, Laguna Seca 2008 e Mugello 2014. Sono ricostruite dalla classifica mondiale di fine stagione, che riporta i punti di ogni pilota GP per GP: dai punti si ricava l’ordine dei primi 15, mentre mancano chi è arrivato oltre il 15° posto, i ritirati e i tempi. La gara d’Australia 2026 non c’è perché è stata cancellata per maltempo; si è corsa solo la sprint.</p>
   </details>
   <footer class="mg-foot">
@@ -584,6 +585,16 @@
         : w.replace(/(^|[-'])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()))).join(' ').replace(/\bTt\b/, 'TT');
     },
     colore(c) { return mgp.livree[c] || '#59636b'; },
+    // mescole Michelin dai PDF: Slick-Soft, Wet-Medium...; più mescole se il pilota ha cambiato moto o gomme
+    mescola(m) {
+      const [t, x] = String(m || '').split('-'), n = { Soft: 'Morbida', Medium: 'Media', Hard: 'Dura' }[x] || x || '';
+      return !m || m === 'missing' ? '' : t === 'Wet' ? 'Rain ' + n.toLowerCase() : n;
+    },
+    gomme(a, p) {
+      if (!a && !p) return '';
+      const A = String(a || '').split(' > '), P = String(p || '').split(' > ');
+      return P.map((x, i) => [mgp.mescola(A[i]), mgp.mescola(x)].filter(Boolean).join(' / ')).filter(Boolean).join(' → ');
+    },
     ultimoAnno(righe) { return d3.max(righe, (r) => +r.anno); },
     testo(el, id, campo, f) {
       const d = dash.data(id);
@@ -732,7 +743,7 @@
       const ses = sess.has(p.g_ses || 'RAC') ? (p.g_ses || 'RAC') : [...sess][0];
       const griglia = new Map(qualifiche.filter((q) => +q.anno === anno && q.gp === gp).map((q) => [q.pilota, +q.pos]));
       return righe.filter((r) => r.gp === gp && r.sessione === ses)
-        .map((r) => ({ griglia: griglia.get(r.pilota) || '', miglior_giro: r.miglior_giro, giro_veloce: r.giro_veloce === '1', anno, gp, nome_gp: r.nome_gp, data: r.data, sessione: ses, giri: r.giri, pista: r.pista, fonte: r.fonte,
+        .map((r) => ({ griglia: griglia.get(r.pilota) || '', miglior_giro: r.miglior_giro, gomme: mgp.gomme(r.gomma_ant, r.gomma_post), giro_veloce: r.giro_veloce === '1', anno, gp, nome_gp: r.nome_gp, data: r.data, sessione: ses, giri: r.giri, pista: r.pista, fonte: r.fonte,
                        pos: r.pos ? +r.pos : '', numero: r.numero ? +r.numero : '', pilota: r.pilota, nazione: r.nazione, team: r.team,
                        costruttore: r.costruttore, punti: +r.punti || 0, tempo: r.tempo, distacco: r.distacco, kmh: r.kmh ? +r.kmh : '', stato: r.stato }))
         .sort((a, b) => (a.pos || 99) - (b.pos || 99));
@@ -1262,13 +1273,13 @@
   });
   dash.draw('tb_gara', (tb) => {
     const d = dash.data('gara');
-    if (d.status !== 'ok' || !d.data) return mgp.vuota(tb, 11, d, 'Non è stato possibile leggere la gara.');
+    if (d.status !== 'ok' || !d.data) return mgp.vuota(tb, 12, d, 'Non è stato possibile leggere la gara.');
     tb.replaceChildren();
     const stati = { ritirato: 'Rit.', 'non partito': 'N.P.', squalificato: 'Squal.' };
     d.data.forEach((r) => {
       const giro = r.miglior_giro ? r.miglior_giro + (r.giro_veloce ? ' ★' : '') : '';
       const tempo = r.pos === 1 ? r.tempo : r.pos ? (r.distacco ? (/lap/.test(r.distacco) ? r.distacco.replace('laps', 'giri').replace('lap', 'giro') : '+' + r.distacco) : '') : '';
-      const tr = mgp.riga(tb, [[r.pos || stati[r.stato] || '', 'mg-p'], [r.numero, 'mg-n'], [r.pilota, 'mg-pil', mgp.colore(r.costruttore)], [r.nazione], [r.team], [r.costruttore], [r.griglia, 'mg-n'], [r.punti || '', 'mg-n'], [tempo, 'mg-n'], [giro, 'mg-n'], [r.kmh, 'mg-n']], r.pos ? 'mg-sel' : 'mg-sel mg-nc');
+      const tr = mgp.riga(tb, [[r.pos || stati[r.stato] || '', 'mg-p'], [r.numero, 'mg-n'], [r.pilota, 'mg-pil', mgp.colore(r.costruttore)], [r.nazione], [r.team], [r.costruttore], [r.griglia, 'mg-n'], [r.punti || '', 'mg-n'], [tempo, 'mg-n'], [giro, 'mg-n'], [r.gomme, 'mg-gomme'], [r.kmh, 'mg-n']], r.pos ? 'mg-sel' : 'mg-sel mg-nc');
       tr.dataset.key = r.pilota;
       tr.addEventListener('click', () => dash.setParams({ pilota: r.pilota, scheda: 'pilota' }));
     });
