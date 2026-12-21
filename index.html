@@ -300,6 +300,13 @@
   .mg-report p { margin: 0; line-height: 1.6; color: #dfe4e8; font-size: 15px; }
   .mg-tab-az { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
   .mg-tab-az + .mg-tw { margin-top: 8px; }
+  .mg-ico { position: relative; display: inline-flex; align-items: center; gap: 3px; height: 32px; min-width: 32px; padding: 0 7px; justify-content: center; background: transparent; border: 1px solid var(--mg-line); border-radius: 2px; color: #dfe4e8; cursor: pointer; font: inherit; }
+  .mg-ico svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .mg-ico-lab { font-size: 10px; font-weight: 800; letter-spacing: .02em; }
+  .mg-ico:hover { border-color: #ef0000; color: #fff; }
+  .mg-ico:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .mg-ico::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); white-space: nowrap; background: #0c0f12; color: #fff; border: 1px solid var(--mg-line); border-left: 3px solid #ef0000; padding: 4px 8px; font-size: 12px; font-weight: 500; pointer-events: none; opacity: 0; visibility: hidden; z-index: 6; }
+  .mg-ico:hover::after, .mg-ico:focus-visible::after { opacity: 1; visibility: visible; }
   .mg-tab-msg { font-size: 12px; color: var(--mg-muted); }
   @media print { .mg-tab-az { display: none; } }
 </style>
@@ -1497,7 +1504,23 @@
         let ok = false; try { ok = document.execCommand('copy'); } catch (e2) { ok = false; } ta.remove(); return ok;
       }
     }
-    function bottone(testo, etichetta, fn) { const b = document.createElement('button'); b.type = 'button'; b.className = 'mg-chip'; b.textContent = testo; b.setAttribute('aria-label', etichetta); b.addEventListener('click', fn); return b; }
+    // icone a tratto, 24x24
+    const ICONE = {
+      Copia: ['M9 9h11v11H9z', 'M5 15H4V4h11v1'],
+      Condividi: ['M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', 'M6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', 'M18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', 'M8.6 13.5l6.8 4', 'M15.4 6.5l-6.8 4'],
+      'Scarica CSV': ['M12 3v11', 'M7 10l5 5 5-5', 'M4 19h16'],
+      'Scarica PDF': ['M6 2h9l5 5v15H6z', 'M14 2v6h6'],
+    };
+    const ETICH = { 'Scarica CSV': 'CSV', 'Scarica PDF': 'PDF' };
+    function bottone(testo, etichetta, fn) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'mg-ico'; b.setAttribute('aria-label', etichetta); b.dataset.tip = testo;
+      const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+      (ICONE[testo] || []).forEach((d) => { const p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); svg.append(p); });
+      b.append(svg);
+      if (ETICH[testo]) { const s = document.createElement('span'); s.className = 'mg-ico-lab'; s.textContent = ETICH[testo]; b.append(s); }
+      b.addEventListener('click', fn); return b;
+    }
     function barra(tw) {
       if (tw.previousElementSibling && tw.previousElementSibling.classList.contains('mg-tab-az')) return;
       const t = tw.querySelector('table'); if (!t) return;
