@@ -1578,7 +1578,7 @@
           sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: chiave(cfg.vapid_public) });
           const r = await manda('/iscrivi', sub);
           if (!r.ok) throw new Error('iscrizione');
-          mostra(true); scrivi('Fatto: riceverai una notifica dopo ogni turno MotoGP, con il più veloce o il vincitore.');
+          mostra(true); scrivi('Fatto: riceverai una notifica appena escono i risultati di ogni turno MotoGP, senza anticipare il risultato.');
         }
       } catch (e) {
         scrivi('Non è stato possibile attivare le notifiche. Riprova più tardi.');
