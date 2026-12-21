@@ -23,6 +23,10 @@
 <meta name="application-name" content="Motomondiale in numeri">
 <meta name="apple-mobile-web-app-title" content="Motomondiale in numeri">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#171c20">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23171c20'/%3E%3Cpath d='M9 26 15 6h8l-6 20z' fill='%23ef0000'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/archivo-wdth-italic.woff2" as="font" type="font/woff2" crossorigin>
@@ -136,6 +140,10 @@
   .mg-foot nav { display: flex; flex-wrap: wrap; gap: 4px 16px; }
   .mg-foot a { color: #dfe4e8; text-underline-offset: 3px; }
   .mg-foot a:hover { color: #fff; }
+  .mg-installa { font: inherit; font-weight: 700; font-size: 12px; color: #fff; background: #ef0000; border: 0; padding: 3px 10px; cursor: pointer; }
+  .mg-installa:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .mg-installa-ios b { color: #fff; }
+  .mg-offline { position: sticky; bottom: 0; z-index: 7; background: #0c0f12; border-top: 2px solid #ef0000; color: #dfe4e8; font-size: 13px; padding: 8px 14px; text-align: center; }
   @media print { .mg { background: #fff; color: #000; } .mg-tw { max-height: none; overflow: visible; } .mg-filtri .mg-btn { display: none; } }
 </style>
 <style>
@@ -215,7 +223,9 @@
   #tab-chiedi .mg-search { margin: 0; max-width: 760px; width: 100%; }
   #tab-chiedi .mg-search input { font-size: 16px; padding-top: 13px; padding-bottom: 13px; }
   .mg-titolo { grid-area: titolo; min-width: 0; }
-  .mg h1 { font-size: clamp(38px, 7.2vw, 88px); line-height: .88; letter-spacing: -0.02em; }
+  .mg-titolo { container-type: inline-size; }
+  /* la parola più lunga, MOTOMONDIALE, è larga circa 10,8 volte la dimensione del carattere */
+  .mg h1 { font-size: clamp(28px, 5vw, 84px); font-size: clamp(28px, 9.1cqi, 84px); line-height: .88; letter-spacing: -0.02em; overflow-wrap: normal; }
   .mg h1 em { color: inherit; }
   .mg-hero .mg-sub { font-size: 15px; line-height: 1.5; color: #c9d0d5; max-width: 34em; margin-top: 18px !important; }
   /* torre dei tempi */
@@ -592,7 +602,8 @@
   </details>
   <footer class="mg-foot">
     <p>Sito non ufficiale, non collegato a MotoGP™, Dorna Sports o FIM. Dati elaborati dai PDF pubblicati su motogp.com, aggiornati al <span id="mg-agg">—</span>.</p>
-    <nav aria-label="Informazioni sul sito"><a href="info.html#progetto">Il progetto</a><a href="info.html#fonti">Fonti dei dati</a><a href="info.html#avvertenze">Avvertenze</a><a href="info.html#marchi">Marchi</a><a href="info.html#privacy">Privacy e cookie</a><a href="info.html#licenze">Licenze</a><a href="info.html#contatti">Contatti</a></nav>
+    <nav aria-label="Informazioni sul sito"><a href="info.html#progetto">Il progetto</a><a href="info.html#fonti">Fonti dei dati</a><a href="info.html#avvertenze">Avvertenze</a><a href="info.html#marchi">Marchi</a><a href="info.html#privacy">Privacy e cookie</a><a href="info.html#licenze">Licenze</a><a href="info.html#contatti">Contatti</a><button type="button" class="mg-installa" id="mg-installa" hidden>Installa l’app</button></nav>
+    <p class="mg-installa-ios" id="mg-installa-ios" hidden>Per installare l’app su iPhone: tocca Condividi e poi <b>Aggiungi alla schermata Home</b>.</p>
   </footer>
   </div>
 </div>
@@ -1514,6 +1525,23 @@
 
 
 <script>
+  // ---------- app installabile e uso offline (solo sito) ----------
+  (() => {
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+    const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    const btn = document.getElementById('mg-installa'), ios = document.getElementById('mg-installa-ios');
+    let richiesta = null;
+    addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); richiesta = e; if (btn) btn.hidden = false; });
+    addEventListener('appinstalled', () => { if (btn) btn.hidden = true; });
+    if (btn) btn.addEventListener('click', async () => { if (!richiesta) return; richiesta.prompt(); await richiesta.userChoice; richiesta = null; btn.hidden = true; });
+    if (ios && !app && /iphone|ipad|ipod/i.test(navigator.userAgent)) ios.hidden = false;
+    const avviso = document.createElement('div'); avviso.className = 'mg-offline'; avviso.hidden = true;
+    avviso.textContent = 'Sei offline: vedi i dati dell’ultimo aggiornamento scaricato.';
+    const stato = () => { avviso.hidden = navigator.onLine; };
+    addEventListener('online', stato); addEventListener('offline', stato);
+    document.querySelector('.mg') && document.querySelector('.mg').append(avviso); stato();
+  })();
+
   // ---------- data dell'ultimo turno nei dati, nel piè di pagina (solo sito) ----------
   dash.onData(() => {
     const el = document.getElementById('mg-agg'), r = dash.data('risultati'), p = dash.data('prove');

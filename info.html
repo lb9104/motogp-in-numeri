@@ -19,6 +19,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23171c20'/%3E%3Cpath d='M9 26 15 6h8l-6 20z' fill='%23ef0000'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
   @font-face { font-family: "MG Archivo"; src: url("fonts/archivo-wdth-normal.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
   @font-face { font-family: "MG Archivo"; src: url("fonts/archivo-wdth-italic.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-style: italic; font-display: swap; }
@@ -44,8 +47,17 @@
   <a class="torna" href="./">Torna a Motomondiale in numeri</a>
   <h1>Informazioni e note legali</h1>
   <nav class="indice" aria-label="Sezioni">
-    <a href="#progetto">Il progetto</a><a href="#fonti">Fonti dei dati</a><a href="#avvertenze">Avvertenze</a><a href="#marchi">Marchi</a><a href="#privacy">Privacy e cookie</a><a href="#licenze">Licenze</a><a href="#contatti">Contatti</a>
+    <a href="#app">L’app</a><a href="#progetto">Il progetto</a><a href="#fonti">Fonti dei dati</a><a href="#avvertenze">Avvertenze</a><a href="#marchi">Marchi</a><a href="#privacy">Privacy e cookie</a><a href="#licenze">Licenze</a><a href="#contatti">Contatti</a>
   </nav>
+
+  <h2 id="app">L’app</h2>
+  <p>Motomondiale in numeri si può installare come app sul telefono o sul computer, senza passare dagli store: si apre a schermo intero con la sua icona, si aggiorna da sola insieme al sito e funziona anche senza connessione con gli ultimi dati scaricati.</p>
+  <ul>
+    <li><b>Android:</b> apri il sito con Chrome e tocca <i>Installa l’app</i> in fondo alla pagina, oppure dal menu ⋮ scegli <i>Installa app</i> o <i>Aggiungi a schermata Home</i>.</li>
+    <li><b>iPhone e iPad:</b> apri il sito con Safari, tocca il pulsante Condividi e scegli <i>Aggiungi alla schermata Home</i>.</li>
+    <li><b>Computer:</b> con Chrome o Edge clicca l’icona di installazione nella barra dell’indirizzo.</li>
+  </ul>
+  <p>Per toglierla basta disinstallarla come una qualsiasi app: i dati salvati per l’uso offline vengono cancellati insieme.</p>
 
   <h2 id="progetto">Il progetto</h2>
   <p>Motomondiale in numeri è un sito amatoriale e gratuito, senza pubblicità e senza scopo di lucro, che raccoglie risultati, tempi e statistiche della classe MotoGP dal 2002 a oggi: classifiche di gare e sprint, mondiale, pole e griglie, giri veloci, turni di prova, passo gara e gomme.</p>
@@ -67,7 +79,7 @@
   <h2 id="privacy">Privacy e cookie</h2>
   <ul>
     <li>Il sito non usa cookie, non ha statistiche di visita, pubblicità o pulsanti social di terzi e non raccoglie dati personali: non ci sono moduli, registrazioni o account.</li>
-    <li>Tutti i file (pagine, dati, caratteri e librerie) arrivano dallo stesso indirizzo, senza richieste ad altri siti mentre navighi.</li>
+    <li>Tutti i file (pagine, dati, caratteri e librerie) arrivano dallo stesso indirizzo, senza richieste ad altri siti mentre navighi. Per l’uso offline il browser ne conserva una copia nel tuo dispositivo, che puoi cancellare dalle impostazioni del browser o disinstallando l’app.</li>
     <li>Le scelte che fai nella pagina (scheda, stagione, Gran Premio, pilota) restano solo nell'indirizzo della pagina, così puoi salvarle o condividerle. Le domande della scheda Ricerca vengono elaborate nel tuo browser e non vengono inviate né salvate.</li>
     <li>I pulsanti Copia, Condividi e Scarica agiscono solo quando li premi e lavorano nel tuo dispositivo: Copia usa gli appunti, Condividi il menu di condivisione del sistema.</li>
     <li>Il sito è ospitato da GitHub Pages (GitHub, Inc.), che per sicurezza e funzionamento del servizio può registrare l'indirizzo IP dei visitatori: si veda l'<a href="https://docs.github.com/it/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">informativa privacy di GitHub</a>.</li>
@@ -86,5 +98,6 @@
 
   <p class="agg">Ultimo aggiornamento di questa pagina: 21 dicembre 2026.</p>
 </main>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>
 </html>

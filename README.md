@@ -29,3 +29,5 @@ Scheda e filtri restano nell'indirizzo, quindi un link copiato apre la stessa vi
 Pagina non ufficiale, non collegata a MotoGP™ né a Dorna Sports.
 
 Note legali, fonti, privacy e licenze: [info.html](https://lb9104.github.io/motogp-in-numeri/info.html).
+
+Si può installare come app (PWA) su Android, iPhone e computer: `manifest.webmanifest` e `sw.js` (funzionamento offline).
