@@ -143,6 +143,10 @@
   .mg-installa { font: inherit; font-weight: 700; font-size: 12px; color: #fff; background: #ef0000; border: 0; padding: 3px 10px; cursor: pointer; }
   .mg-installa:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   .mg-installa-ios b { color: #fff; }
+  .mg-notifiche { font: inherit; font-weight: 700; font-size: 12px; color: #fff; background: transparent; border: 1px solid #ef0000; padding: 2px 10px; cursor: pointer; }
+  .mg-notifiche[aria-pressed="true"] { background: #2a3238; border-color: #59636b; }
+  .mg-notifiche:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .mg-notifiche-msg { color: #dfe4e8; }
   .mg-offline { position: sticky; bottom: 0; z-index: 7; background: #0c0f12; border-top: 2px solid #ef0000; color: #dfe4e8; font-size: 13px; padding: 8px 14px; text-align: center; }
   @media print { .mg { background: #fff; color: #000; } .mg-tw { max-height: none; overflow: visible; } .mg-filtri .mg-btn { display: none; } }
 </style>
@@ -602,7 +606,8 @@
   </details>
   <footer class="mg-foot">
     <p>Sito non ufficiale, non collegato a MotoGP™, Dorna Sports o FIM. Dati elaborati dai PDF pubblicati su motogp.com, aggiornati al <span id="mg-agg">—</span>.</p>
-    <nav aria-label="Informazioni sul sito"><a href="info.html#progetto">Il progetto</a><a href="info.html#fonti">Fonti dei dati</a><a href="info.html#avvertenze">Avvertenze</a><a href="info.html#marchi">Marchi</a><a href="info.html#privacy">Privacy e cookie</a><a href="info.html#licenze">Licenze</a><a href="info.html#contatti">Contatti</a><button type="button" class="mg-installa" id="mg-installa" hidden>Installa l’app</button></nav>
+    <nav aria-label="Informazioni sul sito"><a href="info.html#progetto">Il progetto</a><a href="info.html#fonti">Fonti dei dati</a><a href="info.html#avvertenze">Avvertenze</a><a href="info.html#marchi">Marchi</a><a href="info.html#privacy">Privacy e cookie</a><a href="info.html#licenze">Licenze</a><a href="info.html#contatti">Contatti</a><button type="button" class="mg-installa" id="mg-installa" hidden>Installa l’app</button><button type="button" class="mg-notifiche" id="mg-notifiche" hidden>Attiva le notifiche</button></nav>
+    <p class="mg-notifiche-msg" id="mg-notifiche-msg" aria-live="polite" hidden></p>
     <p class="mg-installa-ios" id="mg-installa-ios" hidden>Per installare l’app su iPhone: tocca Condividi e poi <b>Aggiungi alla schermata Home</b>.</p>
   </footer>
   </div>
@@ -1540,6 +1545,45 @@
     const stato = () => { avviso.hidden = navigator.onLine; };
     addEventListener('online', stato); addEventListener('offline', stato);
     document.querySelector('.mg') && document.querySelector('.mg').append(avviso); stato();
+  })();
+
+  // ---------- notifiche dopo ogni turno (solo sito) ----------
+  (async () => {
+    const btn = document.getElementById('mg-notifiche'), msg = document.getElementById('mg-notifiche-msg');
+    if (!btn || !('serviceWorker' in navigator)) return;
+    let cfg;
+    try { const r = await fetch('notifiche.json', { cache: 'no-store' }); if (!r.ok) return; cfg = await r.json(); } catch (e) { return; }
+    if (!cfg.worker || !cfg.vapid_public) return;
+    const scrivi = (t) => { msg.textContent = t; msg.hidden = !t; };
+    const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    if (!('PushManager' in window) || !('Notification' in window)) {
+      if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !app) scrivi('Per ricevere le notifiche su iPhone installa prima l’app: Condividi e poi Aggiungi alla schermata Home.');
+      return;
+    }
+    const chiave = (b) => { const s = atob((b + '='.repeat((4 - b.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(s, (c) => c.charCodeAt(0)); };
+    const reg = await navigator.serviceWorker.ready;
+    const manda = (via, sub) => fetch(cfg.worker + via, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sub) });
+    const mostra = (attive) => { btn.textContent = attive ? 'Notifiche attive' : 'Attiva le notifiche'; btn.setAttribute('aria-pressed', String(attive)); btn.title = attive ? 'Tocca per disattivarle' : 'Una notifica dopo ogni turno MotoGP'; btn.hidden = false; };
+    let sub = await reg.pushManager.getSubscription();
+    mostra(!!sub && Notification.permission === 'granted');
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      try {
+        if (sub) {
+          await manda('/disiscrivi', sub).catch(() => {}); await sub.unsubscribe(); sub = null;
+          mostra(false); scrivi('Notifiche disattivate.');
+        } else {
+          const p = await Notification.requestPermission();
+          if (p !== 'granted') { scrivi(p === 'denied' ? 'Le notifiche sono bloccate: puoi riattivarle dalle impostazioni del sito nel browser.' : ''); return; }
+          sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: chiave(cfg.vapid_public) });
+          const r = await manda('/iscrivi', sub);
+          if (!r.ok) throw new Error('iscrizione');
+          mostra(true); scrivi('Fatto: riceverai una notifica dopo ogni turno MotoGP, con il più veloce o il vincitore.');
+        }
+      } catch (e) {
+        scrivi('Non è stato possibile attivare le notifiche. Riprova più tardi.');
+      } finally { btn.disabled = false; }
+    });
   })();
 
   // ---------- data dell'ultimo turno nei dati, nel piè di pagina (solo sito) ----------

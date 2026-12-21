@@ -1,7 +1,8 @@
 // Motomondiale in numeri: funzionamento offline.
 // Pagine e dati: prima la rete (così sono sempre aggiornati), se manca la connessione l'ultima copia salvata.
 // Caratteri, librerie e icone: prima la copia salvata.
-const VERSIONE = 'v1';
+// Notifiche: arrivano dal workflow di GitHub dopo ogni turno; toccandole si apre il turno sul sito.
+const VERSIONE = 'v2';
 const BASE = 'base-' + VERSIONE, DATI = 'dati-' + VERSIONE;
 const GUSCIO = ['./', 'index.html', 'info.html', 'manifest.webmanifest', 'js/dash.js', 'js/d3.min.js', 'js/chiedi.js',
   'fonts/archivo-wdth-normal.woff2', 'fonts/archivo-wdth-italic.woff2', 'icona-192.png', 'icona-512.png',
@@ -39,4 +40,22 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   const statico = /\.(woff2|png|svg)$/.test(u.pathname) || /\/js\/(d3|jspdf)/.test(u.pathname);
   e.respondWith(statico ? primaCopia(e.request) : primaRete(e.request));
+});
+
+self.addEventListener('push', (e) => {
+  let m = {};
+  try { m = e.data ? e.data.json() : {}; } catch (err) { m = { body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(m.title || 'Motomondiale in numeri', {
+    body: m.body || 'Nuovi risultati disponibili', icon: 'icona-192.png', badge: 'icona-192.png',
+    tag: m.tag, data: { url: m.url || './' }, lang: 'it',
+  }));
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((lista) => {
+    const c = lista.find((x) => x.url.startsWith(self.registration.scope));
+    return c ? c.navigate(url).then((x) => (x || c).focus()) : self.clients.openWindow(url);
+  }));
 });
