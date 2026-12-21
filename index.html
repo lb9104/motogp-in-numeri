@@ -235,23 +235,23 @@
   .mg h1 em { color: inherit; }
   .mg-hero .mg-sub { font-size: 15px; line-height: 1.5; color: #c9d0d5; max-width: 34em; margin-top: 18px !important; }
   /* torre dei tempi */
-  .mg-torre { grid-area: torre; min-height: 210px; }
-  .mg-torre-head { display: flex; justify-content: space-between; align-items: baseline; background: #ef0000; color: #fff; padding: 7px 12px 6px; transform: skewX(-12deg); margin: 0 6px 4px; }
+  .mg-torre { grid-area: torre; min-height: 120px; width: 100%; max-width: 330px; justify-self: end; }
+  .mg-torre-head { display: flex; justify-content: space-between; align-items: baseline; background: #ef0000; color: #fff; padding: 4px 10px 3px; transform: skewX(-12deg); margin: 0 5px 3px; }
   .mg-torre-head > * { transform: skewX(12deg); }
-  .mg-torre-head b { font-stretch: 125%; font-style: italic; font-weight: 800; font-size: 15px; }
-  .mg-torre-head span { font-size: 12px; opacity: .9; }
+  .mg-torre-head b { font-stretch: 125%; font-style: italic; font-weight: 800; font-size: 13px; }
+  .mg-torre-head span { font-size: 11px; opacity: .9; }
   .mg-torre ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-  .mg-torre li { display: grid; grid-template-columns: 34px 4px minmax(0, 1fr) auto; align-items: center; gap: 10px; background: rgba(32,39,44,.92); padding: 0 12px 0 0; height: 34px; cursor: pointer; }
+  .mg-torre li { display: grid; grid-template-columns: 26px 3px minmax(0, 1fr) auto; align-items: center; gap: 8px; background: rgba(32,39,44,.92); padding: 0 10px 0 0; height: 26px; cursor: pointer; }
   .mg-torre li:hover, .mg-torre li:focus-visible { background: var(--mg-ink-3); outline: none; }
   .mg-torre li:focus-visible { box-shadow: inset 0 0 0 2px #fff; }
-  .mg-torre .t-pos { height: 100%; display: grid; place-items: center; background: #0e1215; font-stretch: 125%; font-style: italic; font-weight: 800; font-size: 15px; }
+  .mg-torre .t-pos { height: 100%; display: grid; place-items: center; background: #0e1215; font-stretch: 125%; font-style: italic; font-weight: 800; font-size: 12px; }
   .mg-torre li:first-child .t-pos { background: #ef0000; }
-  .mg-torre .t-liv { height: 20px; transform: skewX(-12deg); }
-  .mg-torre .t-nome { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; color: #c9d0d5; }
-  .mg-torre .t-nome b { font-stretch: 112%; font-weight: 800; font-style: italic; color: #fff; font-size: 14px; margin-left: 4px; }
-  .mg-torre .t-pt { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 14px; }
-  .mg-torre .t-gap { color: var(--mg-muted); font-weight: 400; font-size: 12px; margin-left: 6px; }
-  .mg-torre .t-piu { display: block; margin: 8px 6px 0 auto; }
+  .mg-torre .t-liv { height: 15px; transform: skewX(-12deg); }
+  .mg-torre .t-nome { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; color: #c9d0d5; }
+  .mg-torre .t-nome b { font-stretch: 112%; font-weight: 800; font-style: italic; color: #fff; font-size: 12px; margin-left: 3px; }
+  .mg-torre .t-pt { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 12px; }
+  .mg-torre .t-gap { color: var(--mg-muted); font-weight: 400; font-size: 11px; margin-left: 5px; }
+  .mg-torre .t-piu { display: block; margin: 5px 4px 0 auto; font-size: 11px; padding: 3px 8px; }
 
   /* schede: in tondo, niente maiuscolo urlato */
   .mg-tabs { background: var(--mg-ink); border-bottom: 1px solid var(--mg-line); gap: 2px; }
@@ -347,10 +347,17 @@
   .mg-tab-msg { font-size: 12px; color: var(--mg-muted); }
   @media print { .mg-tab-az { display: none; } }
   .mg td.mg-gomme { color: #c9d0d5; font-size: 13px; }
+  .mg-hero { position: relative; }
+  .mg-cerca-btn { position: absolute; top: 14px; right: clamp(14px, 4vw, 40px); z-index: 2; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 13px; font-weight: 700; color: #fff; background: #0e1215; border: 1px solid var(--mg-line); border-bottom: 2px solid #ef0000; padding: 6px 12px; cursor: pointer; }
+  .mg-cerca-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
+  .mg-cerca-btn:hover { border-color: #ef0000; }
+  .mg-cerca-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  @media (max-width: 860px) { .mg-torre { max-width: none; justify-self: stretch; } .mg-hero { row-gap: 18px; padding-top: 54px; padding-bottom: 32px; } }
 </style>
 
 <div class="mg">
   <header id="intestazione" class="mg-hero">
+    <button type="button" class="mg-cerca-btn" id="mg-cerca-btn" aria-label="Cerca nei dati: apri la scheda Ricerca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Cerca</span></button>
     <div class="mg-titolo">
       <h1 class="mg-disp">Motomondiale in numeri</h1>
       <p class="mg-sub">Risultati, pole, griglie e giri veloci di ogni gara e sprint della classe regina dal 2002 al 2026, letti dalle classifiche ufficiali.</p>
@@ -1264,7 +1271,7 @@
     if (d.status === 'error') return mgp.errore(el, 'Non è stato possibile calcolare la classifica.');
     if (d.status !== 'ok' || !d.data || !d.data.length) return mgp.attesa(el);
     el.replaceChildren();
-    const righe = d.data.slice(0, window.innerWidth < 600 ? 5 : 8);
+    const righe = d.data.slice(0, window.innerWidth < 600 ? 3 : 5);
     const head = document.createElement('div'); head.className = 'mg-torre-head';
     const b = document.createElement('b'); b.textContent = 'Mondiale ' + righe[0].anno;
     const eventi = new Set(dash.data('risultati').data.filter((r) => +r.anno === righe[0].anno).map((r) => r.gp)).size;
@@ -1532,6 +1539,12 @@
 
 
 <script>
+  // ---------- pulsante Cerca in cima: apre la scheda Ricerca (solo sito) ----------
+  document.querySelectorAll('#mg-cerca-btn').forEach((b) => b.addEventListener('click', () => {
+    dash.setParams({ scheda: 'chiedi' });
+    setTimeout(() => { const t = document.querySelector('.mg-tabs'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); const i = document.getElementById('mg-ask-in'); if (i) i.focus({ preventScroll: true }); }, 50);
+  }));
+
   // ---------- app installabile e uso offline (solo sito) ----------
   (() => {
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
