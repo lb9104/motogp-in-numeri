@@ -1,6 +1,6 @@
-# Motomondiale in numeri · 2002–2026
+# Motomondiale in numeri
 
-Pagina web con vittorie, podi, campioni e statistiche di tutte le gare e le sprint della classe MotoGP dal 2002 al 2026.
+Risultati, tempi e statistiche sempre aggiornate sulla MotoGP: vittorie, podi, campioni, pole, giri veloci, turni di prova, passo gara e gomme di tutte le gare e sprint dal 2002.
 
 Cinque schede:
 
