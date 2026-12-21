@@ -2,10 +2,10 @@
 // Pagine e dati: prima la rete (così sono sempre aggiornati), se manca la connessione l'ultima copia salvata.
 // Caratteri, librerie e icone: prima la copia salvata.
 // Notifiche: arrivano dal workflow di GitHub dopo ogni turno; toccandole si apre il turno sul sito.
-const VERSIONE = 'v4';
+const VERSIONE = 'v5';
 const BASE = 'base-' + VERSIONE, DATI = 'dati-' + VERSIONE;
 const GUSCIO = ['./', 'index.html', 'info.html', 'manifest.webmanifest', 'js/dash.js', 'js/d3.min.js', 'js/chiedi.js',
-  'fonts/archivo-wdth-normal.woff2', 'fonts/archivo-wdth-italic.woff2', 'icona-192.png', 'icona-512.png',
+  'fonts/archivo-wdth-normal.woff2', 'icona-192.png', 'icona-512.png',
   'data/risultati_motogp.csv', 'data/qualifiche_motogp.csv', 'data/prove_motogp.csv', 'data/passo_motogp.csv'];
 
 self.addEventListener('install', (e) => {

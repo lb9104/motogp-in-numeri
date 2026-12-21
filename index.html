@@ -28,10 +28,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="theme-color" content="#171c20">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23171c20'/%3E%3Cpath d='M9 26 15 6h8l-6 20z' fill='%23ef0000'/%3E%3C/svg%3E">
-<link rel="preload" href="fonts/archivo-wdth-italic.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#eceef0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1214" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23121518'/%3E%3Cpath d='M9 26 15 6h8l-6 20z' fill='%23d4000b'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/archivo-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   :root {
     --font-anthropic-sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
@@ -41,12 +43,13 @@
     --cds-pad-xs: 4px; --cds-pad-sm: 8px; --cds-pad-md: 12px; --cds-pad-lg: 18px; --cds-pad-xl: 32px;
     --cds-radius: 6px; --cds-dur-slow: 240ms; --cds-ease-out: cubic-bezier(.2,.8,.2,1);
   }
-  html, body { margin: 0; background: #171c20; }
-  .dash-select { appearance: none; font: inherit; font-size: 14px; padding: 8px 34px 8px 10px; border: 1px solid #343d44; border-radius: 4px;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3C/svg%3E");
+  html, body { margin: 0; background: #eceef0; }
+  @media (prefers-color-scheme: dark) { html, body { background: #0f1214; } }
+  .dash-select { appearance: none; font: inherit; font-size: 14px; padding: 8px 34px 8px 10px; border: 1px solid #d2d7db; border-radius: 6px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23868f97' stroke-width='2'/%3E%3C/svg%3E");
     background-repeat: no-repeat; background-position: right 12px center; min-width: 120px; }
-  .dash-select:focus-visible { outline: 2px solid #ef0000; outline-offset: 2px; }
-  .dash-skeleton { color: transparent !important; background: linear-gradient(90deg, #2a3238 0%, #343d44 50%, #2a3238 100%); border-radius: 3px; }
+  .dash-select:focus-visible { outline: 2px solid #d4000b; outline-offset: 2px; }
+  .dash-skeleton { color: transparent !important; background: #e3e6e9; border-radius: 3px; }
   #dash-root { max-width: 1280px; margin: 0 auto; }
 </style>
 <script src="js/d3.min.js"></script>
@@ -56,318 +59,256 @@
 <body>
 <div id="dash-root">
 <style>
+  /* ===== Motomondiale in numeri: stile "Paddock" (chiaro/scuro automatico) ===== */
   @font-face { font-family: "MG Archivo"; src: url("fonts/archivo-wdth-normal.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-style: normal; font-display: swap; }
-  @font-face { font-family: "MG Archivo"; src: url("fonts/archivo-wdth-italic.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-style: italic; font-display: swap; }
   #dash-root { --dash-gutter: 0; }
+
   .mg {
-    --mg-red: #ef0000; --mg-red-dk: #b30000; --mg-ink: #171c20; --mg-ink-2: #1f262b; --mg-ink-3: #2a3238; --mg-line: #343d44;
-    --mg-fg: #ffffff; --mg-muted: #a3acb4; --mg-gold: #ffc21a;
-    --color-fg: var(--mg-fg); --color-fg-muted: var(--mg-muted); --color-panel: var(--mg-ink-2); --color-border-line: var(--mg-line);
-    --color-bg: var(--mg-ink); --color-bad: #ff6b6b;
-    --cds-text-secondary: var(--mg-muted); --cds-chart-grid: #2b3339; --cds-chart-axis: #4b555d; --cds-chart-muted: #59636b;
-    --cds-surface-popover: #0c0f12; --cds-border: var(--mg-line); --cds-shadow-popover: 0 8px 24px rgba(0,0,0,.5);
-    font-family: "MG Archivo", var(--font-anthropic-sans); font-stretch: 100%;
-    background: var(--mg-ink); color: var(--mg-fg);
-    display: flex; flex-direction: column; gap: var(--cds-gap-xl); padding: 0 0 var(--cds-pad-xl);
+    color-scheme: light dark;
+    --bg: #eceef0; --surf: #ffffff; --surf-2: #e3e6e9; --line: #d2d7db; --line-soft: #e6e9eb;
+    --fg: #121518; --fg-2: #353c42; --muted: #5d666e; --faint: #9ea6ad;
+    --red: #d4000b; --ombra: 0 6px 20px rgba(18, 21, 24, .12);
+    --foto-velo: rgba(255, 255, 255, .94);
+    /* nomi usati dagli script e dal runtime */
+    --mg-red: var(--red); --mg-muted: var(--muted); --mg-line: var(--line); --mg-ink-3: var(--surf-2);
+    --color-fg: var(--fg); --color-fg-muted: var(--muted); --color-panel: var(--surf); --color-border-line: var(--line); --color-bg: var(--bg); --color-bad: #c62828;
+    --cds-text-secondary: var(--muted); --cds-chart-grid: var(--line-soft); --cds-chart-axis: var(--line); --cds-chart-muted: var(--faint);
+    --cds-surface-popover: var(--surf); --cds-border: var(--line); --cds-shadow-popover: var(--ombra);
+    --pad: clamp(16px, 4vw, 40px);
+
+    font-family: "MG Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-stretch: 100%; font-size: 15px; line-height: 1.45;
+    background: var(--bg); color: var(--fg);
+    display: flex; flex-direction: column; padding: 0 0 48px;
+    -webkit-font-smoothing: antialiased;
   }
-  .mg-disp { font-family: "MG Archivo", var(--font-anthropic-sans); font-stretch: 125%; font-style: italic; font-weight: 800; text-transform: uppercase; letter-spacing: -0.01em; }
-  .mg-in { padding: 0 clamp(14px, 4vw, 40px); display: flex; flex-direction: column; gap: var(--cds-gap-xl); }
+  @media (prefers-color-scheme: dark) {
+    .mg {
+      --bg: #0f1214; --surf: #181c1f; --surf-2: #23282c; --line: #2e353a; --line-soft: #22272b;
+      --fg: #f1f3f4; --fg-2: #ccd2d6; --muted: #959fa7; --faint: #5f6970;
+      --red: #ff2b2b; --ombra: 0 6px 20px rgba(0, 0, 0, .45); --color-bad: #ff6b6b;
+      --foto-velo: rgba(255, 255, 255, .9);
+    }
+  }
+  .mg *, .mg *::before, .mg *::after { box-sizing: border-box; }
+  .mg :focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+  .mg a { color: inherit; text-underline-offset: 3px; }
 
-  /* intestazione */
-  .mg-hero { position: relative; overflow: hidden; padding: clamp(28px, 6vw, 56px) clamp(14px, 4vw, 40px) clamp(22px, 4vw, 36px);
-    background: radial-gradient(120% 140% at 100% 0%, #2b0000 0%, rgba(43,0,0,0) 55%), linear-gradient(180deg, #0f1316 0%, var(--mg-ink) 100%); border-bottom: 4px solid var(--mg-red); }
-  .mg-hero::before { content: ""; position: absolute; right: -6%; top: 0; bottom: 0; width: 42%; background: repeating-linear-gradient(115deg, rgba(239,0,0,.85) 0 14px, transparent 14px 34px); transform: skewX(-18deg); opacity: .18; pointer-events: none; }
-  .mg-hero::after { content: ""; position: absolute; right: 0; bottom: 0; width: 34%; height: 10px; background: repeating-linear-gradient(90deg, #fff 0 10px, #000 10px 20px); opacity: .55; }
-  .mg-kicker { display: inline-block; background: var(--mg-red); color: #fff; font-size: var(--cds-font-size-caption); padding: 4px 12px 4px 10px; transform: skewX(-14deg); margin-bottom: 14px; }
-  .mg-kicker span { display: inline-block; transform: skewX(14deg); }
-  .mg h1 { margin: 0; font-size: clamp(30px, 7vw, 64px); line-height: .95; position: relative; }
-  .mg h1 em { color: var(--mg-red); font-style: inherit; }
-  .mg-sub { color: var(--mg-muted); font-size: var(--cds-font-size-caption); margin: 0; }
-  .mg-lead { font-size: var(--cds-font-size-body); margin: 16px 0 0; max-width: 60em; line-height: 1.55; color: #dfe4e8; position: relative; }
-  .mg-lead b { color: #fff; font-weight: 700; }
+  /* titoli: Archivo stretto e nero, in tondo */
+  .mg-disp, .mg h1, .mg h2, .mg-h3, .mg-big, .mg-num { font-stretch: 75%; font-weight: 800; letter-spacing: -0.01em; }
+  .mg h1, .mg h2 { margin: 0; line-height: 1; }
 
-  /* filtri */
-  .mg-filtri { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); align-items: flex-end; background: var(--mg-ink-2); border-left: 4px solid var(--mg-red); padding: 14px 16px; }
-  .mg-filtri label, .mg-pick label { display: flex; flex-direction: column; gap: 5px; font-size: 11px; color: var(--mg-muted); text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
-  .mg .dash-select { background-color: var(--mg-ink-3); color: #fff; border-color: var(--mg-line); }
-  .mg-btn { font: inherit; font-size: 12px; font-weight: 800; font-stretch: 125%; font-style: italic; text-transform: uppercase; letter-spacing: .02em; background: var(--mg-red); border: 0; color: #fff; padding: 9px 18px; cursor: pointer; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
-  .mg-btn:hover { background: var(--mg-red-dk); }
-  .mg-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  /* ---------- intestazione ---------- */
+  .mg-hero { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px var(--pad) 18px; }
+  .mg-titolo { min-width: 0; }
+  .mg-cerca-btn { order: 2; }
+  .mg h1 { font-size: clamp(26px, 4.4vw, 40px); }
+  .mg-hero .mg-sub { margin: 6px 0 0; max-width: 46em; }
+  .mg-cerca-btn { flex: none; display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 14px; font-weight: 600; color: var(--fg); background: var(--surf); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+  .mg-cerca-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+  .mg-cerca-btn:hover { border-color: var(--fg); }
+  @media (max-width: 560px) { .mg-hero .mg-sub { display: none; } .mg-cerca-btn span { display: none; } .mg-cerca-btn { padding: 9px; } }
 
-  /* numeri */
-  .mg-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--cds-gap-md); }
-  .mg-card { background: var(--mg-ink-2); border: 1px solid var(--mg-line); padding: var(--cds-pad-lg); min-width: 0; position: relative; }
-  .mg-kpi > .mg-card { border-top: 3px solid var(--mg-red); background: linear-gradient(160deg, var(--mg-ink-3) 0%, var(--mg-ink-2) 60%); }
-  .mg-card .mg-lab { font-size: 11px; color: var(--mg-muted); margin: 0 0 8px; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
-  .mg-big { font-family: "MG Archivo", var(--font-anthropic-sans); font-stretch: 125%; font-style: italic; font-weight: 800; font-size: clamp(24px, 3.4vw, 34px); font-variant-numeric: tabular-nums; line-height: 1.05; overflow-wrap: normal; word-break: normal; hyphens: none; text-transform: uppercase; }
-  @media (max-width: 760px) { .mg-big { font-size: 21px; font-stretch: 108%; } }
-  .mg-big small { display: block; font-stretch: 100%; font-style: normal; font-weight: 600; font-size: var(--cds-font-size-caption); color: var(--mg-red); margin-top: 6px; text-transform: none; }
-
-  /* sezioni */
-  .mg h2 { font-size: clamp(16px, 2.2vw, 20px); margin: 0 0 4px; display: flex; align-items: center; gap: 10px; }
-  .mg h2::before { content: ""; width: 14px; height: 18px; background: var(--mg-red); transform: skewX(-20deg); flex: none; }
-  .mg-sec { border-top: 3px solid var(--mg-red); }
-  .mg-chart { position: relative; min-height: 320px; margin-top: 12px; }
-  .mg-chart.mg-short { min-height: 240px; }
-  .mg-chart svg { display: block; width: 100%; }
-  .mg-chart text { fill: var(--mg-muted); font-size: 11px; font-family: "MG Archivo", var(--font-anthropic-sans); }
-  .mg-chart .mg-nome { fill: #e9edf0; font-weight: 600; }
-  .mg-chart .mg-val { fill: #fff; font-weight: 800; font-style: italic; font-stretch: 125%; }
-  .mg-chart .domain, .mg-chart .tick line { stroke: var(--cds-chart-axis); }
-  .mg-chart .mg-grid line { stroke: var(--cds-chart-grid); }
-  .mg-chart .mg-grid .domain { display: none; }
-  .mg-tip { position: absolute; pointer-events: none; background: #0c0f12; border: 1px solid var(--mg-line); border-left: 3px solid var(--mg-red); box-shadow: var(--cds-shadow-popover); padding: 8px 10px; font-size: 12px; white-space: nowrap; z-index: 2; color: #fff; }
-  .mg-tip b { font-weight: 800; font-style: italic; text-transform: uppercase; font-stretch: 125%; }
-  .mg-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; font-size: 12px; color: #dfe4e8; font-weight: 600; }
-  .mg-legend span { display: inline-flex; align-items: center; gap: 7px; }
-  .mg-legend i { width: 14px; height: 10px; display: inline-block; transform: skewX(-20deg); }
-  .mg-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--cds-gap-lg); }
-  .mg-tw { overflow-x: auto; max-height: 520px; overflow-y: auto; margin-top: 12px; }
-  .mg table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
-  .mg th { text-align: left; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: #fff; padding: 8px; background: var(--mg-ink-3); border-bottom: 2px solid var(--mg-red); position: sticky; top: 0; }
-  .mg td { padding: 7px 8px; border-bottom: 1px solid var(--mg-line); white-space: nowrap; color: #e3e7ea; }
-  .mg tbody tr:nth-child(even) td { background: rgba(255,255,255,.02); }
-  .mg tbody tr:hover td { background: rgba(239,0,0,.12); }
-  .mg td.mg-n, .mg th.mg-n { text-align: right; }
-  .mg td:nth-child(2) { font-weight: 700; color: #fff; }
-  .mg-sel { cursor: pointer; }
-  .mg-err { color: #ff6b6b; font-size: var(--cds-font-size-caption); }
-  .mg-pick { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); align-items: flex-end; margin: 10px 0 var(--cds-gap-md); }
-  .mg details { font-size: var(--cds-font-size-caption); color: var(--mg-muted); border-top: 1px solid var(--mg-line); padding-top: 12px; }
-  .mg details summary { cursor: pointer; color: #fff; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
-  .mg .dash-skeleton { min-width: 2ch; }
-  @media (prefers-reduced-motion: no-preference) { .mg-btn, .mg tbody tr td { transition: background-color var(--cds-dur-slow) var(--cds-ease-out); } }
-  .mg-foot { color: var(--mg-muted); font-size: 12px; border-top: 1px solid var(--mg-line); padding-top: 14px; display: flex; flex-direction: column; gap: 8px; }
-  .mg-foot p { margin: 0; }
-  .mg-foot nav { display: flex; flex-wrap: wrap; gap: 4px 16px; }
-  .mg-foot a { color: #dfe4e8; text-underline-offset: 3px; }
-  .mg-foot a:hover { color: #fff; }
-  .mg-installa { font: inherit; font-weight: 700; font-size: 12px; color: #fff; background: #ef0000; border: 0; padding: 3px 10px; cursor: pointer; }
-  .mg-installa:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-  .mg-installa-ios b { color: #fff; }
-  .mg-notifiche { font: inherit; font-weight: 700; font-size: 12px; color: #fff; background: transparent; border: 1px solid #ef0000; padding: 2px 10px; cursor: pointer; }
-  .mg-notifiche[aria-pressed="true"] { background: #2a3238; border-color: #59636b; }
-  .mg-notifiche:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-  .mg-notifiche-msg { color: #dfe4e8; }
-  .mg-offline { position: sticky; bottom: 0; z-index: 7; background: #0c0f12; border-top: 2px solid #ef0000; color: #dfe4e8; font-size: 13px; padding: 8px 14px; text-align: center; }
-  @media print { .mg { background: #fff; color: #000; } .mg-tw { max-height: none; overflow: visible; } .mg-filtri .mg-btn { display: none; } }
-</style>
-<style>
-  /* schede */
-  .mg-tabs { display: flex; gap: 4px; overflow-x: auto; padding: 0 clamp(14px, 4vw, 40px); background: #0f1316; border-bottom: 1px solid var(--mg-line); scrollbar-width: none; position: sticky; top: 0; z-index: 5; }
+  /* ---------- schede ---------- */
+  .mg-tabs { position: sticky; top: 0; z-index: 5; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 0 var(--pad); background: var(--bg); border-bottom: 1px solid var(--line); }
   .mg-tabs::-webkit-scrollbar { display: none; }
-  .mg-tab { font: inherit; font-stretch: 125%; font-style: italic; font-weight: 800; text-transform: uppercase; font-size: 13px; letter-spacing: .02em; color: var(--mg-muted); background: none; border: 0; padding: 14px 14px 12px; cursor: pointer; white-space: nowrap; border-bottom: 3px solid transparent; }
-  .mg-tab:hover { color: #fff; }
-  .mg-tab[aria-selected="true"] { color: #fff; border-bottom-color: var(--mg-red); }
-  .mg-tab:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
-  .mg-pane { display: flex; flex-direction: column; gap: var(--cds-gap-xl); }
-  .mg-pane[hidden], .mg-filtri[hidden] { display: none; }
+  .mg-tab { font: inherit; font-size: 15px; font-weight: 650; color: var(--muted); background: none; border: 0; border-bottom: 2px solid transparent; padding: 14px 12px 12px; margin-bottom: -1px; cursor: pointer; white-space: nowrap; }
+  .mg-tab:hover { color: var(--fg); }
+  .mg-tab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--red); }
+  .mg-tab:focus-visible { outline-offset: -4px; }
+
+  /* ---------- struttura ---------- */
+  .mg-in { display: flex; flex-direction: column; gap: 32px; padding: 28px var(--pad) 0; }
+  .mg-pane { display: flex; flex-direction: column; gap: 24px; }
+  .mg-pane[hidden], .mg-filtri[hidden], .mg-turni[hidden] { display: none; }
+  .mg-pane-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+  .mg-pane-head h2 { font-size: clamp(36px, 7vw, 72px); line-height: .92; }
+  .mg-pane-head h2 b { font-weight: inherit; color: var(--muted); }
+  .mg-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px; }
+
+  .mg-card { background: var(--surf); border-radius: 4px; padding: clamp(18px, 2.6vw, 28px); min-width: 0; }
+  .mg-sec > h2, .mg-sec > .mg-h2 { font-size: clamp(22px, 2.6vw, 28px); }
+  .mg-h3 { font-size: 20px; margin: 32px 0 4px; }
+  .mg-sub { color: var(--muted); font-size: 14px; margin: 6px 0 0; max-width: 72ch; }
   .mg-sub:empty { display: none; }
-  .mg-pane-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--cds-gap-md); }
-  .mg-pane-head h2 { font-size: clamp(20px, 3.2vw, 30px); }
-  .mg-pane-head h2 b { color: var(--mg-red); font-weight: inherit; }
+  .mg-lead { font-size: clamp(17px, 1.6vw, 19px); line-height: 1.5; color: var(--fg-2); margin: 0; max-width: 62ch; }
+  .mg-lead b { color: var(--fg); font-weight: 700; }
+  .mg-info { display: flex; flex-wrap: wrap; gap: 6px 22px; color: var(--muted); font-size: 15px; margin: 0; }
+  .mg-info b { color: var(--fg); font-weight: 700; }
+  #tab-gara #g-info2 { margin-top: -14px; }
+  .mg-err { color: var(--color-bad); font-size: 14px; }
+  .mg details { font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
+  .mg details summary { cursor: pointer; color: var(--fg); font-weight: 650; }
 
-  /* podio della gara */
-  .mg-podio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--cds-gap-md); align-items: end; }
-  .mg-step { background: linear-gradient(170deg, var(--mg-ink-3), var(--mg-ink-2)); border: 1px solid var(--mg-line); border-top: 4px solid var(--mg-red); padding: 14px; min-width: 0; }
-  .mg-step.p1 { border-top-color: var(--mg-gold); padding-top: 26px; }
-  .mg-step.p2 { border-top-color: #d0d6db; padding-top: 18px; }
-  .mg-step.p3 { border-top-color: #c9824a; }
-  .mg-step .mg-num { font-stretch: 125%; font-style: italic; font-weight: 800; font-size: clamp(28px, 5vw, 44px); line-height: 1; color: var(--mg-red); }
-  .mg-step.p1 .mg-num { color: var(--mg-gold); }
-  .mg-step .mg-nm { font-stretch: 115%; font-style: italic; font-weight: 800; text-transform: uppercase; font-size: clamp(14px, 2vw, 18px); margin-top: 8px; overflow-wrap: normal; word-break: normal; hyphens: none; }
-  .mg .dash-select { max-width: 100%; }
-  .mg-filtri label { min-width: 0; max-width: 100%; }
-  @media (max-width: 560px) { .mg-podio { gap: 6px; } .mg-step { padding: 10px 8px; } .mg-step.p1 { padding-top: 20px; } .mg-step .mg-nm { font-size: 11px; font-stretch: 100%; } .mg-step .mg-det { font-size: 10px; } }
-  .mg-step .mg-det { color: var(--mg-muted); font-size: 12px; margin-top: 4px; }
-  .mg-info { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--mg-muted); font-size: 13px; }
-  .mg-info b { color: #fff; font-weight: 700; }
-  .mg-badge { display: inline-block; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; padding: 2px 8px; background: var(--mg-ink-3); border: 1px solid var(--mg-line); color: var(--mg-muted); }
-  .mg-nc td { color: var(--mg-muted); }
-  .mg-record { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--cds-gap-md); }
-  .mg-record .mg-card { border-top: 3px solid var(--mg-red); }
-  .mg-record .mg-big { font-size: clamp(28px, 4vw, 40px); }
-  .mg-record .mg-chi { font-weight: 700; margin-top: 6px; color: #fff; font-size: 14px; }
-  .mg-record .mg-dove { color: var(--mg-muted); font-size: 12px; margin-top: 2px; }
-  .mg-linee path.mg-l { fill: none; stroke-width: 2.5; }
-  .mg-linee text.mg-lab-l { font-weight: 800; font-style: italic; font-stretch: 115%; font-size: 11px; }
-
-  /* ricerca in cima e scheda Chiedi */
-  .mg-search { position: relative; z-index: 1; display: flex; gap: 8px; max-width: 640px; margin: 0 0 22px auto; }
-  .mg-search input { flex: 1; min-width: 0; font: inherit; font-size: 15px; color: #fff; background: rgba(12,15,18,.85); border: 1px solid var(--mg-line); border-bottom: 2px solid var(--mg-red); padding: 10px 14px 10px 38px; border-radius: 0;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a3acb4' stroke-width='2.5'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
-    background-repeat: no-repeat; background-position: 12px center; }
-  .mg-search input::placeholder { color: #8b959d; }
-  .mg-search input:focus-visible { outline: 2px solid var(--mg-red); outline-offset: 0; }
-  .mg-search .mg-btn { padding: 9px 16px; }
-  .mg-chip { font: inherit; font-size: 12px; color: #dfe4e8; background: var(--mg-ink-3); border: 1px solid var(--mg-line); padding: 5px 10px; cursor: pointer; border-radius: 999px; }
-  .mg-chip:hover { border-color: var(--mg-red); color: #fff; }
-  .mg-chip:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-  .mg-ask-esempi, .mg-ask-az { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-  .mg-ask-out:empty { display: none; }
-  .mg-ask-out { background: linear-gradient(135deg, #2a0000 0%, var(--mg-ink-2) 45%); border: 1px solid var(--mg-line); border-left: 4px solid var(--mg-red); padding: 16px; }
-  .mg-ask-q { margin: 0 0 6px; color: var(--mg-muted); font-style: italic; }
-  .mg-ask-txt { margin: 0 0 8px; font-size: 15px; line-height: 1.5; }
-  .mg-ask-out .mg-tw { margin-top: 8px; }
-  .mg-ask-out td:nth-child(2) { font-weight: 400; color: #e3e7ea; }
-  .mg-ask-out td:first-child { font-weight: 700; color: #fff; }
-  @media (max-width: 560px) { .mg-search { margin-bottom: 18px; } }
-</style>
-
-<style>
-  /* ===== revisione grafica: asfalto, cordolo e torre dei tempi ===== */
-  .mg {
-    --mg-ink: #171c20; --mg-ink-2: #20272c; --mg-ink-3: #2a3238; --mg-line: #323b42; --mg-muted: #9aa4ac;
-    --mg-cordolo: repeating-linear-gradient(115deg, #ef0000 0 22px, #ffffff 22px 44px);
-    background: var(--mg-ink); gap: 36px;
-  }
-  /* intestazione */
-  .mg-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); grid-template-areas: "titolo torre"; column-gap: 48px; row-gap: 28px;
-    align-items: end; background: var(--mg-ink); border-bottom: 0; padding-bottom: 44px; }
-  .mg-hero::before { content: none; }
-  .mg-hero::after { left: 0; right: 0; width: auto; height: 10px; background: var(--mg-cordolo); opacity: 1; }
-  #tab-chiedi .mg-search { margin: 0; max-width: 760px; width: 100%; }
-  #tab-chiedi .mg-search input { font-size: 16px; padding-top: 13px; padding-bottom: 13px; }
-  .mg-titolo { grid-area: titolo; min-width: 0; }
-  .mg-titolo { container-type: inline-size; }
-  /* la parola più lunga, MOTOMONDIALE, è larga circa 10,8 volte la dimensione del carattere */
-  .mg h1 { font-size: clamp(28px, 5vw, 84px); font-size: clamp(28px, 9.1cqi, 84px); line-height: .88; letter-spacing: -0.02em; overflow-wrap: normal; }
-  .mg h1 em { color: inherit; }
-  .mg-hero .mg-sub { font-size: 15px; line-height: 1.5; color: #c9d0d5; max-width: 34em; margin-top: 18px !important; }
-  /* torre dei tempi */
-  .mg-torre { grid-area: torre; min-height: 120px; width: 100%; max-width: 330px; justify-self: end; }
-  .mg-torre-head { display: flex; justify-content: space-between; align-items: baseline; background: #ef0000; color: #fff; padding: 4px 10px 3px; transform: skewX(-12deg); margin: 0 5px 3px; }
-  .mg-torre-head > * { transform: skewX(12deg); }
-  .mg-torre-head b { font-stretch: 125%; font-style: italic; font-weight: 800; font-size: 13px; }
-  .mg-torre-head span { font-size: 11px; opacity: .9; }
-  .mg-torre ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-  .mg-torre li { display: grid; grid-template-columns: 26px 3px minmax(0, 1fr) auto; align-items: center; gap: 8px; background: rgba(32,39,44,.92); padding: 0 10px 0 0; height: 26px; cursor: pointer; }
-  .mg-torre li:hover, .mg-torre li:focus-visible { background: var(--mg-ink-3); outline: none; }
-  .mg-torre li:focus-visible { box-shadow: inset 0 0 0 2px #fff; }
-  .mg-torre .t-pos { height: 100%; display: grid; place-items: center; background: #0e1215; font-stretch: 125%; font-style: italic; font-weight: 800; font-size: 12px; }
-  .mg-torre li:first-child .t-pos { background: #ef0000; }
-  .mg-torre .t-liv { height: 15px; transform: skewX(-12deg); }
-  .mg-torre .t-nome { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; color: #c9d0d5; }
-  .mg-torre .t-nome b { font-stretch: 112%; font-weight: 800; font-style: italic; color: #fff; font-size: 12px; margin-left: 3px; }
-  .mg-torre .t-pt { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 12px; }
-  .mg-torre .t-gap { color: var(--mg-muted); font-weight: 400; font-size: 11px; margin-left: 5px; }
-  .mg-torre .t-piu { display: block; margin: 5px 4px 0 auto; font-size: 11px; padding: 3px 8px; }
-
-  /* schede: in tondo, niente maiuscolo urlato */
-  .mg-tabs { background: var(--mg-ink); border-bottom: 1px solid var(--mg-line); gap: 2px; }
-  .mg-tab { text-transform: none; font-size: 15px; font-stretch: 115%; letter-spacing: 0; padding: 15px 14px 12px; }
-
-  /* titoli di sezione: segno a cordolo */
-  .mg h2 { text-transform: none; font-stretch: 118%; letter-spacing: -0.005em; font-size: clamp(18px, 2.4vw, 23px); gap: 12px; }
-  .mg h2::before { width: 24px; height: 12px; background: repeating-linear-gradient(90deg, #ef0000 0 6px, #ffffff 6px 12px); transform: skewX(-20deg); }
-  .mg-pane-head h2 { font-size: clamp(24px, 3.6vw, 36px); }
-  .mg-pane-head h2 b { color: inherit; }
-
-  /* etichette in tondo */
-  .mg-card .mg-lab, .mg-filtri label, .mg-pick label { text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 13px; }
-  .mg th { text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 700; color: var(--mg-muted); background: var(--mg-ink-2); border-bottom: 1px solid var(--mg-line); }
-  .mg details summary { text-transform: none; letter-spacing: 0; font-size: 13px; }
-
-  /* filtri */
-  .mg-filtri { background: transparent; border-left: 0; padding: 0; gap: 14px; }
-
-  /* numeri principali: una striscia, non quattro scatole */
-  .mg-kpi { gap: 0; border-top: 1px solid var(--mg-line); border-bottom: 1px solid var(--mg-line); }
-  .mg-kpi > .mg-card { background: transparent; border: 0; border-left: 1px solid var(--mg-line); border-radius: 0; padding: 18px 20px; }
-  .mg-kpi > .mg-card:first-child { border-left: 0; padding-left: 0; }
-  .mg-big { font-size: clamp(28px, 3.8vw, 42px); }
-  .mg-big small { color: var(--mg-muted); font-size: 13px; }
-
-  /* pannelli: superficie piatta, senza filo rosso */
-  .mg-card { background: var(--mg-ink-2); border: 0; border-radius: 2px; }
-  .mg-sec { border-top: 0; }
-  .mg-two { gap: 24px; }
-  .mg-record { gap: 0; border-top: 1px solid var(--mg-line); }
-  .mg-record .mg-card { background: transparent; border-top: 0; border-bottom: 1px solid var(--mg-line); border-radius: 0; padding: 18px 20px 18px 0; }
-  .mg-record .mg-big { color: #fff; }
-  .mg-chart text { font-size: 12px; }
-
-  /* tabelle come la grafica dei tempi */
-  .mg table { font-size: 14px; }
-  .mg td { border-bottom: 1px solid rgba(255,255,255,.05); padding: 8px; }
-  .mg tbody tr:nth-child(even) td { background: transparent; }
-  .mg tbody tr:hover td { background: rgba(255,255,255,.04); }
-  .mg td.mg-p { width: 44px; text-align: center; font-stretch: 125%; font-style: italic; font-weight: 800; color: #fff; background: #12171a !important; }
-  .mg tbody tr:first-child td.mg-p { background: #ef0000 !important; }
-  .mg td.mg-pil { font-weight: 700; color: #fff; box-shadow: inset 4px 0 0 var(--liv, #59636b); padding-left: 14px; }
-  .mg td:nth-child(2) { font-weight: inherit; color: inherit; }
-  .mg td.mg-pil { font-weight: 700; color: #fff; }
-
-  /* podio */
-  .mg-step { background: var(--mg-ink-2); border: 0; border-top: 4px solid #59636b; border-radius: 0; }
-  .mg-step.p1 { background: #262e34; }
-
-  /* ricerca */
-  .mg-search input { background-color: #0e1215; border: 1px solid var(--mg-line); border-bottom: 2px solid #ef0000; }
-  .mg-ask-out { background: var(--mg-ink-2); border: 0; border-left: 4px solid #ef0000; border-radius: 0; }
-  .mg-ask-q { font-style: normal; }
-  .mg-chip { border-radius: 2px; background: transparent; }
-  .mg-ask-guida { background: transparent; padding: 0; }
-
-  .mg-btn { text-transform: none; font-size: 14px; letter-spacing: 0; }
-  #tab-gara { gap: 22px; }
-  #tab-gara #g-info2 { margin-top: -12px; }
-  @media (max-width: 860px) {
-    .mg-hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "titolo" "torre"; }
-    .mg-kpi > .mg-card { border-left: 0; border-top: 1px solid var(--mg-line); padding-left: 0; }
-    .mg-kpi > .mg-card:first-child { border-top: 0; }
-  }
-  @media (prefers-reduced-motion: no-preference) { .mg-torre li { transition: background-color 120ms linear; } }
-  .mg-turni { display: flex; flex-wrap: wrap; gap: 0; margin: 4px 0 12px; border: 1px solid var(--mg-line); width: fit-content; max-width: 100%; }
-  .mg-turni[hidden] { display: none; }
-  .mg-turno { font: inherit; font-size: 13px; font-weight: 700; font-style: italic; font-stretch: 110%; color: #dfe4e8; background: var(--mg-ink-2); border: 0; border-right: 1px solid var(--mg-line); padding: 8px 14px; cursor: pointer; }
+  /* ---------- controlli ---------- */
+  .mg-filtri, .mg-pick { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; }
+  .mg-pick { margin: 12px 0 16px; }
+  .mg-filtri label, .mg-pick label { display: flex; flex-direction: column; gap: 6px; min-width: 0; max-width: 100%; font-size: 13px; font-weight: 500; color: var(--muted); }
+  .mg .dash-select { max-width: 100%; color: var(--fg); background-color: var(--surf); border: 1px solid var(--line); border-radius: 6px; }
+  .mg .dash-select:hover { border-color: var(--faint); }
+  .mg-btn { font: inherit; font-size: 14px; font-weight: 650; color: var(--bg); background: var(--fg); border: 0; border-radius: 6px; padding: 9px 16px; cursor: pointer; }
+  .mg-btn:hover { background: var(--fg-2); }
+  .mg-chip { font: inherit; font-size: 13px; color: var(--fg-2); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+  .mg-chip:hover { border-color: var(--fg); color: var(--fg); }
+  .mg-turni { display: flex; flex-wrap: wrap; width: fit-content; max-width: 100%; margin: 16px 0 12px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .mg-turno { font: inherit; font-size: 14px; font-weight: 600; color: var(--fg-2); background: var(--surf); border: 0; border-right: 1px solid var(--line); padding: 8px 14px; cursor: pointer; }
   .mg-turno:last-child { border-right: 0; }
-  .mg-turno:hover { background: var(--mg-ink-3); }
-  .mg-turno[aria-pressed="true"] { background: #ef0000; color: #fff; }
-  .mg-turno:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
-  #g-prova-info { margin: 0 0 10px; }
-  @media (max-width: 560px) { .mg-turni { width: 100%; } .mg-turno { flex: 1 1 auto; padding: 8px 10px; border-bottom: 1px solid var(--mg-line); } }
-  .mg-h3 { font-stretch: 115%; font-style: italic; font-weight: 800; font-size: 17px; margin: 26px 0 4px; }
-  .mg td.mg-giri { color: var(--mg-muted); font-variant-numeric: tabular-nums; font-size: 13px; }
-  .mg-report-az { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
-  .mg-report:empty { display: none; }
-  .mg-report { margin-top: 16px; max-width: 72ch; }
-  .mg-report h3 { font-stretch: 115%; font-style: italic; font-weight: 800; font-size: 20px; margin: 0 0 8px; }
-  .mg-report h4 { font-weight: 700; font-size: 15px; margin: 18px 0 4px; color: #fff; }
-  .mg-report p { margin: 0; line-height: 1.6; color: #dfe4e8; font-size: 15px; }
-  .mg-tab-az { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
-  .mg-tab-az + .mg-tw { margin-top: 8px; }
-  .mg-ico { position: relative; display: inline-flex; align-items: center; gap: 3px; height: 32px; min-width: 32px; padding: 0 7px; justify-content: center; background: transparent; border: 1px solid var(--mg-line); border-radius: 2px; color: #dfe4e8; cursor: pointer; font: inherit; }
-  .mg-ico svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .mg-ico-lab { font-size: 10px; font-weight: 800; letter-spacing: .02em; }
-  .mg-ico:hover { border-color: #ef0000; color: #fff; }
-  .mg-ico:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-  .mg-ico::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); white-space: nowrap; background: #0c0f12; color: #fff; border: 1px solid var(--mg-line); border-left: 3px solid #ef0000; padding: 4px 8px; font-size: 12px; font-weight: 500; pointer-events: none; opacity: 0; visibility: hidden; z-index: 6; }
-  .mg-ico:hover::after, .mg-ico:focus-visible::after { opacity: 1; visibility: visible; }
-  .mg-tab-msg { font-size: 12px; color: var(--mg-muted); }
-  @media print { .mg-tab-az { display: none; } }
-  .mg td.mg-gomme { color: #c9d0d5; font-size: 13px; }
-  .mg-hero { position: relative; }
-  .mg-cerca-btn { position: absolute; top: 14px; right: clamp(14px, 4vw, 40px); z-index: 2; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 13px; font-weight: 700; color: #fff; background: #0e1215; border: 1px solid var(--mg-line); border-bottom: 2px solid #ef0000; padding: 6px 12px; cursor: pointer; }
-  .mg-cerca-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
-  .mg-cerca-btn:hover { border-color: #ef0000; }
-  .mg-cerca-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-  @media (max-width: 860px) { .mg-torre { max-width: none; justify-self: stretch; } .mg-hero { row-gap: 18px; padding-top: 54px; padding-bottom: 32px; } }
-/* foto e tracciato del circuito, scheda Gran Premio (solo sito) */
-.mg-circuito { margin: 0 0 18px; }
-.mg-circuito-quadro { position: relative; aspect-ratio: 21 / 9; overflow: hidden; border-radius: 6px; background: var(--mg-ink-3); }
-.mg-circuito-quadro::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: var(--mg-cordolo); }
-.mg-circuito-quadro > img:first-child:not(.mg-tracciato) { width: 100%; height: 100%; object-fit: cover; display: block; }
-.mg-circuito-quadro .mg-tracciato { position: absolute; right: 12px; bottom: 17px; width: clamp(110px, 26%, 230px); aspect-ratio: 4 / 3; object-fit: contain; background: rgba(255,255,255,.93); border-radius: 4px; padding: 8px; box-sizing: border-box; }
-.mg-circuito-quadro.solo-tracciato { aspect-ratio: auto; background: #fff; padding: 12px; }
-.mg-circuito-quadro.solo-tracciato .mg-tracciato { position: static; display: block; margin: 0 auto; width: min(100%, 420px); background: none; padding: 0; }
-.mg-circuito figcaption { margin-top: 8px; font-size: 15px; line-height: 1.4; }
-.mg-circuito .mg-luogo { color: var(--mg-muted); }
-.mg-circuito .mg-crediti { display: block; color: var(--mg-muted); font-size: 12px; margin-top: 2px; }
-.mg-circuito .mg-crediti a { color: inherit; }
-@media (max-width: 600px) { .mg-circuito-quadro { aspect-ratio: 16 / 10; } .mg-circuito-quadro .mg-tracciato { width: 38%; right: 8px; bottom: 13px; padding: 5px; } }
-</style>
+  .mg-turno:hover { background: var(--surf-2); }
+  .mg-turno[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+  .mg-turno:focus-visible { outline-offset: -3px; }
+  @media (max-width: 560px) { .mg-turni { width: 100%; } .mg-turno { flex: 1 1 auto; border-bottom: 1px solid var(--line); } }
 
+  /* pulsanti delle tabelle (copia, condividi, CSV, PDF) */
+  .mg-tab-az, .mg-report-az, .mg-ask-esempi, .mg-ask-az { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; }
+  .mg-tab-az + .mg-tw { margin-top: 10px; }
+  .mg-ico { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 3px; height: 34px; min-width: 34px; padding: 0 8px; font: inherit; color: var(--fg-2); background: transparent; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+  .mg-ico svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .mg-ico-lab { font-size: 10px; font-weight: 700; }
+  .mg-ico:hover { border-color: var(--fg); color: var(--fg); }
+  .mg-ico::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); z-index: 6; white-space: nowrap; pointer-events: none; font-size: 12px; font-weight: 500; color: var(--bg); background: var(--fg); border-radius: 4px; padding: 4px 8px; opacity: 0; visibility: hidden; }
+  .mg-ico:hover::after, .mg-ico:focus-visible::after { opacity: 1; visibility: visible; }
+  .mg-tab-msg { font-size: 13px; color: var(--muted); }
+
+  /* ---------- numeri chiave: una striscia con filetti ---------- */
+  .mg-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .mg-kpi > .mg-card { background: transparent; border-radius: 0; border-left: 1px solid var(--line); padding: 18px 20px; }
+  .mg-kpi > .mg-card:first-child { border-left: 0; padding-left: 0; }
+  .mg-lab { font-size: 13px; font-weight: 500; color: var(--muted); margin: 0 0 6px; }
+  .mg-big { font-size: clamp(34px, 4.4vw, 52px); line-height: .98; font-variant-numeric: tabular-nums; overflow-wrap: normal; word-break: normal; }
+  .mg-big small { display: block; margin-top: 6px; font-stretch: 100%; font-weight: 500; font-size: 14px; letter-spacing: 0; color: var(--muted); }
+  @media (max-width: 860px) { .mg-kpi > .mg-card { border-left: 0; border-top: 1px solid var(--line); padding-left: 0; } .mg-kpi > .mg-card:first-child { border-top: 0; } }
+  /* Mondiale: chi è in testa su tutta la riga, poi tre numeri affiancati */
+  .mg-m-testa .mg-kpi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mg-m-testa .mg-kpi > .mg-card { border-top: 1px solid var(--line); border-left: 1px solid var(--line); padding: 16px 18px; }
+  .mg-m-testa .mg-kpi > .mg-card:first-child { grid-column: 1 / -1; border-top: 0; border-left: 0; padding-left: 0; }
+  .mg-m-testa .mg-kpi > .mg-card:nth-child(2) { border-left: 0; padding-left: 0; }
+  @media (max-width: 420px) { .mg-m-testa .mg-kpi > .mg-card { padding: 14px 10px; } .mg-m-testa .mg-kpi .mg-big { font-size: 32px; } }
+  .mg-record { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 0 32px; border-top: 1px solid var(--line); }
+  .mg-record .mg-card { background: transparent; border-radius: 0; border-bottom: 1px solid var(--line); padding: 18px 0; }
+  .mg-record .mg-chi { font-weight: 700; font-size: 15px; margin-top: 6px; }
+  .mg-record .mg-dove { color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+  /* ---------- tabelle ---------- */
+  .mg-tw { overflow: auto; max-height: 560px; margin-top: 16px; }
+  .mg table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .mg th { position: sticky; top: 0; z-index: 1; text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--surf); padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .mg td { padding: 9px 10px; border-bottom: 1px solid var(--line-soft); white-space: nowrap; color: var(--fg-2); }
+  .mg tbody tr:last-child td { border-bottom: 0; }
+  .mg tbody tr:hover td { background: var(--surf-2); }
+  .mg td.mg-n, .mg th.mg-n { text-align: right; }
+  .mg td.mg-p { width: 44px; text-align: center; font-stretch: 75%; font-weight: 800; font-size: 16px; color: var(--fg); }
+  .mg tbody tr:first-child td.mg-p { color: var(--red); }
+  .mg td.mg-pil { font-weight: 700; color: var(--fg); box-shadow: inset 3px 0 0 var(--liv, var(--faint)); padding-left: 14px; }
+  .mg-nc td { color: var(--muted); }
+  .mg td.mg-giri, .mg td.mg-gomme { color: var(--muted); font-size: 13px; }
+  .mg-sel { cursor: pointer; }
+
+  /* ---------- grafici ---------- */
+  .mg-chart { position: relative; min-height: 320px; margin-top: 16px; }
+  .mg-chart.mg-short { min-height: 240px; }
+  .mg-chart svg { display: block; width: 100%; overflow: visible; }
+  .mg-chart text { fill: var(--muted); font-size: 12px; font-family: inherit; }
+  .mg-chart .mg-nome { fill: var(--fg-2); font-weight: 600; }
+  .mg-chart .mg-val { fill: var(--fg); font-weight: 800; font-stretch: 75%; font-size: 13px; }
+  .mg-chart .domain, .mg-chart .tick line { stroke: var(--line); }
+  .mg-chart .mg-grid line { stroke: var(--line-soft); }
+  .mg-chart .mg-grid .domain { display: none; }
+  .mg-linee path.mg-l { fill: none; stroke-width: 2.25; }
+  .mg-linee text.mg-lab-l { font-weight: 800; font-stretch: 75%; font-size: 13px; }
+  .mg-tip { position: absolute; z-index: 2; pointer-events: none; white-space: nowrap; font-size: 13px; color: var(--fg); background: var(--surf); border: 1px solid var(--line); border-radius: 6px; box-shadow: var(--ombra); padding: 8px 10px; }
+  .mg-tip b { font-weight: 700; }
+  .mg-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 14px 0 0; font-size: 13px; color: var(--fg-2); }
+  .mg-legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .mg-legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+  /* ---------- Mondiale: torre dei primi ---------- */
+  .mg-m-testa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); gap: 24px 40px; align-items: start; }
+  .mg-m-testa > div { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  @media (max-width: 860px) { .mg-m-testa { grid-template-columns: minmax(0, 1fr); } }
+  .mg-torre { background: var(--surf); border-radius: 4px; padding: 14px 16px 12px; min-height: 120px; }
+  .mg-torre-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+  .mg-torre-head b { font-weight: 700; font-size: 14px; }
+  .mg-torre-head span { font-size: 13px; color: var(--muted); }
+  .mg-torre ol { list-style: none; margin: 0; padding: 0; }
+  .mg-torre li:first-child { border-top: 0; }
+  .mg-torre li { display: grid; grid-template-columns: 22px 3px minmax(0, 1fr) auto; align-items: center; gap: 10px; height: 36px; border-top: 1px solid var(--line-soft); cursor: pointer; border-radius: 2px; }
+  .mg-torre li:hover { background: var(--surf-2); }
+  .mg-torre li:focus-visible { outline-offset: -2px; }
+  .mg-torre .t-pos { font-stretch: 75%; font-weight: 800; font-size: 16px; text-align: center; }
+  .mg-torre li:first-child .t-pos { color: var(--red); }
+  .mg-torre .t-liv { height: 18px; border-radius: 2px; }
+  .mg-torre .t-nome { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; color: var(--muted); }
+  .mg-torre .t-nome b { color: var(--fg); font-weight: 700; margin-left: 3px; }
+  .mg-torre .t-pt { font-weight: 700; font-size: 14px; padding-right: 4px; }
+  .mg-torre .t-gap { color: var(--muted); font-weight: 400; font-size: 12px; margin-left: 6px; }
+  .mg-torre .t-piu { display: block; margin: 10px 0 0 auto; }
+
+  /* ---------- Gran Premio: foto in testata e podio ---------- */
+  .mg-circuito { margin: 0; }
+  .mg-circuito-quadro { position: relative; aspect-ratio: 21 / 8; overflow: hidden; border-radius: 4px; background: var(--surf-2); }
+  .mg-circuito-quadro > img:first-child:not(.mg-tracciato) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .mg-circuito-quadro .mg-tracciato { position: absolute; right: 14px; bottom: 14px; width: clamp(120px, 24%, 240px); aspect-ratio: 4 / 3; object-fit: contain; background: var(--foto-velo); border-radius: 4px; padding: 10px; }
+  .mg-circuito-quadro.solo-tracciato { aspect-ratio: auto; background: #fff; padding: 16px; }
+  .mg-circuito-quadro.solo-tracciato .mg-tracciato { position: static; display: block; margin: 0 auto; width: min(100%, 420px); background: none; padding: 0; }
+  .mg-circuito figcaption { margin-top: 10px; font-size: 15px; }
+  .mg-circuito .mg-luogo { color: var(--muted); }
+  .mg-circuito .mg-crediti { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); }
+  @media (max-width: 600px) { .mg-circuito-quadro { aspect-ratio: 4 / 3; } .mg-circuito-quadro .mg-tracciato { width: 40%; right: 8px; bottom: 8px; padding: 6px; } }
+
+  .mg-podio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: end; }
+  .mg-step { background: var(--surf); border-radius: 4px; border-top: 4px solid var(--liv, var(--faint)); padding: 16px; min-width: 0; }
+  .mg-step.p1 { padding-top: 30px; }
+  .mg-step.p2 { padding-top: 22px; }
+  .mg-num { font-size: clamp(30px, 5vw, 48px); line-height: 1; color: var(--muted); }
+  .mg-step.p1 .mg-num { color: var(--red); }
+  .mg-nm { margin-top: 10px; font-weight: 700; font-size: clamp(14px, 1.8vw, 18px); overflow-wrap: normal; word-break: normal; }
+  .mg-det { margin-top: 4px; font-size: 13px; color: var(--muted); }
+  @media (max-width: 560px) { .mg-podio { gap: 6px; } .mg-step { padding: 10px 8px; } .mg-step.p1 { padding-top: 22px; } .mg-nm { font-size: 12px; } .mg-det { font-size: 11px; } }
+
+  /* ---------- report e ricerca ---------- */
+  .mg-report:empty { display: none; }
+  .mg-report { margin-top: 18px; max-width: 72ch; }
+  .mg-report h3 { font-stretch: 75%; font-weight: 800; font-size: 24px; margin: 0 0 8px; }
+  .mg-report h4 { font-weight: 700; font-size: 16px; margin: 20px 0 4px; }
+  .mg-report p { margin: 0; line-height: 1.65; color: var(--fg-2); font-size: 16px; }
+  .mg-search { display: flex; gap: 8px; width: 100%; max-width: 760px; }
+  .mg-search input { flex: 1; min-width: 0; font: inherit; font-size: 16px; color: var(--fg); background: var(--surf) no-repeat 14px center; border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px 12px 40px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23868f97' stroke-width='2.5'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E"); }
+  .mg-search input::placeholder { color: var(--faint); }
+  .mg-search input:focus-visible { outline-offset: 0; border-color: var(--red); }
+  .mg-ask-out:empty { display: none; }
+  .mg-ask-out { background: var(--surf); border-radius: 4px; border-left: 3px solid var(--red); padding: 18px 20px; }
+  .mg-ask-q { margin: 0 0 6px; color: var(--muted); }
+  .mg-ask-txt { margin: 0 0 8px; font-size: 16px; line-height: 1.55; }
+  .mg-ask-out td:first-child { font-weight: 700; color: var(--fg); }
+
+  /* ---------- piè di pagina e avvisi (sito) ---------- */
+  .mg-foot { display: flex; flex-direction: column; gap: 10px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 18px; }
+  .mg-foot p { margin: 0; }
+  .mg-foot nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
+  .mg-foot a { color: var(--fg-2); }
+  .mg-foot a:hover { color: var(--fg); }
+  .mg-installa, .mg-notifiche { font: inherit; font-size: 13px; font-weight: 650; border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+  .mg-installa { color: var(--bg); background: var(--fg); border: 1px solid var(--fg); }
+  .mg-notifiche { color: var(--fg); background: transparent; border: 1px solid var(--line); }
+  .mg-notifiche[aria-pressed="true"] { background: var(--surf-2); }
+  .mg-installa-ios b, .mg-notifiche-msg { color: var(--fg); }
+  .mg-offline { position: sticky; bottom: 0; z-index: 7; padding: 9px 14px; text-align: center; font-size: 13px; color: var(--bg); background: var(--fg); }
+
+  .mg .dash-skeleton { min-width: 2ch; background: var(--surf-2) !important; border-radius: 3px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .mg-tab { transition: color 150ms ease, border-color 150ms ease; }
+    .mg-btn, .mg-chip, .mg-ico, .mg-turno, .mg-cerca-btn, .mg tbody td, .mg-torre li { transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease; }
+    .mg-ico::after { transition: opacity 120ms ease; }
+    .mg-step { transition: transform 160ms ease; }
+    .mg-step:hover { transform: translateY(-2px); }
+  }
+  @media print {
+    .mg { background: #fff; color: #000; }
+    .mg-tabs, .mg-cerca-btn, .mg-tab-az, .mg-filtri .mg-btn, .mg-foot nav { display: none; }
+    .mg-tw { max-height: none; overflow: visible; }
+    .mg-card { padding: 0; }
+  }
+</style>
 
 <div class="mg">
   <header id="intestazione" class="mg-hero">
@@ -376,7 +317,6 @@
       <h1 class="mg-disp">Motomondiale in numeri</h1>
       <p class="mg-sub">Risultati, pole, griglie e giri veloci di ogni gara e sprint della classe regina dal 2002 al 2026, letti dalle classifiche ufficiali.</p>
     </div>
-    <div class="mg-torre" id="torre" data-draw="hero_torre" data-source="mondiale" data-embeddable></div>
   </header>
 
   <nav class="mg-tabs" role="tablist" aria-label="Schede">
@@ -401,15 +341,20 @@
   <section class="mg-pane" id="tab-mondiale" role="tabpanel">
     <div class="mg-pane-head">
       <h2 class="mg-disp">Mondiale <b data-draw="m_anno" data-source="mondiale_info" data-field="anno" data-row="0" class="dash-skeleton">—</b></h2>
-      <div class="mg-filtri" style="padding:10px 14px"><label>Stagione<select class="dash-select" data-draw="sel_stagione" aria-label="Stagione"></select></label></div>
+      <div class="mg-filtri"><label>Stagione<select class="dash-select" data-draw="sel_stagione" aria-label="Stagione"></select></label></div>
     </div>
-    <p class="mg-lead" style="margin:0" id="m-sintesi"><b data-draw="m_camp" data-source="mondiale_info" data-field="campione" data-row="0" class="dash-skeleton">—</b> chiude in testa con <b data-draw="m_punti" data-source="mondiale_info" data-field="punti" data-row="0" class="dash-skeleton">—</b> punti, <b data-draw="m_margine" data-source="mondiale_info" data-field="margine" data-row="0" class="dash-skeleton">—</b> più di <b data-draw="m_secondo" data-source="mondiale_info" data-field="secondo" data-row="0" class="dash-skeleton">—</b>, dopo <b data-draw="m_gare" data-source="mondiale_info" data-field="eventi" data-row="0" class="dash-skeleton">—</b> GP.</p>
+    <div class="mg-m-testa">
+      <div>
+      <p class="mg-lead" id="m-sintesi"><b data-draw="m_camp" data-source="mondiale_info" data-field="campione" data-row="0" class="dash-skeleton">—</b> chiude in testa con <b data-draw="m_punti" data-source="mondiale_info" data-field="punti" data-row="0" class="dash-skeleton">—</b> punti, <b data-draw="m_margine" data-source="mondiale_info" data-field="margine" data-row="0" class="dash-skeleton">—</b> più di <b data-draw="m_secondo" data-source="mondiale_info" data-field="secondo" data-row="0" class="dash-skeleton">—</b>, dopo <b data-draw="m_gare" data-source="mondiale_info" data-field="eventi" data-row="0" class="dash-skeleton">—</b> GP.</p>
 
-    <div class="mg-kpi" id="m-numeri">
-      <div class="mg-card" id="m-kpi-campione" data-embeddable><p class="mg-lab">In testa</p><div class="mg-big"><span data-draw="mk_camp" data-source="mondiale_info" data-field="campione" data-row="0" class="dash-skeleton">—</span><small><span data-draw="mk_moto" data-source="mondiale_info" data-field="costruttore" data-row="0" class="dash-skeleton">—</span></small></div></div>
-      <div class="mg-card" id="m-kpi-punti" data-embeddable><p class="mg-lab">Punti</p><div class="mg-big"><span data-draw="mk_punti" data-source="mondiale_info" data-field="punti" data-row="0" class="dash-skeleton">—</span></div></div>
-      <div class="mg-card" id="m-kpi-vittorie" data-embeddable><p class="mg-lab">Vittorie in gara</p><div class="mg-big"><span data-draw="mk_vitt" data-source="mondiale_info" data-field="vittorie" data-row="0" class="dash-skeleton">—</span></div></div>
-      <div class="mg-card" id="m-kpi-gp" data-embeddable><p class="mg-lab">GP disputati</p><div class="mg-big"><span data-draw="mk_gp" data-source="mondiale_info" data-field="eventi" data-row="0" class="dash-skeleton">—</span></div></div>
+      <div class="mg-kpi" id="m-numeri">
+        <div class="mg-card" id="m-kpi-campione" data-embeddable><p class="mg-lab">In testa</p><div class="mg-big"><span data-draw="mk_camp" data-source="mondiale_info" data-field="campione" data-row="0" class="dash-skeleton">—</span><small><span data-draw="mk_moto" data-source="mondiale_info" data-field="costruttore" data-row="0" class="dash-skeleton">—</span></small></div></div>
+        <div class="mg-card" id="m-kpi-punti" data-embeddable><p class="mg-lab">Punti</p><div class="mg-big"><span data-draw="mk_punti" data-source="mondiale_info" data-field="punti" data-row="0" class="dash-skeleton">—</span></div></div>
+        <div class="mg-card" id="m-kpi-vittorie" data-embeddable><p class="mg-lab">Vittorie in gara</p><div class="mg-big"><span data-draw="mk_vitt" data-source="mondiale_info" data-field="vittorie" data-row="0" class="dash-skeleton">—</span></div></div>
+        <div class="mg-card" id="m-kpi-gp" data-embeddable><p class="mg-lab">GP disputati</p><div class="mg-big"><span data-draw="mk_gp" data-source="mondiale_info" data-field="eventi" data-row="0" class="dash-skeleton">—</span></div></div>
+      </div>
+      </div>
+    <div class="mg-torre" id="torre" data-draw="hero_torre" data-source="mondiale" data-embeddable></div>
     </div>
 
     <section class="mg-card mg-sec" id="m-progressione" data-embeddable>
@@ -459,10 +404,10 @@
       <label>Gran Premio<select class="dash-select" data-draw="sel_g_gp" aria-label="Gran Premio"></select></label>
       <label>Corsa<select class="dash-select" data-draw="sel_g_ses" aria-label="Gara o sprint"></select></label>
     </div>
+    <figure class="mg-circuito" id="g-circuito" data-draw="g_circuito" data-source="gara_info" hidden></figure>
     <div class="mg-pane-head">
       <h2 class="mg-disp"><span data-draw="g_nome" data-source="gara_info" data-field="nome_gp" data-row="0" class="dash-skeleton">—</span></h2>
     </div>
-    <figure class="mg-circuito" id="g-circuito" data-draw="g_circuito" data-source="gara_info" hidden></figure>
     <p class="mg-info" id="g-info">
       <span><b data-draw="g_data" data-source="gara_info" data-field="data" data-row="0" class="dash-skeleton">—</b></span>
       <span><b data-draw="g_ses" data-source="gara_info" data-field="sessione_nome" data-row="0" class="dash-skeleton">—</b></span>
@@ -520,7 +465,7 @@
 
   <!-- ============ ALBO D'ORO ============ -->
   <section class="mg-pane" id="tab-albo" role="tabpanel" hidden>
-    <p class="mg-lead" style="margin:0" id="sintesi">Dal <b data-draw="da_txt" data-source="riepilogo" data-field="primo_anno" data-row="0" class="dash-skeleton">—</b> al <b data-draw="a_txt" data-source="riepilogo" data-field="ultimo_anno" data-row="0" class="dash-skeleton">—</b> il pilota più vincente è <b data-draw="top_pil_txt" data-source="riepilogo" data-field="pilota_top" data-row="0" class="dash-skeleton">—</b> con <b data-draw="top_pil_n_txt" data-source="riepilogo" data-field="vittorie_pilota_top" data-row="0" class="dash-skeleton">—</b> vittorie su <b data-draw="gare_txt" data-source="riepilogo" data-field="gare" data-row="0" class="dash-skeleton">—</b> gare; tra i costruttori guida <b data-draw="top_cos_txt" data-source="riepilogo" data-field="costruttore_top" data-row="0" class="dash-skeleton">—</b> con <b data-draw="top_cos_n_txt" data-source="riepilogo" data-field="vittorie_costruttore_top" data-row="0" class="dash-skeleton">—</b> successi.</p>
+    <p class="mg-lead" id="sintesi">Dal <b data-draw="da_txt" data-source="riepilogo" data-field="primo_anno" data-row="0" class="dash-skeleton">—</b> al <b data-draw="a_txt" data-source="riepilogo" data-field="ultimo_anno" data-row="0" class="dash-skeleton">—</b> il pilota più vincente è <b data-draw="top_pil_txt" data-source="riepilogo" data-field="pilota_top" data-row="0" class="dash-skeleton">—</b> con <b data-draw="top_pil_n_txt" data-source="riepilogo" data-field="vittorie_pilota_top" data-row="0" class="dash-skeleton">—</b> vittorie su <b data-draw="gare_txt" data-source="riepilogo" data-field="gare" data-row="0" class="dash-skeleton">—</b> gare; tra i costruttori guida <b data-draw="top_cos_txt" data-source="riepilogo" data-field="costruttore_top" data-row="0" class="dash-skeleton">—</b> con <b data-draw="top_cos_n_txt" data-source="riepilogo" data-field="vittorie_costruttore_top" data-row="0" class="dash-skeleton">—</b> successi.</p>
 
     <section class="mg-kpi" id="numeri">
       <div class="mg-card" id="kpi-gare" data-embeddable><p class="mg-lab">Gare nel periodo</p><div class="mg-big"><span data-draw="k_gare" data-source="riepilogo" data-field="gare" data-row="0" class="dash-skeleton">—</span></div></div>
@@ -646,7 +591,7 @@
       return String(n || '').toLowerCase().split(' ').map((w, i) => (i && piccole.has(w.replace(/'.*/, '')) ? w.replace(/'(\p{L})/u, (m, a) => "'" + a.toUpperCase())
         : w.replace(/(^|[-'])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()))).join(' ').replace(/\bTt\b/, 'TT');
     },
-    colore(c) { return mgp.livree[c] || '#59636b'; },
+    colore(c) { return mgp.livree[c] || '#8a949c'; },
     // mescole Michelin dai PDF: Slick-Soft, Wet-Medium...; più mescole se il pilota ha cambiato moto o gomme
     mescola(m) {
       const [t, x] = String(m || '').split('-'), n = { Soft: 'Morbida', Medium: 'Media', Hard: 'Dura' }[x] || x || '';
@@ -692,7 +637,7 @@
         hide() { t.hidden = true; },
       };
     },
-    livree: { Ducati: '#ef0000', Honda: '#ff7a1a', Yamaha: '#2d6ff0', KTM: '#ffb000', Aprilia: '#9b5cf6', Suzuki: '#22b8e6', Kawasaki: '#3ccf6e' },
+    livree: { Ducati: '#d4000b', Honda: '#f26b1d', Yamaha: '#2457e6', KTM: '#e88a00', Aprilia: '#7a4bd8', Suzuki: '#1a9bd7', Kawasaki: '#2ea44f' },
     asseX(svg, x, H, m, W, valori) {
       const passo = Math.ceil(valori.length / Math.max(1, Math.floor((W - m.l) / 42)));
       svg.append('g').attr('transform', `translate(0,${H - m.b})`)
@@ -1251,7 +1196,7 @@
     if (d.status === 'error') return mgp.errore(el, 'Non è stato possibile calcolare la progressione.');
     if (d.status !== 'ok' || !d.data || !d.data.length) return mgp.attesa(el);
     const serie = d3.groups(d.data, (r) => r.pilota);
-    const colori = ['#ef0000', '#ffffff', '#ffc21a', '#2d6ff0', '#8b959d'];
+    const colori = ['var(--red)', 'var(--fg)', '#e88a00', '#2457e6', 'var(--faint)'];
     const gp = serie[0][1].map((r) => r.gp);
     el.replaceChildren();
     const W = el.clientWidth || 600, H = 300;
@@ -1286,7 +1231,7 @@
     if (d.status === 'error') return mgp.errore(el, 'Non è stato possibile calcolare la classifica.');
     if (d.status !== 'ok' || !d.data || !d.data.length) return mgp.attesa(el);
     el.replaceChildren();
-    const righe = d.data.slice(0, window.innerWidth < 600 ? 3 : 5);
+    const righe = d.data.slice(0, 5);
     const head = document.createElement('div'); head.className = 'mg-torre-head';
     const b = document.createElement('b'); b.textContent = 'Mondiale ' + righe[0].anno;
     const eventi = new Set(dash.data('risultati').data.filter((r) => +r.anno === righe[0].anno).map((r) => r.gp)).size;
@@ -1325,6 +1270,7 @@
       const r = d.data.find((x) => x.pos === pos);
       const c = document.createElement('div'); c.className = 'mg-step p' + pos;
       if (!r) { el.append(c); return; }
+      c.style.setProperty('--liv', mgp.colore(r.costruttore));
       const n = document.createElement('div'); n.className = 'mg-num'; n.textContent = pos + '°';
       const nm = document.createElement('div'); nm.className = 'mg-nm'; nm.textContent = r.pilota;
       nm.dataset.source = 'gara'; nm.dataset.field = 'pilota'; nm.dataset.where = 'pos=' + pos;
@@ -1406,7 +1352,7 @@
     const tot = d3.rollups(righe, (v) => d3.sum(v, (x) => x.vittorie), (x) => x.costruttore).sort((x, y) => y[1] - x[1]);
     const n = 7, principali = tot.slice(0, n).map((x) => x[0]);
     const chiavi = tot.length > n ? [...principali, 'Altri'] : principali;
-    const grigi = ['#8b959d', '#6c757d', '#c3cad0', '#4f585f'];
+    const grigi = ['#8a949c', '#6b757d', '#adb5bb', '#4f585f'];
     const colore = (k) => (k === 'Altri' ? 'var(--cds-chart-muted)' : mgp.livree[k] || grigi[principali.filter((p) => !mgp.livree[p]).indexOf(k) % grigi.length]);
     const anniL = [...new Set(righe.map((x) => x.anno))].sort((x, y) => x - y);
     const tab = anniL.map((anno) => {
@@ -1445,7 +1391,7 @@
     const x = d3.scaleLinear().domain([0, d3.max(righe, valore) || 1]).range([x0, W - m.r]);
     const tip = mgp.tip(el);
     const barre = svg.append('g').selectAll('rect').data(righe).join('rect').attr('x', x0).attr('y', (_, i) => m.t + i * riga + 3).attr('height', riga - 6)
-      .attr('width', (r) => Math.max(1, x(valore(r)) - x0)).style('fill', (r, i) => (evidenzia && !evidenzia(r) ? '#4b555d' : i === 0 ? 'var(--mg-red)' : '#c40000'))
+      .attr('width', (r) => Math.max(1, x(valore(r)) - x0)).style('fill', (r, i) => (evidenzia && !evidenzia(r) ? 'var(--line)' : i === 0 ? 'var(--red)' : 'var(--fg-2)'))
       .on('pointermove', (ev, r) => tip.show(ev, dettaglio(r))).on('pointerleave', () => tip.hide());
     if (click) barre.attr('class', 'mg-sel').on('click', (_, r) => click(r));
     svg.append('g').selectAll('text').data(righe).join('text').attr('class', 'mg-val').attr('x', (r) => x(valore(r)) + 4).attr('y', (_, i) => m.t + i * riga + riga / 2).attr('dy', '0.35em').text(valore);
@@ -1478,7 +1424,7 @@
     mgp.asseX(svg, x, H, m, W, righe.map((r) => r.anno));
     const tip = mgp.tip(el);
     svg.append('g').selectAll('rect').data(righe).join('rect').attr('x', (r) => x(r.anno)).attr('width', x.bandwidth()).attr('y', (r) => y(r.punti)).attr('height', (r) => y(0) - y(r.punti))
-      .style('fill', (r) => (r.posizione === 1 ? 'var(--mg-gold)' : 'var(--mg-red)'))
+      .style('fill', (r) => (r.posizione === 1 ? 'var(--red)' : 'var(--faint)'))
       .on('pointermove', (ev, r) => tip.show(ev, [[String(r.anno), `${r.costruttore}`], ['', `${r.punti} punti, ${r.posizione}° nel mondiale`], ['', `${r.vittorie} vittorie, ${r.podi} podi, ${r.pole} pole`]]))
       .on('pointerleave', () => tip.hide());
     if (x.bandwidth() >= 16) svg.append('g').selectAll('text').data(righe).join('text').attr('text-anchor', 'middle').attr('x', (r) => x(r.anno) + x.bandwidth() / 2).attr('y', (r) => y(r.punti) - 5).attr('class', 'mg-val').text((r) => r.posizione + '°');
@@ -1546,7 +1492,7 @@
     const tip = mgp.tip(el);
     const top = d3.max(righe, (r) => r.vincitori);
     svg.append('g').selectAll('rect').data(righe).join('rect').attr('x', (r) => x(r.anno)).attr('width', x.bandwidth()).attr('y', (r) => y(r.vincitori)).attr('height', (r) => y(0) - y(r.vincitori))
-      .style('fill', (r) => (r.vincitori === top ? 'var(--mg-red)' : '#8b959d'))
+      .style('fill', (r) => (r.vincitori === top ? 'var(--red)' : 'var(--faint)'))
       .on('pointermove', (ev, r) => tip.show(ev, [[String(r.anno), ''], ['', `${r.vincitori} vincitori su ${r.gare} gare`]])).on('pointerleave', () => tip.hide());
     if (x.bandwidth() >= 14) svg.append('g').selectAll('text').data(righe).join('text').attr('text-anchor', 'middle').attr('x', (r) => x(r.anno) + x.bandwidth() / 2).attr('y', (r) => y(r.vincitori) - 5).attr('class', 'mg-val').text((r) => r.vincitori);
   });
@@ -1702,10 +1648,10 @@
     function htmlTabella(rr, nome) {
       const al = rr[0].map((_, j) => (numerica(rr, j) ? 'right' : 'left'));
       const td = 'padding:4px 10px;border-bottom:1px solid #dde1e4;font-size:13px;';
-      const testa = rr[0].map((v, j) => `<th style="${td}background:#171c20;color:#ffffff;text-align:${al[j]};font-weight:bold;">${esc(v)}</th>`).join('');
+      const testa = rr[0].map((v, j) => `<th style="${td}background:#eceef0;color:#121518;text-align:${al[j]};font-weight:bold;">${esc(v)}</th>`).join('');
       const corpo = rr.slice(1).map((r, i) => `<tr style="background:${i % 2 ? '#f4f5f6' : '#ffffff'};">${r.map((v, j) => `<td style="${td}text-align:${al[j]};color:#20272c;${j === 0 ? 'font-weight:bold;' : ''}">${esc(v)}</td>`).join('')}</tr>`).join('');
       return `<div style="font-family:Arial,Helvetica,sans-serif;"><p style="margin:0 0 6px;font-size:16px;font-weight:bold;color:#171c20;">${esc(nome)}</p>` +
-        `<table style="border-collapse:collapse;border-top:3px solid #ef0000;font-family:Arial,Helvetica,sans-serif;"><thead><tr>${testa}</tr></thead><tbody>${corpo}</tbody></table>` +
+        `<table style="border-collapse:collapse;border-top:3px solid #d4000b;font-family:Arial,Helvetica,sans-serif;"><thead><tr>${testa}</tr></thead><tbody>${corpo}</tbody></table>` +
         `<p style="margin:6px 0 0;font-size:11px;color:#6e767d;">Motomondiale in numeri, dati dai PDF ufficiali di motogp.com</p></div>`;
     }
     function testoAllineato(rr, nome) {
@@ -1737,23 +1683,23 @@
       const w = rr[0].map((_, j) => Math.ceil(Math.max(...rr.map((r) => x.measureText(r[j] || '').width))) + pad * 2);
       const W = Math.max(w.reduce((a, b) => a + b, 0) + 32, 360), H = top + rr.length * rh + foot;
       cv.width = W * S; cv.height = H * S; x.scale(S, S);
-      x.fillStyle = '#171c20'; x.fillRect(0, 0, W, H);
-      for (let i = 0; i < W; i += 22) { x.fillStyle = (i / 22) % 2 ? '#ffffff' : '#ef0000'; x.fillRect(i, 0, 22, 5); }
-      x.fillStyle = '#ffffff'; x.font = `italic 800 18px ${F}`; x.textBaseline = 'middle'; x.fillText(nome, 16, 30);
+      x.fillStyle = '#eceef0'; x.fillRect(0, 0, W, H);
+      x.fillStyle = '#d4000b'; x.fillRect(0, 0, W, 4);
+      x.fillStyle = '#121518'; x.font = `800 20px ${F}`; x.textBaseline = 'middle'; x.fillText(nome, 16, 30);
       rr.forEach((r, i) => {
         const y = top + i * rh;
-        x.fillStyle = i === 0 ? '#2a3238' : i % 2 ? '#20272c' : '#1b2125'; x.fillRect(16, y, W - 32, rh);
-        if (i === 1) { x.fillStyle = '#ef0000'; x.fillRect(16, y, w[0], rh); }
+        x.fillStyle = i === 0 ? '#e3e6e9' : '#ffffff'; x.fillRect(16, y, W - 32, rh); if (i > 1) { x.fillStyle = '#e6e9eb'; x.fillRect(16, y, W - 32, 1); }
+        if (i === 1) { x.fillStyle = '#d4000b'; x.fillRect(16, y, 3, rh); }
         let cx = 16;
         r.forEach((v, j) => {
-          x.font = i === 0 ? `700 12px ${F}` : j === 0 ? `italic 800 13px ${F}` : `500 13px ${F}`;
-          x.fillStyle = i === 0 ? '#9aa4ac' : '#e9edf0';
+          x.font = i === 0 ? `700 12px ${F}` : j === 0 ? `800 13px ${F}` : `500 13px ${F}`;
+          x.fillStyle = i === 0 ? '#5d666e' : '#121518';
           x.textAlign = al[j] ? 'right' : 'left';
           x.fillText(v || '', al[j] ? cx + w[j] - pad : cx + pad, y + rh / 2);
           cx += w[j];
         });
       });
-      x.textAlign = 'left'; x.fillStyle = '#9aa4ac'; x.font = `500 11px ${F}`; x.fillText('Motomondiale in numeri, dati dai PDF ufficiali di motogp.com', 16, H - foot / 2);
+      x.textAlign = 'left'; x.fillStyle = '#5d666e'; x.font = `500 11px ${F}`; x.fillText('Motomondiale in numeri, dati dai PDF ufficiali di motogp.com', 16, H - foot / 2);
       return new Promise((ok) => cv.toBlob(ok, 'image/png'));
     }
     // icone a tratto, 24x24
@@ -1810,7 +1756,7 @@
       const doc = new JsPDF({ orientation: testa.length > 6 ? 'landscape' : 'portrait', unit: 'pt', format: 'a4' });
       const W = doc.internal.pageSize.getWidth();
       doc.setFillColor(239, 0, 0); doc.rect(0, 0, W, 6, 'F');
-      doc.setFont('helvetica', 'bolditalic'); doc.setFontSize(16); doc.setTextColor(23, 28, 32); doc.text(pulito(nomeT), 40, 40);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.setTextColor(18, 21, 24); doc.text(pulito(nomeT), 40, 40);
       doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(110, 118, 125);
       doc.text(`Motomondiale in numeri, dati dai PDF ufficiali di motogp.com. Scaricato il ${new Date().toLocaleDateString('it-IT')}.`, 40, 56);
       const num = testa.map((_, j) => corpo.every((r) => r[j] === '' || /^[+\-]?[\d.,':]+( \*)?$|^\d+°?$/.test(r[j] || '')));
