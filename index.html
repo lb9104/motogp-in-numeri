@@ -294,10 +294,36 @@
   .mg-installa-ios b, .mg-notifiche-msg { color: var(--fg); }
   .mg-offline { position: sticky; bottom: 0; z-index: 7; padding: 9px 14px; text-align: center; font-size: 13px; color: var(--bg); background: var(--fg); }
 
+  /* ---------- Home ---------- */
+  .mg-home { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); gap: 28px 40px; align-items: start; }
+  @media (max-width: 860px) { .mg-home { grid-template-columns: minmax(0, 1fr); } }
+  .mg-home-ultimo { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .mg-home-ultimo .mg-circuito { margin-bottom: 8px; }
+  .mg-home-ultimo .mg-circuito figcaption { display: none; }
+  .mg-home-ultimo .mg-lab { margin: 0; }
+  .mg-home-ultimo h2 { font-size: clamp(36px, 6vw, 64px); line-height: .92; }
+  .mg-home-ultimo .mg-podio { margin-top: 10px; }
+  .mg-home-az { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-top: 4px; }
+  .mg-home-sprint { margin: 0; font-size: 15px; color: var(--muted); }
+  .mg-home-sprint b { color: var(--fg); font-weight: 700; }
+  .mg-home-lato { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .mg-home-prossimo .mg-lab { margin: 0; }
+  .mg-home-prossimo .mg-h3 { margin: 6px 0 0; font-size: 24px; }
+  .mg-home-quando { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 12px 0 0; font-size: 15px; }
+  .mg-home-quando span { color: var(--muted); }
+  .mg-home-prossimo dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line-soft); font-size: 14px; }
+  .mg-home-prossimo dt { color: var(--muted); }
+  .mg-home-prossimo dd { margin: 0; font-weight: 600; }
+  .mg-home-esplora { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 0 32px; border-top: 1px solid var(--line); margin-top: 8px; }
+  .mg-home-esplora a { display: flex; flex-direction: column; gap: 4px; padding: 16px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
+  .mg-home-esplora b { font-stretch: 75%; font-weight: 800; font-size: 22px; line-height: 1.1; color: var(--fg); }
+  .mg-home-esplora span { font-size: 14px; color: var(--muted); }
+  .mg-home-esplora a:hover b { color: var(--red); }
+
   .mg .dash-skeleton { min-width: 2ch; background: var(--surf-2) !important; border-radius: 3px; }
   @media (prefers-reduced-motion: no-preference) {
     .mg-tab { transition: color 150ms ease, border-color 150ms ease; }
-    .mg-btn, .mg-chip, .mg-ico, .mg-turno, .mg-cerca-btn, .mg tbody td, .mg-torre li { transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease; }
+    .mg-btn, .mg-chip, .mg-ico, .mg-turno, .mg-cerca-btn, .mg tbody td, .mg-torre li, .mg-home-esplora b { transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease; }
     .mg-ico::after { transition: opacity 120ms ease; }
     .mg-step { transition: transform 160ms ease; }
     .mg-step:hover { transform: translateY(-2px); }
@@ -320,6 +346,7 @@
   </header>
 
   <nav class="mg-tabs" role="tablist" aria-label="Schede">
+    <button type="button" class="mg-tab" role="tab" data-tab="home" aria-controls="tab-home">Home</button>
     <button type="button" class="mg-tab" role="tab" data-tab="mondiale" aria-controls="tab-mondiale">Mondiale</button>
     <button type="button" class="mg-tab" role="tab" data-tab="gara" aria-controls="tab-gara">Gran Premio</button>
     <button type="button" class="mg-tab" role="tab" data-tab="albo" aria-controls="tab-albo">Albo d’oro</button>
@@ -338,6 +365,24 @@
   </section>
 
   <!-- ============ MONDIALE ============ -->
+  <section class="mg-pane" id="tab-home" role="tabpanel" aria-label="Home">
+    <div class="mg-home">
+      <article class="mg-home-ultimo" id="h-ultimo" data-draw="h_ultimo" data-source="home" data-embeddable></article>
+      <div class="mg-home-lato">
+        <div class="mg-torre" id="h-mondiale" data-draw="h_mondiale" data-source="home" data-embeddable></div>
+        <section class="mg-card mg-home-prossimo" id="h-prossimo" data-draw="h_prossimo" hidden></section>
+      </div>
+    </div>
+    <nav class="mg-home-esplora" aria-label="Sezioni del sito">
+      <a href="#" data-vai="mondiale"><b>Mondiale</b><span>Classifiche di piloti, costruttori e team, punti GP dopo GP.</span></a>
+      <a href="#" data-vai="gara"><b>Gran Premio</b><span>Gara, sprint, griglia e turni di prova di ogni weekend.</span></a>
+      <a href="#" data-vai="albo"><b>Albo d’oro</b><span>Campioni e vittorie dal 2002 a oggi.</span></a>
+      <a href="#" data-vai="pilota"><b>Pilota</b><span>La carriera di ogni pilota, stagione per stagione.</span></a>
+      <a href="#" data-vai="varie"><b>Varie</b><span>Record, pole e giri veloci del periodo scelto.</span></a>
+      <a href="#" data-vai="chiedi"><b>Ricerca</b><span>Una domanda ai dati, con risposta immediata.</span></a>
+    </nav>
+  </section>
+
   <section class="mg-pane" id="tab-mondiale" role="tabpanel">
     <div class="mg-pane-head">
       <h2 class="mg-disp">Mondiale <b data-draw="m_anno" data-source="mondiale_info" data-field="anno" data-row="0" class="dash-skeleton">—</b></h2>
@@ -647,6 +692,30 @@
 </script>
 
 <script>
+  // ---------- calcoli: Home ----------
+  dash.calc('home', {
+    inputs: ['risultati'],
+    title: 'Pagina iniziale: ultimo Gran Premio e mondiale',
+    description: 'Podio della gara e vincitore della sprint dell’ultimo Gran Premio nei dati, e primi cinque del mondiale della stagione più recente.',
+    fn: (risultati) => {
+      const anno = d3.max(risultati, (r) => +r.anno);
+      const righe = risultati.filter((r) => +r.anno === anno);
+      const ev = [...d3.rollup(righe, (v) => d3.max(v, (r) => r.data), (r) => r.gp)].sort((a, b) => a[1].localeCompare(b[1]));
+      if (!ev.length) return [];
+      const gp = ev[ev.length - 1][0];
+      const corse = righe.filter((r) => r.gp === gp);
+      const base = { anno, gp, nome_gp: corse[0].nome_gp, data: d3.max(corse, (r) => r.data), n_gp: ev.length };
+      const out = [];
+      corse.filter((r) => r.sessione === 'RAC' && r.pos && +r.pos <= 3).forEach((r) => out.push({ ...base, tipo: 'podio', pos: +r.pos, pilota: r.pilota, costruttore: r.costruttore, punti: '', distacco: '' }));
+      const s = corse.find((r) => r.sessione === 'SPR' && r.pos === '1');
+      if (s) out.push({ ...base, tipo: 'sprint', pos: 1, pilota: s.pilota, costruttore: s.costruttore, punti: '', distacco: '' });
+      const m = d3.rollup(righe, (v) => ({ punti: d3.sum(v, (r) => +r.punti || 0), vittorie: v.filter((r) => r.sessione === 'RAC' && r.pos === '1').length, costruttore: v[v.length - 1].costruttore }), (r) => r.pilota);
+      const cl = [...m].map(([pilota, x]) => ({ pilota, ...x })).sort((a, b) => b.punti - a.punti || b.vittorie - a.vittorie).slice(0, 5);
+      cl.forEach((x, i) => out.push({ ...base, tipo: 'classifica', pos: i + 1, pilota: x.pilota, costruttore: x.costruttore, punti: x.punti, distacco: i ? cl[0].punti - x.punti : 0 }));
+      return out;
+    },
+  });
+
   // ---------- calcoli: scheda Mondiale ----------
   dash.calc('mondiale', {
     inputs: ['risultati', 'qualifiche'],
@@ -1069,9 +1138,9 @@
 
 <script>
   // ---------- schede e filtri ----------
-  const SCHEDE = ['mondiale', 'gara', 'albo', 'pilota', 'varie', 'chiedi'].filter((s) => document.getElementById('tab-' + s));
+  const SCHEDE = ['home', 'mondiale', 'gara', 'albo', 'pilota', 'varie', 'chiedi'].filter((s) => document.getElementById('tab-' + s));
   dash.onData(() => {
-    const s = SCHEDE.includes(dash.params().scheda) ? dash.params().scheda : 'mondiale';
+    const s = SCHEDE.includes(dash.params().scheda) ? dash.params().scheda : 'home';
     document.querySelectorAll('.mg-pane').forEach((p) => { p.hidden = p.id !== 'tab-' + s; });
     document.querySelectorAll('.mg-tab').forEach((b) => { b.setAttribute('aria-selected', String(b.dataset.tab === s)); b.tabIndex = b.dataset.tab === s ? 0 : -1; });
     document.querySelectorAll('#filtri').forEach((f) => { f.hidden = !['albo', 'pilota', 'varie'].includes(s); });
@@ -1230,11 +1299,13 @@
     const d = dash.data('mondiale');
     if (d.status === 'error') return mgp.errore(el, 'Non è stato possibile calcolare la classifica.');
     if (d.status !== 'ok' || !d.data || !d.data.length) return mgp.attesa(el);
+    const eventi = new Set(dash.data('risultati').data.filter((r) => +r.anno === d.data[0].anno).map((r) => r.gp)).size;
+    mgTorre(el, d.data.slice(0, 5), d.data[0].anno, eventi, 'mondiale');
+  });
+  function mgTorre(el, righe, anno, eventi, sorgente) {
     el.replaceChildren();
-    const righe = d.data.slice(0, 5);
     const head = document.createElement('div'); head.className = 'mg-torre-head';
-    const b = document.createElement('b'); b.textContent = 'Mondiale ' + righe[0].anno;
-    const eventi = new Set(dash.data('risultati').data.filter((r) => +r.anno === righe[0].anno).map((r) => r.gp)).size;
+    const b = document.createElement('b'); b.textContent = 'Mondiale ' + anno;
     const s = document.createElement('span'); s.textContent = `dopo ${eventi} GP`;
     head.append(b, s);
     const ol = document.createElement('ol');
@@ -1247,7 +1318,7 @@
       const parti = r.pilota.split(' '), cogn = parti.filter((t) => t === t.toUpperCase()).join(' '), batt = parti.filter((t) => t !== t.toUpperCase()).join(' ');
       const bb = document.createElement('b'); bb.textContent = cogn || r.pilota; nome.append(batt.charAt(0) ? batt.charAt(0) + '.' : '', bb);
       const pt = document.createElement('span'); pt.className = 't-pt'; pt.textContent = r.punti;
-      pt.dataset.source = 'mondiale'; pt.dataset.field = 'punti'; pt.dataset.where = 'pilota=' + r.pilota.replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D');
+      pt.dataset.source = sorgente; pt.dataset.field = 'punti'; pt.dataset.where = 'pilota=' + r.pilota.replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D');
       if (r.distacco) { const g = document.createElement('span'); g.className = 't-gap'; g.textContent = '−' + r.distacco; pt.append(g); }
       li.append(pos, liv, nome, pt);
       const apri = () => dash.setParams({ pilota: r.pilota, scheda: 'pilota' });
@@ -1256,9 +1327,58 @@
       ol.append(li);
     });
     const piu = document.createElement('button'); piu.type = 'button'; piu.className = 'mg-chip t-piu'; piu.textContent = 'Classifica completa';
-    piu.addEventListener('click', () => { dash.setParams({ scheda: 'mondiale' }); document.querySelectorAll('#m-piloti').forEach((n) => n.scrollIntoView({ behavior: 'smooth', block: 'start' })); });
+    piu.addEventListener('click', () => { dash.setParams({ scheda: 'mondiale', stagione: anno }); document.querySelectorAll('#m-piloti').forEach((n) => n.scrollIntoView({ behavior: 'smooth', block: 'start' })); });
     el.append(head, ol, piu);
+  }
+
+  // ---------- disegni: Home ----------
+  const mgDataLunga = (s) => (s ? new Date(s + 'T12:00:00Z').toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '');
+  dash.draw('h_ultimo', (el) => {
+    const d = dash.data('home');
+    if (d.status === 'error') return mgp.errore(el, 'Non è stato possibile leggere l’ultimo Gran Premio.');
+    if (d.status !== 'ok' || !d.data || !d.data.length) return mgp.attesa(el);
+    const h = d.data[0];
+    if (el.dataset.chiave === h.anno + '|' + h.gp) return;
+    el.dataset.chiave = h.anno + '|' + h.gp;
+    el.replaceChildren();
+    const fig = document.createElement('figure'); fig.className = 'mg-circuito'; fig.hidden = true;
+    if (window.mgCircuitoIn) window.mgCircuitoIn(fig, h.anno, h.gp);
+    const occ = document.createElement('p'); occ.className = 'mg-lab'; occ.textContent = 'Ultimo Gran Premio';
+    const tit = document.createElement('h2'); tit.textContent = mgp.bello(h.nome_gp);
+    const info = document.createElement('p'); info.className = 'mg-info';
+    const dt = document.createElement('b'); dt.textContent = mgDataLunga(h.data);
+    const ng = document.createElement('span'); ng.textContent = `${h.n_gp}° GP della stagione ${h.anno}`;
+    info.append(dt, ng);
+    const podio = document.createElement('div'); podio.className = 'mg-podio';
+    [2, 1, 3].forEach((pos) => {
+      const r = d.data.find((x) => x.tipo === 'podio' && x.pos === pos);
+      const c = document.createElement('div'); c.className = 'mg-step p' + pos;
+      if (r) {
+        c.style.setProperty('--liv', mgp.colore(r.costruttore));
+        const n = document.createElement('div'); n.className = 'mg-num'; n.textContent = pos + '°';
+        const nm = document.createElement('div'); nm.className = 'mg-nm'; nm.textContent = r.pilota;
+        nm.dataset.source = 'home'; nm.dataset.field = 'pilota'; nm.dataset.where = 'tipo=podio&pos=' + pos;
+        const det = document.createElement('div'); det.className = 'mg-det'; det.textContent = r.costruttore;
+        c.append(n, nm, det);
+      }
+      podio.append(c);
+    });
+    const az = document.createElement('div'); az.className = 'mg-home-az';
+    const spr = d.data.find((x) => x.tipo === 'sprint');
+    if (spr) { const s = document.createElement('p'); s.className = 'mg-home-sprint'; s.append('Sprint vinta da '); const b = document.createElement('b'); b.textContent = spr.pilota; s.append(b); az.append(s); }
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'mg-btn'; btn.textContent = 'Classifica e tempi del weekend';
+    btn.addEventListener('click', () => dash.setParams({ scheda: 'gara', g_anno: h.anno, g_gp: h.gp, g_ses: 'RAC' }));
+    az.append(btn);
+    el.append(fig, occ, tit, info, podio, az);
   });
+  dash.draw('h_mondiale', (el) => {
+    const d = dash.data('home');
+    if (d.status !== 'ok' || !d.data || !d.data.length) return mgp.attesa(el);
+    const righe = d.data.filter((x) => x.tipo === 'classifica');
+    if (!righe.length) return mgp.attesa(el);
+    mgTorre(el, righe, righe[0].anno, righe[0].n_gp, 'home');
+  });
+  document.querySelectorAll('.mg-home-esplora a').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); dash.setParams({ scheda: a.dataset.vai }); window.scrollTo(0, 0); }));
 
   // ---------- disegni: Gara ----------
   dash.draw('g_podio', (el) => {
@@ -1511,12 +1631,15 @@
     else s.append(x.licenza);
     return s;
   };
-  dash.draw('g_circuito', async (el) => {
+  dash.draw('g_circuito', (el) => {
     const g = dash.data('gara_info');
     const info = g.status === 'ok' && g.data && g.data[0];
     if (!info || !info.gp) { el.hidden = true; return; }
+    mgCircuitoIn(el, info.anno, info.gp);
+  });
+  async function mgCircuitoIn(el, anno, gp) {
     const d = await mgCircuitiDati();
-    const ev = d && d.eventi[info.anno + '|' + info.gp];
+    const ev = d && d.eventi[anno + '|' + gp];
     const c = ev && d.circuiti[ev[0]];
     if (!c) { el.hidden = true; el.replaceChildren(); return; }
     if (el.dataset.chiave === ev[0] && el.dataset.nome === ev[1]) { el.hidden = false; return; }
@@ -1547,6 +1670,37 @@
     cr.append('. Da Wikimedia Commons.');
     cap.append(cr);
     el.append(quadro, cap);
+    el.hidden = false;
+  }
+  window.mgCircuitoIn = mgCircuitoIn;
+
+  // ---------- Home: prossimo Gran Premio dal calendario ufficiale ----------
+  fetch('data/calendario.json').then((r) => (r.ok ? r.json() : [])).catch(() => []).then((cal) => {
+    const el = document.getElementById('h-prossimo');
+    if (!el || !cal.length) return;
+    const ora = Date.now();
+    const g = cal.filter((x) => new Date(x.fine).getTime() > ora).sort((a, b) => a.inizio.localeCompare(b.inizio))[0];
+    if (!g) return;
+    const fuso = { timeZone: 'Europe/Rome' };
+    const giorno = (s, o) => new Date(s).toLocaleDateString('it-IT', { ...fuso, ...o });
+    const orario = (s) => giorno(s, { weekday: 'long', day: 'numeric', month: 'long' }) + ', ' + new Date(s).toLocaleTimeString('it-IT', { ...fuso, hour: '2-digit', minute: '2-digit' });
+    const inizio = new Date(g.inizio).getTime();
+    const giorni = Math.ceil((inizio - ora) / 864e5);
+    const lab = document.createElement('p'); lab.className = 'mg-lab'; lab.textContent = inizio <= ora ? 'Gran Premio in corso' : 'Prossimo Gran Premio';
+    const tit = document.createElement('h3'); tit.className = 'mg-h3'; tit.textContent = mgp.bello(g.nome);
+    const dove = document.createElement('p'); dove.className = 'mg-sub'; dove.textContent = g.circuito;
+    const quando = document.createElement('p'); quando.className = 'mg-home-quando';
+    const dal = giorno(g.inizio, { day: 'numeric', month: 'long' }), al = giorno(g.fine, { day: 'numeric', month: 'long', year: 'numeric' });
+    const b = document.createElement('b'); b.textContent = `${dal.split(' ')[1] === al.split(' ')[1] ? dal.split(' ')[0] : dal} – ${al}`;
+    quando.append(b);
+    if (inizio > ora) { const s = document.createElement('span'); s.textContent = giorni === 1 ? 'domani' : `tra ${giorni} giorni`; quando.append(s); }
+    el.replaceChildren(lab, tit, dove, quando);
+    if (g.sprint || g.gara) {
+      const dl = document.createElement('dl');
+      [['Sprint', g.sprint], ['Gara', g.gara]].forEach(([n, s]) => { if (!s) return; const dt = document.createElement('dt'); dt.textContent = n; const dd = document.createElement('dd'); dd.textContent = orario(s); dl.append(dt, dd); });
+      const nota = document.createElement('p'); nota.className = 'mg-sub'; nota.textContent = 'Orari italiani.';
+      el.append(dl, nota);
+    }
     el.hidden = false;
   });
 </script>
@@ -1781,7 +1935,7 @@
 </div>
 <script>
   dash._avvia({
-    params: { scheda: 'mondiale', stagione: 0, g_anno: 0, g_gp: '', g_ses: 'RAC', g_prova: '', da: 2002, a: 2026, tipo: 'RAC', pilota: '' },
+    params: { scheda: 'home', stagione: 0, g_anno: 0, g_gp: '', g_ses: 'RAC', g_prova: '', da: 2002, a: 2026, tipo: 'RAC', pilota: '' },
     datasets: { risultati: 'data/risultati_motogp.csv', qualifiche: 'data/qualifiche_motogp.csv', prove: 'data/prove_motogp.csv', passo: 'data/passo_motogp.csv' },
   });
 </script>
