@@ -3,8 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MotoGP in numeri · 2002–2026</title>
-<meta name="description" content="Vittorie, podi, campioni e statistiche di tutte le gare e sprint MotoGP dal 2002 al 2026.">
+<title>Motomondiale in numeri – Risultati, tempi e statistiche MotoGP</title>
+<meta name="description" content="Risultati, tempi e statistiche sempre aggiornate sulla MotoGP.">
+<link rel="canonical" href="https://lb9104.github.io/motogp-in-numeri/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Motomondiale in numeri">
+<meta property="og:locale" content="it_IT">
+<meta property="og:title" content="Motomondiale in numeri">
+<meta property="og:description" content="Risultati, tempi e statistiche sempre aggiornate sulla MotoGP.">
+<meta property="og:url" content="https://lb9104.github.io/motogp-in-numeri/">
+<meta property="og:image" content="https://lb9104.github.io/motogp-in-numeri/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Motomondiale in numeri: risultati, tempi e statistiche sempre aggiornate sulla MotoGP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Motomondiale in numeri">
+<meta name="twitter:description" content="Risultati, tempi e statistiche sempre aggiornate sulla MotoGP.">
+<meta name="twitter:image" content="https://lb9104.github.io/motogp-in-numeri/og.png">
+<meta name="application-name" content="Motomondiale in numeri">
+<meta name="apple-mobile-web-app-title" content="Motomondiale in numeri">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#171c20">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23171c20'/%3E%3Cpath d='M9 26 15 6h8l-6 20z' fill='%23ef0000'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/archivo-wdth-italic.woff2" as="font" type="font/woff2" crossorigin>
@@ -113,8 +131,11 @@
   .mg details summary { cursor: pointer; color: #fff; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
   .mg .dash-skeleton { min-width: 2ch; }
   @media (prefers-reduced-motion: no-preference) { .mg-btn, .mg tbody tr td { transition: background-color var(--cds-dur-slow) var(--cds-ease-out); } }
-  .mg-foot { color: var(--mg-muted); font-size: 11px; border-top: 1px solid var(--mg-line); padding-top: 12px; }
+  .mg-foot { color: var(--mg-muted); font-size: 12px; border-top: 1px solid var(--mg-line); padding-top: 14px; display: flex; flex-direction: column; gap: 8px; }
   .mg-foot p { margin: 0; }
+  .mg-foot nav { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+  .mg-foot a { color: #dfe4e8; text-underline-offset: 3px; }
+  .mg-foot a:hover { color: #fff; }
   @media print { .mg { background: #fff; color: #000; } .mg-tw { max-height: none; overflow: visible; } .mg-filtri .mg-btn { display: none; } }
 </style>
 <style>
@@ -315,7 +336,7 @@
 <div class="mg">
   <header id="intestazione" class="mg-hero">
     <div class="mg-titolo">
-      <h1 class="mg-disp">MotoGP in numeri</h1>
+      <h1 class="mg-disp">Motomondiale in numeri</h1>
       <p class="mg-sub">Risultati, pole, griglie e giri veloci di ogni gara e sprint della classe regina dal 2002 al 2026, letti dalle classifiche ufficiali.</p>
     </div>
     <div class="mg-torre" id="torre" data-draw="hero_torre" data-source="mondiale" data-embeddable></div>
@@ -570,7 +591,8 @@
     <p>Per 8 gare motogp.com non pubblica la classifica in PDF: Rio e Pacific 2002, Mugello, Rio e Pacific 2003, Rio 2004, Laguna Seca 2008 e Mugello 2014. Sono ricostruite dalla classifica mondiale di fine stagione, che riporta i punti di ogni pilota GP per GP: dai punti si ricava l’ordine dei primi 15, mentre mancano chi è arrivato oltre il 15° posto, i ritirati e i tempi. La gara d’Australia 2026 non c’è perché è stata cancellata per maltempo; si è corsa solo la sprint.</p>
   </details>
   <footer class="mg-foot">
-    <p>Pagina non ufficiale, non collegata a MotoGP™ né a Dorna Sports. Dati elaborati dai PDF di classifiche, griglie e giri veloci pubblicati su motogp.com, aggiornati al 19 dicembre 2026. Font Archivo (licenza SIL OFL), grafici con D3.</p>
+    <p>Sito non ufficiale, non collegato a MotoGP™, Dorna Sports o FIM. Dati elaborati dai PDF pubblicati su motogp.com, aggiornati al <span id="mg-agg">—</span>.</p>
+    <nav aria-label="Informazioni sul sito"><a href="info.html#progetto">Il progetto</a><a href="info.html#fonti">Fonti dei dati</a><a href="info.html#avvertenze">Avvertenze</a><a href="info.html#marchi">Marchi</a><a href="info.html#privacy">Privacy e cookie</a><a href="info.html#licenze">Licenze</a><a href="info.html#contatti">Contatti</a></nav>
   </footer>
   </div>
 </div>
@@ -1492,6 +1514,13 @@
 
 
 <script>
+  // ---------- data dell'ultimo turno nei dati, nel piè di pagina (solo sito) ----------
+  dash.onData(() => {
+    const el = document.getElementById('mg-agg'), r = dash.data('risultati'), p = dash.data('prove');
+    if (!el || r.status !== 'ok') return;
+    const d = [d3.max(r.data, (x) => x.data), p.status === 'ok' ? d3.max(p.data, (x) => x.data) : ''].filter(Boolean).sort().pop();
+    if (d) el.textContent = new Date(d + 'T12:00:00Z').toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+  });
   // ---------- copia, condividi, scarica CSV per ogni tabella (solo sito) ----------
   (() => {
     const titolo = (tw) => {
@@ -1524,7 +1553,7 @@
       const corpo = rr.slice(1).map((r, i) => `<tr style="background:${i % 2 ? '#f4f5f6' : '#ffffff'};">${r.map((v, j) => `<td style="${td}text-align:${al[j]};color:#20272c;${j === 0 ? 'font-weight:bold;' : ''}">${esc(v)}</td>`).join('')}</tr>`).join('');
       return `<div style="font-family:Arial,Helvetica,sans-serif;"><p style="margin:0 0 6px;font-size:16px;font-weight:bold;color:#171c20;">${esc(nome)}</p>` +
         `<table style="border-collapse:collapse;border-top:3px solid #ef0000;font-family:Arial,Helvetica,sans-serif;"><thead><tr>${testa}</tr></thead><tbody>${corpo}</tbody></table>` +
-        `<p style="margin:6px 0 0;font-size:11px;color:#6e767d;">MotoGP in numeri, dati dai PDF ufficiali di motogp.com</p></div>`;
+        `<p style="margin:6px 0 0;font-size:11px;color:#6e767d;">Motomondiale in numeri, dati dai PDF ufficiali di motogp.com</p></div>`;
     }
     function testoAllineato(rr, nome) {
       const w = rr[0].map((_, j) => Math.max(...rr.map((r) => (r[j] || '').length)));
@@ -1571,7 +1600,7 @@
           cx += w[j];
         });
       });
-      x.textAlign = 'left'; x.fillStyle = '#9aa4ac'; x.font = `500 11px ${F}`; x.fillText('MotoGP in numeri, dati dai PDF ufficiali di motogp.com', 16, H - foot / 2);
+      x.textAlign = 'left'; x.fillStyle = '#9aa4ac'; x.font = `500 11px ${F}`; x.fillText('Motomondiale in numeri, dati dai PDF ufficiali di motogp.com', 16, H - foot / 2);
       return new Promise((ok) => cv.toBlob(ok, 'image/png'));
     }
     // icone a tratto, 24x24
@@ -1604,7 +1633,7 @@
           const png = await immagine(rr, nomeT());
           const file = new File([png], nomeFile(nomeT()).replace(/\.csv$/, '.png'), { type: 'image/png' });
           try {
-            if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: nomeT(), text: `${nomeT()} – MotoGP in numeri` }); return; }
+            if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: nomeT(), text: `${nomeT()} – Motomondiale in numeri` }); return; }
           } catch (e) { if (e && e.name === 'AbortError') return; }
           try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]); avviso(bar, 'Immagine della tabella copiata: incollala in Telegram, WhatsApp o in un’email.'); }
           catch (e) { avviso(bar, (await copiaTabella(rr, nomeT())) ? 'Qui non si può condividere un’immagine: ho copiato la tabella, incollala dove vuoi.' : 'Condivisione non riuscita.'); }
@@ -1630,7 +1659,7 @@
       doc.setFillColor(239, 0, 0); doc.rect(0, 0, W, 6, 'F');
       doc.setFont('helvetica', 'bolditalic'); doc.setFontSize(16); doc.setTextColor(23, 28, 32); doc.text(pulito(nomeT), 40, 40);
       doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(110, 118, 125);
-      doc.text(`MotoGP in numeri, dati dai PDF ufficiali di motogp.com. Scaricato il ${new Date().toLocaleDateString('it-IT')}.`, 40, 56);
+      doc.text(`Motomondiale in numeri, dati dai PDF ufficiali di motogp.com. Scaricato il ${new Date().toLocaleDateString('it-IT')}.`, 40, 56);
       const num = testa.map((_, j) => corpo.every((r) => r[j] === '' || /^[+\-]?[\d.,':]+( \*)?$|^\d+°?$/.test(r[j] || '')));
       doc.autoTable({ head: [testa], body: corpo, startY: 70, margin: { left: 40, right: 40 }, theme: 'striped',
         styles: { font: 'helvetica', fontSize: corpo[0].length > 8 ? 7.5 : 9, cellPadding: 4, textColor: [32, 39, 44], overflow: 'linebreak' },

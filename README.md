@@ -1,4 +1,4 @@
-# MotoGP in numeri · 2002–2026
+# Motomondiale in numeri · 2002–2026
 
 Pagina web con vittorie, podi, campioni e statistiche di tutte le gare e le sprint della classe MotoGP dal 2002 al 2026.
 
@@ -27,3 +27,5 @@ Scheda e filtri restano nell'indirizzo, quindi un link copiato apre la stessa vi
 - `fonts/`: [Archivo](https://github.com/Omnibus-Type/Archivo) (licenza SIL OFL 1.1)
 
 Pagina non ufficiale, non collegata a MotoGP™ né a Dorna Sports.
+
+Note legali, fonti, privacy e licenze: [info.html](https://lb9104.github.io/motogp-in-numeri/info.html).
