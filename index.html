@@ -642,6 +642,23 @@
       return String(n || '').toLowerCase().split(' ').map((w, i) => (i && piccole.has(w.replace(/'.*/, '')) ? w.replace(/'(\p{L})/u, (m, a) => "'" + a.toUpperCase())
         : w.replace(/(^|[-'])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()))).join(' ').replace(/\bTt\b/, 'TT');
     },
+    // colore della squadra con cui il pilota ha corso più gare nel periodo scelto (per i grafici a barre)
+    colorePilota(pilota) {
+      const d = dash.data('risultati'), p = dash.params(), da = Number(p.da ?? 2002), a = Number(p.a ?? 2026);
+      if (d.status !== 'ok' || !d.data) return 'var(--fg-2)';
+      const chiave = da + '-' + a + '-' + d.data.length;
+      if (!mgp._usati || mgp._usati.chiave !== chiave) {
+        const conta = new Map();
+        d.data.forEach((r) => {
+          if (r.sessione !== 'RAC' || +r.anno < da || +r.anno > a) return;
+          const m = conta.get(r.pilota) || new Map(), k = r.costruttore + '|' + r.team;
+          m.set(k, (m.get(k) || 0) + 1); conta.set(r.pilota, m);
+        });
+        mgp._usati = { chiave, mappa: new Map([...conta].map(([pil, m]) => [pil, [...m].sort((x, y) => y[1] - x[1])[0][0].split('|')])) };
+      }
+      const s = mgp._usati.mappa.get(pilota);
+      return s ? mgp.colore(s[0], s[1]) : 'var(--fg-2)';
+    },
     colore(c, team) {
       if (team) for (const [re, casa, col] of mgp.squadre) if (re.test(team) && (!casa || casa === c)) return col;
       return mgp.livree[c] || '#8a949c';
@@ -850,15 +867,19 @@
   });
 
   dash.calc('griglia', {
-    inputs: ['qualifiche', 'gara'],
+    inputs: ['qualifiche', 'gara', 'risultati'],
     title: 'Griglia di partenza della gara scelta',
     description: 'Ordine della griglia dopo le qualifiche, con miglior tempo, distacco dalla pole e posizione d’arrivo in gara.',
-    fn: (qualifiche, gara) => {
+    fn: (qualifiche, gara, risultati) => {
       const g = gara[0];
       if (!g) return [];
       const arrivo = new Map(gara.map((x) => [x.pilota, x.pos || (x.stato === 'ritirato' ? 'Rit.' : x.stato === 'non partito' ? 'N.P.' : '')]));
+      // squadra e moto: dalla gara; per chi non l'ha corsa, dall'ultima corsa della stagione
+      const sq = new Map();
+      risultati.filter((r) => +r.anno === g.anno && r.team).sort((a, b) => a.data.localeCompare(b.data)).forEach((r) => sq.set(r.pilota, [r.costruttore, r.team]));
+      gara.forEach((x) => { if (x.team) sq.set(x.pilota, [x.costruttore, x.team]); });
       const sec = (t) => { const m = /^(\d+)'(\d+\.\d+)$/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
-      const righe = qualifiche.filter((q) => +q.anno === g.anno && q.gp === g.gp).map((q) => ({ pos: +q.pos, numero: +q.numero, pilota: q.pilota, tempo: q.tempo, s: sec(q.tempo), arrivo: arrivo.get(q.pilota) ?? '—' }))
+      const righe = qualifiche.filter((q) => +q.anno === g.anno && q.gp === g.gp).map((q) => ({ pos: +q.pos, numero: +q.numero, pilota: q.pilota, costruttore: (sq.get(q.pilota) || [])[0] || '', team: (sq.get(q.pilota) || [])[1] || '', tempo: q.tempo, s: sec(q.tempo), arrivo: arrivo.get(q.pilota) ?? '—' }))
         .sort((a, b) => a.pos - b.pos);
       const p0 = righe[0] && righe[0].s;
       return righe.map(({ s, ...x }) => ({ ...x, distacco: s && p0 && x.pos > 1 ? '+' + (s - p0).toFixed(3) : '' }));
@@ -914,15 +935,16 @@
   const MESCOLA = { Soft: 'morbida', Medium: 'media', Hard: 'dura' };
   const gomma = (p, eta) => { const [t, m] = String(p || '').split('-'); const n = MESCOLA[m] ? MESCOLA[m] : (m || p || '—'); return (t === 'Wet' ? 'Rain ' + n : n.charAt(0).toUpperCase() + n.slice(1)) + (eta !== '' && eta !== undefined ? `, ${eta} giri` : ''); };
   dash.calc('passo_turno', {
-    inputs: ['passo', 'prova_info', 'gara_info'],
+    inputs: ['passo', 'prova_info', 'gara_info', 'risultati'],
     title: 'Passo gara del turno di prova scelto',
     description: 'Per ogni pilota, media dei 5 giri più veloci con gomma posteriore usata (almeno 5 giri) nel turno scelto, miglior giro, gomma e distacco dal primo.',
-    fn: (passo, info, ginfo) => {
+    fn: (passo, info, ginfo, risultati) => {
       const g = ginfo[0], t = info[0];
       if (!g || !g.gp || !t) return [];
+      const sq = new Map(risultati.filter((r) => +r.anno === g.anno && r.gp === g.gp && r.team).map((r) => [r.pilota, r.team]));
       const turno = Object.keys(TURNI).find((k) => TURNI[k] === t.turno);
       const righe = passo.filter((r) => +r.anno === g.anno && r.gp === g.gp && r.sessione === turno)
-        .map((r) => ({ pilota: r.pilota, numero: +r.numero, costruttore: r.costruttore, media5: r.media5, s: +r.media5_s, n_media: +r.n_media, miglior: r.miglior,
+        .map((r) => ({ pilota: r.pilota, numero: +r.numero, costruttore: r.costruttore, team: sq.get(r.pilota) || '', media5: r.media5, s: +r.media5_s, n_media: +r.n_media, miglior: r.miglior,
                        gomma: gomma(r.posteriore, r.eta_miglior), giri_usata: +r.giri_usata, giri_migliori: r.giri_migliori.split(' ').join(', ') }))
         .sort((a, b) => (a.n_media < 5) - (b.n_media < 5) || a.s - b.s);
       const s0 = righe[0] ? righe[0].s : 0;
@@ -1468,7 +1490,7 @@
     tb.replaceChildren();
     d.data.forEach((r) => {
       const media = r.n_media < 5 ? `${r.media5} (${r.n_media} ${r.n_media === 1 ? 'giro' : 'giri'})` : r.media5;
-      const tr = mgp.riga(tb, [[r.pos, 'mg-p'], [r.pilota, 'mg-pil', mgp.colore(r.costruttore)], [r.costruttore], [media, 'mg-n'], [r.distacco, 'mg-n'], [r.miglior, 'mg-n'], [r.gomma], [r.giri_usata, 'mg-n'], [r.giri_migliori, 'mg-giri']], 'mg-sel');
+      const tr = mgp.riga(tb, [[r.pos, 'mg-p'], [r.pilota, 'mg-pil', mgp.colore(r.costruttore, r.team)], [r.costruttore], [media, 'mg-n'], [r.distacco, 'mg-n'], [r.miglior, 'mg-n'], [r.gomma], [r.giri_usata, 'mg-n'], [r.giri_migliori, 'mg-giri']], 'mg-sel');
       tr.dataset.key = r.pilota;
       tr.addEventListener('click', () => dash.setParams({ pilota: r.pilota, scheda: 'pilota' }));
     });
@@ -1479,7 +1501,7 @@
     tb.replaceChildren();
     if (!d.data.length) { const tr = tb.insertRow(), td = tr.insertCell(); td.colSpan = 6; td.textContent = 'Per questo Gran Premio non c’è la griglia nei PDF del sito.'; return; }
     d.data.forEach((r) => {
-      const tr = mgp.riga(tb, [[r.pos, 'mg-p'], [r.numero, 'mg-n'], [r.pilota, 'mg-pil'], [r.tempo, 'mg-n'], [r.distacco, 'mg-n'], [r.arrivo, 'mg-n']], 'mg-sel');
+      const tr = mgp.riga(tb, [[r.pos, 'mg-p'], [r.numero, 'mg-n'], [r.pilota, 'mg-pil', mgp.colore(r.costruttore, r.team)], [r.tempo, 'mg-n'], [r.distacco, 'mg-n'], [r.arrivo, 'mg-n']], 'mg-sel');
       tr.dataset.key = r.pilota;
       tr.addEventListener('click', () => dash.setParams({ pilota: r.pilota, scheda: 'pilota' }));
     });
@@ -1533,7 +1555,7 @@
     el.append(leg);
   });
   // barre orizzontali riusabili (piloti, nazioni)
-  window.mgpBarre = (el, righe, etichetta, valore, dettaglio, click, evidenzia) => {
+  window.mgpBarre = (el, righe, etichetta, valore, dettaglio, click, evidenzia, colore) => {
     el.replaceChildren();
     const W = el.clientWidth || 400, riga = 20, m = { t: 4, r: 34, b: 4, l: 8 };
     const H = righe.length * riga + m.t + m.b;
@@ -1544,7 +1566,7 @@
     const x = d3.scaleLinear().domain([0, d3.max(righe, valore) || 1]).range([x0, W - m.r]);
     const tip = mgp.tip(el);
     const barre = svg.append('g').selectAll('rect').data(righe).join('rect').attr('x', x0).attr('y', (_, i) => m.t + i * riga + 3).attr('height', riga - 6)
-      .attr('width', (r) => Math.max(1, x(valore(r)) - x0)).style('fill', (r, i) => (evidenzia && !evidenzia(r) ? 'var(--line)' : i === 0 ? 'var(--red)' : 'var(--fg-2)'))
+      .attr('width', (r) => Math.max(1, x(valore(r)) - x0)).style('fill', (r, i) => (evidenzia && !evidenzia(r) ? 'var(--line)' : colore ? colore(r) : i === 0 ? 'var(--red)' : 'var(--fg-2)'))
       .on('pointermove', (ev, r) => tip.show(ev, dettaglio(r))).on('pointerleave', () => tip.hide());
     if (click) barre.attr('class', 'mg-sel').on('click', (_, r) => click(r));
     svg.append('g').selectAll('text').data(righe).join('text').attr('class', 'mg-val').attr('x', (r) => x(valore(r)) + 4).attr('y', (_, i) => m.t + i * riga + riga / 2).attr('dy', '0.35em').text(valore);
@@ -1557,7 +1579,7 @@
     if (!righe.length) return mgp.errore(el, 'Nessuna vittoria nel periodo scelto.');
     const scelto = dash.params().pilota;
     mgpBarre(el, righe, (r) => r.pilota, (r) => r.vittorie, (r) => [[r.pilota, `(${r.nazione})`], ['', `${r.vittorie} vittorie, ${r.podi} podi`], ['', `${r.gare} gare`]],
-      (r) => dash.setParams({ pilota: r.pilota, scheda: 'pilota' }), scelto ? (r) => r.pilota === scelto : null);
+      (r) => dash.setParams({ pilota: r.pilota, scheda: 'pilota' }), scelto ? (r) => r.pilota === scelto : null, (r) => mgp.colorePilota(r.pilota));
   });
 
   // ---------- disegni: Pilota ----------
@@ -1577,7 +1599,7 @@
     mgp.asseX(svg, x, H, m, W, righe.map((r) => r.anno));
     const tip = mgp.tip(el);
     svg.append('g').selectAll('rect').data(righe).join('rect').attr('x', (r) => x(r.anno)).attr('width', x.bandwidth()).attr('y', (r) => y(r.punti)).attr('height', (r) => y(0) - y(r.punti))
-      .style('fill', (r) => (r.posizione === 1 ? 'var(--red)' : 'var(--faint)'))
+      .style('fill', (r) => mgp.colore(r.costruttore, r.team))
       .on('pointermove', (ev, r) => tip.show(ev, [[String(r.anno), `${r.costruttore}`], ['', `${r.punti} punti, ${r.posizione}° nel mondiale`], ['', `${r.vittorie} vittorie, ${r.podi} podi, ${r.pole} pole`]]))
       .on('pointerleave', () => tip.hide());
     if (x.bandwidth() >= 16) svg.append('g').selectAll('text').data(righe).join('text').attr('text-anchor', 'middle').attr('x', (r) => x(r.anno) + x.bandwidth() / 2).attr('y', (r) => y(r.punti) - 5).attr('class', 'mg-val').text((r) => r.posizione + '°');
@@ -1587,7 +1609,7 @@
     if (d.status !== 'ok' || !d.data) return mgp.vuota(tb, 11, d, 'Non è stato possibile calcolare le stagioni del pilota.');
     tb.replaceChildren();
     [...d.data].reverse().forEach((r) => {
-      mgp.riga(tb, [[r.anno], [r.costruttore], [r.team], [r.posizione, 'mg-n'], [r.punti, 'mg-n'], [r.gare, 'mg-n'], [r.vittorie, 'mg-n'], [r.podi, 'mg-n'], [r.pole, 'mg-n'], [r.giri_veloci, 'mg-n'], [r.ritiri, 'mg-n']]).dataset.key = String(r.anno);
+      mgp.riga(tb, [[r.anno], [r.costruttore], [r.team, 'mg-pil', mgp.colore(r.costruttore, r.team)], [r.posizione, 'mg-n'], [r.punti, 'mg-n'], [r.gare, 'mg-n'], [r.vittorie, 'mg-n'], [r.podi, 'mg-n'], [r.pole, 'mg-n'], [r.giri_veloci, 'mg-n'], [r.ritiri, 'mg-n']]).dataset.key = String(r.anno);
     });
   });
 
@@ -1612,14 +1634,14 @@
     if (d.status === 'error') return mgp.errore(el, 'Non è stato possibile calcolare le pole.');
     if (d.status !== 'ok' || !d.data) return mgp.attesa(el);
     if (!d.data.length) return mgp.errore(el, 'Nessuna pole nel periodo scelto.');
-    mgpBarre(el, d.data.slice(0, 12), (r) => r.pilota, (r) => r.pole, (r) => [[r.pilota, ''], ['', `${r.pole} pole, ${r.convertite} trasformate in vittoria`]], (r) => dash.setParams({ pilota: r.pilota, scheda: 'pilota' }));
+    mgpBarre(el, d.data.slice(0, 12), (r) => r.pilota, (r) => r.pole, (r) => [[r.pilota, ''], ['', `${r.pole} pole, ${r.convertite} trasformate in vittoria`]], (r) => dash.setParams({ pilota: r.pilota, scheda: 'pilota' }), null, (r) => mgp.colorePilota(r.pilota));
   });
   dash.draw('ch_gv', (el) => {
     const d = dash.data('gv_piloti');
     if (d.status === 'error') return mgp.errore(el, 'Non è stato possibile calcolare i giri veloci.');
     if (d.status !== 'ok' || !d.data) return mgp.attesa(el);
     if (!d.data.length) return mgp.errore(el, 'Nessun giro veloce nel periodo scelto.');
-    mgpBarre(el, d.data.slice(0, 12), (r) => r.pilota, (r) => r.giri_veloci, (r) => [[r.pilota, ''], ['', `${r.giri_veloci} giri veloci`]], (r) => dash.setParams({ pilota: r.pilota, scheda: 'pilota' }));
+    mgpBarre(el, d.data.slice(0, 12), (r) => r.pilota, (r) => r.giri_veloci, (r) => [[r.pilota, ''], ['', `${r.giri_veloci} giri veloci`]], (r) => dash.setParams({ pilota: r.pilota, scheda: 'pilota' }), null, (r) => mgp.colorePilota(r.pilota));
   });
   dash.draw('ch_nazioni', (el) => {
     const d = dash.data('nazioni');
