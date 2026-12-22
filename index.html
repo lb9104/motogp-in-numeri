@@ -298,15 +298,18 @@
   .mg-offline { position: sticky; bottom: 0; z-index: 7; padding: 9px 14px; text-align: center; font-size: 13px; color: var(--bg); background: var(--fg); }
 
   /* ---------- Home ---------- */
-  .mg-home { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); gap: 28px 40px; align-items: start; }
+  .mg-home { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); gap: 24px 40px; align-items: start; }
+  .mg-home:not(:has(.mg-home-lato)) { grid-template-columns: minmax(0, 1fr); }
   @media (max-width: 860px) { .mg-home { grid-template-columns: minmax(0, 1fr); } }
+  .mg-home-main { display: flex; flex-direction: column; gap: 32px; min-width: 0; }
   .mg-home-ultimo { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-  .mg-home-ultimo .mg-circuito { margin-bottom: 8px; }
-  .mg-home-ultimo .mg-circuito figcaption { display: none; }
   .mg-home-ultimo .mg-lab { margin: 0; }
-  .mg-home-ultimo h2 { font-size: clamp(36px, 6vw, 64px); line-height: .92; }
-  .mg-home-ultimo .mg-podio { margin-top: 10px; }
-  .mg-home-az { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-top: 4px; }
+  .mg-home-ultimo h2 { font-size: clamp(34px, 5.5vw, 60px); line-height: .92; }
+  .mg-home-ultimo .mg-podio { margin-top: 8px; }
+  .mg-home-top { padding: 6px 12px; overflow-x: auto; }
+  @media (max-width: 560px) { .mg-home-top { padding: 4px 6px; } .mg-home-top td, .mg-home-top th { padding-left: 6px; padding-right: 6px; } .mg-home-top td.mg-pil { padding-left: 10px; } }
+  .mg-home-top td { padding-top: 7px; padding-bottom: 7px; }
+  .mg-home-az { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-top: 2px; }
   .mg-home-sprint { margin: 0; font-size: 15px; color: var(--muted); }
   .mg-home-sprint b { color: var(--fg); font-weight: 700; }
   .mg-home-lato { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
@@ -370,11 +373,11 @@
   <!-- ============ MONDIALE ============ -->
   <section class="mg-pane" id="tab-home" role="tabpanel" aria-label="Home">
     <div class="mg-home">
-      <article class="mg-home-ultimo" id="h-ultimo" data-draw="h_ultimo" data-source="home" data-embeddable></article>
-      <div class="mg-home-lato">
+      <div class="mg-home-main">
         <div class="mg-torre" id="h-mondiale" data-draw="h_mondiale" data-source="home" data-embeddable></div>
-        <section class="mg-card mg-home-prossimo" id="h-prossimo" data-draw="h_prossimo" hidden></section>
+        <article class="mg-home-ultimo" id="h-ultimo" data-draw="h_ultimo" data-source="home" data-embeddable></article>
       </div>
+      <div class="mg-home-lato"><section class="mg-card mg-home-prossimo" id="h-prossimo" data-draw="h_prossimo" hidden></section></div>
     </div>
     <nav class="mg-home-esplora" aria-label="Sezioni del sito">
       <a href="#" data-vai="mondiale"><b>Mondiale</b><span>Classifiche di piloti, costruttori e team, punti GP dopo GP.</span></a>
@@ -689,7 +692,7 @@
       };
     },
     // Colori ufficiali delle case (quelli delle squadre ufficiali su motogp.com e nelle grafiche TV)
-    livree: { Ducati: '#ad0000', Honda: '#e50000', Yamaha: 'var(--liv-yamaha)', KTM: '#ff7e27', Aprilia: '#5f259f', Suzuki: '#4294c1', Kawasaki: '#3aa935', GasGas: '#990726' },
+    livree: { Ducati: '#ad0000', Honda: '#ff9a3d', Yamaha: 'var(--liv-yamaha)', KTM: '#d9540f', Aprilia: '#5f259f', Suzuki: '#4294c1', Kawasaki: '#3aa935', GasGas: '#990726' },
     // Colori ufficiali delle squadre di oggi (motogp.com e grafiche TV). Le squadre senza un colore
     // ufficiale, comprese molte di anni passati, prendono il colore della casa.
     squadre: [
@@ -699,7 +702,6 @@
       [/Pramac/i, 'Ducati', '#8234c2'],
       [/Trackhouse/i, '', '#3a83cc'],
       [/GAS ?GAS/i, '', '#990726'],
-      [/Tech ?3/i, 'KTM', '#ff7e27'],
       [/LCR/i, '', 'var(--liv-bianco)'],
       [/Petronas/i, '', '#1e4374'],
     ],
@@ -727,6 +729,7 @@
       const base = { anno, gp, nome_gp: corse[0].nome_gp, data: d3.max(corse, (r) => r.data), n_gp: ev.length };
       const out = [];
       corse.filter((r) => r.sessione === 'RAC' && r.pos && +r.pos <= 3).forEach((r) => out.push({ ...base, tipo: 'podio', pos: +r.pos, pilota: r.pilota, costruttore: r.costruttore, team: r.team, punti: '', distacco: '' }));
+      corse.filter((r) => r.sessione === 'RAC' && r.pos && +r.pos <= 10).sort((a, b) => a.pos - b.pos).forEach((r) => out.push({ ...base, tipo: 'gara', pos: +r.pos, pilota: r.pilota, costruttore: r.costruttore, team: r.team, punti: +r.punti || 0, distacco: +r.pos === 1 ? r.tempo : (r.distacco ? '+' + r.distacco : '') }));
       const s = corse.find((r) => r.sessione === 'SPR' && r.pos === '1');
       if (s) out.push({ ...base, tipo: 'sprint', pos: 1, pilota: s.pilota, costruttore: s.costruttore, punti: '', distacco: '' });
       const m = d3.rollup(righe, (v) => ({ punti: d3.sum(v, (r) => +r.punti || 0), vittorie: v.filter((r) => r.sessione === 'RAC' && r.pos === '1').length, costruttore: v[v.length - 1].costruttore, team: v[v.length - 1].team }), (r) => r.pilota);
@@ -1362,8 +1365,6 @@
     if (el.dataset.chiave === h.anno + '|' + h.gp) return;
     el.dataset.chiave = h.anno + '|' + h.gp;
     el.replaceChildren();
-    const fig = document.createElement('figure'); fig.className = 'mg-circuito'; fig.hidden = true;
-    if (window.mgCircuitoIn) window.mgCircuitoIn(fig, h.anno, h.gp);
     const occ = document.createElement('p'); occ.className = 'mg-lab'; occ.textContent = 'Ultimo Gran Premio';
     const tit = document.createElement('h2'); tit.textContent = mgp.bello(h.nome_gp);
     const info = document.createElement('p'); info.className = 'mg-info';
@@ -1384,13 +1385,24 @@
       }
       podio.append(c);
     });
+    const vai = () => dash.setParams({ scheda: 'gara', g_anno: h.anno, g_gp: h.gp, g_ses: 'RAC' });
+    const tw = document.createElement('div'); tw.className = 'mg-card mg-home-top';
+    const tab = document.createElement('table');
+    const thead = tab.createTHead().insertRow();
+    [['Pos'], ['Pilota'], ['Distacco', 'mg-n'], ['Punti', 'mg-n']].forEach(([s, c]) => { const th = document.createElement('th'); th.textContent = s; if (c) th.className = c; thead.append(th); });
+    const tb = tab.createTBody();
+    d.data.filter((x) => x.tipo === 'gara').forEach((r) => {
+      const tr = mgp.riga(tb, [[r.pos, 'mg-p'], [r.pilota, 'mg-pil', mgp.colore(r.costruttore, r.team)], [r.distacco, 'mg-n'], [r.punti, 'mg-n']]);
+      tr.classList.add('mg-sel'); tr.addEventListener('click', vai);
+    });
+    tw.append(tab);
     const az = document.createElement('div'); az.className = 'mg-home-az';
     const spr = d.data.find((x) => x.tipo === 'sprint');
     if (spr) { const s = document.createElement('p'); s.className = 'mg-home-sprint'; s.append('Sprint vinta da '); const b = document.createElement('b'); b.textContent = spr.pilota; s.append(b); az.append(s); }
-    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'mg-btn'; btn.textContent = 'Classifica e tempi del weekend';
-    btn.addEventListener('click', () => dash.setParams({ scheda: 'gara', g_anno: h.anno, g_gp: h.gp, g_ses: 'RAC' }));
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'mg-btn'; btn.textContent = 'Classifica completa e tempi';
+    btn.addEventListener('click', vai);
     az.append(btn);
-    el.append(fig, occ, tit, info, podio, az);
+    el.append(occ, tit, info, podio, tw, az);
   });
   dash.draw('h_mondiale', (el) => {
     const d = dash.data('home');
