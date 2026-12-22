@@ -486,7 +486,7 @@
       <p class="mg-sub">Posizione in griglia e miglior tempo in qualifica; il primo è la pole.</p>
       <div class="mg-tw">
         <table data-source="griglia" data-row-key="pilota" aria-label="Griglia di partenza">
-          <thead><tr><th data-field="pos" class="mg-n">Pos</th><th data-field="numero" class="mg-n">#</th><th data-field="pilota">Pilota</th><th data-field="tempo" class="mg-n">Tempo</th><th data-field="distacco" class="mg-n">Distacco</th><th data-field="arrivo" class="mg-n">Arrivo</th></tr></thead>
+          <thead><tr><th data-field="pos" class="mg-n">Pos</th><th data-field="numero" class="mg-n">#</th><th data-field="pilota">Pilota</th><th data-field="tempo" class="mg-n">Tempo</th><th data-field="distacco" class="mg-n">Distacco</th><th data-field="turno">Turno</th></tr></thead>
           <tbody data-draw="tb_griglia"></tbody>
         </table>
       </div>
@@ -867,19 +867,22 @@
   });
 
   dash.calc('griglia', {
-    inputs: ['qualifiche', 'gara', 'risultati'],
+    inputs: ['qualifiche', 'gara', 'risultati', 'prove'],
     title: 'Griglia di partenza della gara scelta',
-    description: 'Ordine della griglia dopo le qualifiche, con miglior tempo, distacco dalla pole e posizione d’arrivo in gara.',
-    fn: (qualifiche, gara, risultati) => {
+    description: 'Ordine della griglia dopo le qualifiche, con miglior tempo, distacco dalla pole e turno di qualifica (Q1 o Q2) in cui il pilota ha fatto quel tempo.',
+    fn: (qualifiche, gara, risultati, prove) => {
       const g = gara[0];
       if (!g) return [];
-      const arrivo = new Map(gara.map((x) => [x.pilota, x.pos || (x.stato === 'ritirato' ? 'Rit.' : x.stato === 'non partito' ? 'N.P.' : '')]));
+      // turno di qualifica in cui il pilota ha fatto il tempo della griglia (dal 2013 Q1 o Q2)
+      const NOMI_Q = { Q1: 'Q1', Q2: 'Q2', QP: 'Qualifica', QP1: 'Qualifica 1', QP2: 'Qualifica 2' };
+      const tempi = new Map();
+      prove.filter((r) => +r.anno === g.anno && r.gp === g.gp && NOMI_Q[r.sessione] && r.tempo).forEach((r) => tempi.set(r.pilota + '|' + r.tempo, NOMI_Q[r.sessione]));
       // squadra e moto: dalla gara; per chi non l'ha corsa, dall'ultima corsa della stagione
       const sq = new Map();
       risultati.filter((r) => +r.anno === g.anno && r.team).sort((a, b) => a.data.localeCompare(b.data)).forEach((r) => sq.set(r.pilota, [r.costruttore, r.team]));
       gara.forEach((x) => { if (x.team) sq.set(x.pilota, [x.costruttore, x.team]); });
       const sec = (t) => { const m = /^(\d+)'(\d+\.\d+)$/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
-      const righe = qualifiche.filter((q) => +q.anno === g.anno && q.gp === g.gp).map((q) => ({ pos: +q.pos, numero: +q.numero, pilota: q.pilota, costruttore: (sq.get(q.pilota) || [])[0] || '', team: (sq.get(q.pilota) || [])[1] || '', tempo: q.tempo, s: sec(q.tempo), arrivo: arrivo.get(q.pilota) ?? '—' }))
+      const righe = qualifiche.filter((q) => +q.anno === g.anno && q.gp === g.gp).map((q) => ({ pos: +q.pos, numero: +q.numero, pilota: q.pilota, costruttore: (sq.get(q.pilota) || [])[0] || '', team: (sq.get(q.pilota) || [])[1] || '', tempo: q.tempo, s: sec(q.tempo), turno: tempi.get(q.pilota + '|' + q.tempo) || '' }))
         .sort((a, b) => a.pos - b.pos);
       const p0 = righe[0] && righe[0].s;
       return righe.map(({ s, ...x }) => ({ ...x, distacco: s && p0 && x.pos > 1 ? '+' + (s - p0).toFixed(3) : '' }));
@@ -1501,7 +1504,7 @@
     tb.replaceChildren();
     if (!d.data.length) { const tr = tb.insertRow(), td = tr.insertCell(); td.colSpan = 6; td.textContent = 'Per questo Gran Premio non c’è la griglia nei PDF del sito.'; return; }
     d.data.forEach((r) => {
-      const tr = mgp.riga(tb, [[r.pos, 'mg-p'], [r.numero, 'mg-n'], [r.pilota, 'mg-pil', mgp.colore(r.costruttore, r.team)], [r.tempo, 'mg-n'], [r.distacco, 'mg-n'], [r.arrivo, 'mg-n']], 'mg-sel');
+      const tr = mgp.riga(tb, [[r.pos, 'mg-p'], [r.numero, 'mg-n'], [r.pilota, 'mg-pil', mgp.colore(r.costruttore, r.team)], [r.tempo, 'mg-n'], [r.distacco, 'mg-n'], [r.turno]], 'mg-sel');
       tr.dataset.key = r.pilota;
       tr.addEventListener('click', () => dash.setParams({ pilota: r.pilota, scheda: 'pilota' }));
     });
