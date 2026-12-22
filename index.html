@@ -69,6 +69,8 @@
     --fg: #121518; --fg-2: #353c42; --muted: #5d666e; --faint: #9ea6ad;
     --red: #d4000b; --ombra: 0 6px 20px rgba(18, 21, 24, .12);
     --foto-velo: rgba(255, 255, 255, .94);
+    /* colori di squadra da adattare al fondo (gli altri restano quelli ufficiali) */
+    --liv-bianco: #c9cfd4; --liv-vr46: #c3d62b; --liv-yamaha: #0a2d82;
     /* nomi usati dagli script e dal runtime */
     --mg-red: var(--red); --mg-muted: var(--muted); --mg-line: var(--line); --mg-ink-3: var(--surf-2);
     --color-fg: var(--fg); --color-fg-muted: var(--muted); --color-panel: var(--surf); --color-border-line: var(--line); --color-bg: var(--bg); --color-bad: #c62828;
@@ -87,6 +89,7 @@
       --fg: #f1f3f4; --fg-2: #ccd2d6; --muted: #959fa7; --faint: #5f6970;
       --red: #ff2b2b; --ombra: 0 6px 20px rgba(0, 0, 0, .45); --color-bad: #ff6b6b;
       --foto-velo: rgba(255, 255, 255, .9);
+      --liv-bianco: #f2f2f2; --liv-vr46: #e4fb50; --liv-yamaha: #2f56c8;
     }
   }
   .mg *, .mg *::before, .mg *::after { box-sizing: border-box; }
@@ -197,7 +200,7 @@
   .mg td.mg-n, .mg th.mg-n { text-align: right; }
   .mg td.mg-p { width: 44px; text-align: center; font-stretch: 75%; font-weight: 800; font-size: 16px; color: var(--fg); }
   .mg tbody tr:first-child td.mg-p { color: var(--red); }
-  .mg td.mg-pil { font-weight: 700; color: var(--fg); box-shadow: inset 3px 0 0 var(--liv, var(--faint)); padding-left: 14px; }
+  .mg td.mg-pil { font-weight: 700; color: var(--fg); box-shadow: inset 4px 0 0 var(--liv, var(--faint)); padding-left: 15px; }
   .mg-nc td { color: var(--muted); }
   .mg td.mg-giri, .mg td.mg-gomme { color: var(--muted); font-size: 13px; }
   .mg-sel { cursor: pointer; }
@@ -636,7 +639,10 @@
       return String(n || '').toLowerCase().split(' ').map((w, i) => (i && piccole.has(w.replace(/'.*/, '')) ? w.replace(/'(\p{L})/u, (m, a) => "'" + a.toUpperCase())
         : w.replace(/(^|[-'])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()))).join(' ').replace(/\bTt\b/, 'TT');
     },
-    colore(c) { return mgp.livree[c] || '#8a949c'; },
+    colore(c, team) {
+      if (team) for (const [re, casa, col] of mgp.squadre) if (re.test(team) && (!casa || casa === c)) return col;
+      return mgp.livree[c] || '#8a949c';
+    },
     // mescole Michelin dai PDF: Slick-Soft, Wet-Medium...; più mescole se il pilota ha cambiato moto o gomme
     mescola(m) {
       const [t, x] = String(m || '').split('-'), n = { Soft: 'Morbida', Medium: 'Media', Hard: 'Dura' }[x] || x || '';
@@ -682,7 +688,21 @@
         hide() { t.hidden = true; },
       };
     },
-    livree: { Ducati: '#d4000b', Honda: '#f26b1d', Yamaha: '#2457e6', KTM: '#e88a00', Aprilia: '#7a4bd8', Suzuki: '#1a9bd7', Kawasaki: '#2ea44f' },
+    // Colori ufficiali delle case (quelli delle squadre ufficiali su motogp.com e nelle grafiche TV)
+    livree: { Ducati: '#ad0000', Honda: '#e50000', Yamaha: 'var(--liv-yamaha)', KTM: '#ff7e27', Aprilia: '#5f259f', Suzuki: '#4294c1', Kawasaki: '#3aa935', GasGas: '#990726' },
+    // Colori ufficiali delle squadre di oggi (motogp.com e grafiche TV). Le squadre senza un colore
+    // ufficiale, comprese molte di anni passati, prendono il colore della casa.
+    squadre: [
+      [/VR46/i, '', 'var(--liv-vr46)'],
+      [/Gresini/i, 'Ducati', '#9baee4'],
+      [/Pramac/i, 'Yamaha', '#1a43cc'],
+      [/Pramac/i, 'Ducati', '#8234c2'],
+      [/Trackhouse/i, '', '#3a83cc'],
+      [/GAS ?GAS/i, '', '#990726'],
+      [/Tech ?3/i, 'KTM', '#ff7e27'],
+      [/LCR/i, '', 'var(--liv-bianco)'],
+      [/Petronas/i, '', '#1e4374'],
+    ],
     asseX(svg, x, H, m, W, valori) {
       const passo = Math.ceil(valori.length / Math.max(1, Math.floor((W - m.l) / 42)));
       svg.append('g').attr('transform', `translate(0,${H - m.b})`)
@@ -706,12 +726,12 @@
       const corse = righe.filter((r) => r.gp === gp);
       const base = { anno, gp, nome_gp: corse[0].nome_gp, data: d3.max(corse, (r) => r.data), n_gp: ev.length };
       const out = [];
-      corse.filter((r) => r.sessione === 'RAC' && r.pos && +r.pos <= 3).forEach((r) => out.push({ ...base, tipo: 'podio', pos: +r.pos, pilota: r.pilota, costruttore: r.costruttore, punti: '', distacco: '' }));
+      corse.filter((r) => r.sessione === 'RAC' && r.pos && +r.pos <= 3).forEach((r) => out.push({ ...base, tipo: 'podio', pos: +r.pos, pilota: r.pilota, costruttore: r.costruttore, team: r.team, punti: '', distacco: '' }));
       const s = corse.find((r) => r.sessione === 'SPR' && r.pos === '1');
       if (s) out.push({ ...base, tipo: 'sprint', pos: 1, pilota: s.pilota, costruttore: s.costruttore, punti: '', distacco: '' });
-      const m = d3.rollup(righe, (v) => ({ punti: d3.sum(v, (r) => +r.punti || 0), vittorie: v.filter((r) => r.sessione === 'RAC' && r.pos === '1').length, costruttore: v[v.length - 1].costruttore }), (r) => r.pilota);
+      const m = d3.rollup(righe, (v) => ({ punti: d3.sum(v, (r) => +r.punti || 0), vittorie: v.filter((r) => r.sessione === 'RAC' && r.pos === '1').length, costruttore: v[v.length - 1].costruttore, team: v[v.length - 1].team }), (r) => r.pilota);
       const cl = [...m].map(([pilota, x]) => ({ pilota, ...x })).sort((a, b) => b.punti - a.punti || b.vittorie - a.vittorie).slice(0, 5);
-      cl.forEach((x, i) => out.push({ ...base, tipo: 'classifica', pos: i + 1, pilota: x.pilota, costruttore: x.costruttore, punti: x.punti, distacco: i ? cl[0].punti - x.punti : 0 }));
+      cl.forEach((x, i) => out.push({ ...base, tipo: 'classifica', pos: i + 1, pilota: x.pilota, costruttore: x.costruttore, team: x.team, punti: x.punti, distacco: i ? cl[0].punti - x.punti : 0 }));
       return out;
     },
   });
@@ -776,9 +796,9 @@
     description: 'Somma dei punti di gare e sprint dei piloti di ogni squadra.',
     fn: (risultati, mondiale) => {
       const anno = mondiale[0] ? mondiale[0].anno : 0;
-      const tot = new Map();
-      risultati.filter((r) => +r.anno === anno && r.team).forEach((r) => tot.set(r.team, (tot.get(r.team) || 0) + (+r.punti || 0)));
-      return [...tot].sort((a, b) => b[1] - a[1]).filter((x) => x[1] > 0).map(([team, punti], i) => ({ pos: i + 1, team, punti }));
+      const tot = new Map(), casa = new Map();
+      risultati.filter((r) => +r.anno === anno && r.team).forEach((r) => { tot.set(r.team, (tot.get(r.team) || 0) + (+r.punti || 0)); if (r.costruttore) casa.set(r.team, r.costruttore); });
+      return [...tot].sort((a, b) => b[1] - a[1]).filter((x) => x[1] > 0).map(([team, punti], i) => ({ pos: i + 1, team, costruttore: casa.get(team) || '', punti }));
     },
   });
 
@@ -968,16 +988,17 @@
         if (+r.anno < da || +r.anno > a) return;
         if (!anni.has(r.anno)) anni.set(r.anno, new Map());
         const m = anni.get(r.anno);
-        const x = m.get(r.pilota) || { punti: 0, vittorie: 0, moto: new Map() };
+        const x = m.get(r.pilota) || { punti: 0, vittorie: 0, moto: new Map(), squadre: new Map() };
         x.punti += +r.punti || 0;
         if (r.pos === '1' && r.sessione === 'RAC') x.vittorie++;
         if (r.costruttore) x.moto.set(r.costruttore, (x.moto.get(r.costruttore) || 0) + 1);
+        if (r.team) x.squadre.set(r.team, (x.squadre.get(r.team) || 0) + 1);
         m.set(r.pilota, x);
       });
       return [...anni].map(([anno, m]) => {
         const c = [...m].sort((x, y) => y[1].punti - x[1].punti);
         const [nome, v] = c[0];
-        return { anno: +anno, campione: nome, costruttore: ([...v.moto].sort((x, y) => y[1] - x[1])[0] || [''])[0],
+        return { anno: +anno, campione: nome, costruttore: ([...v.moto].sort((x, y) => y[1] - x[1])[0] || [''])[0], team: ([...v.squadre].sort((x, y) => y[1] - x[1])[0] || [''])[0],
                  punti: v.punti, vittorie: v.vittorie, distacco: c[1] ? v.punti - c[1][1].punti : 0 };
       }).sort((x, y) => y.anno - x.anno);
     },
@@ -1243,7 +1264,7 @@
     if (d.status !== 'ok' || !d.data) return mgp.vuota(tb, 11, d, 'Non è stato possibile calcolare la classifica.');
     tb.replaceChildren();
     d.data.forEach((r) => {
-      const tr = mgp.riga(tb, [[r.pos, 'mg-p'], [r.pilota, 'mg-pil', mgp.colore(r.costruttore)], [r.nazione], [r.team], [r.costruttore], [r.vittorie, 'mg-n'], [r.podi, 'mg-n'], [r.pole, 'mg-n'], [r.giri_veloci, 'mg-n'], [r.punti, 'mg-n'], [r.distacco ? r.distacco : '', 'mg-n']], 'mg-sel');
+      const tr = mgp.riga(tb, [[r.pos, 'mg-p'], [r.pilota, 'mg-pil', mgp.colore(r.costruttore, r.team)], [r.nazione], [r.team], [r.costruttore], [r.vittorie, 'mg-n'], [r.podi, 'mg-n'], [r.pole, 'mg-n'], [r.giri_veloci, 'mg-n'], [r.punti, 'mg-n'], [r.distacco ? r.distacco : '', 'mg-n']], 'mg-sel');
       tr.dataset.key = r.pilota;
       tr.addEventListener('click', () => dash.setParams({ pilota: r.pilota, scheda: 'pilota' }));
     });
@@ -1258,7 +1279,7 @@
     const d = dash.data('team_mondiale');
     if (d.status !== 'ok' || !d.data) return mgp.vuota(tb, 3, d, 'Non è stato possibile calcolare la classifica team.');
     tb.replaceChildren();
-    d.data.forEach((r) => { mgp.riga(tb, [[r.pos, 'mg-p'], [r.team, 'mg-pil'], [r.punti, 'mg-n']]).dataset.key = r.team; });
+    d.data.forEach((r) => { mgp.riga(tb, [[r.pos, 'mg-p'], [r.team, 'mg-pil', mgp.colore(r.costruttore, r.team)], [r.punti, 'mg-n']]).dataset.key = r.team; });
   });
   dash.draw('ch_progressione', (el) => {
     const d = dash.data('progressione');
@@ -1313,7 +1334,7 @@
       const li = document.createElement('li'); li.tabIndex = 0;
       li.setAttribute('aria-label', `${r.pos}°, ${r.pilota}, ${r.punti} punti`);
       const pos = document.createElement('span'); pos.className = 't-pos'; pos.textContent = r.pos;
-      const liv = document.createElement('span'); liv.className = 't-liv'; liv.style.background = mgp.colore(r.costruttore);
+      const liv = document.createElement('span'); liv.className = 't-liv'; liv.style.background = mgp.colore(r.costruttore, r.team);
       const nome = document.createElement('span'); nome.className = 't-nome';
       const parti = r.pilota.split(' '), cogn = parti.filter((t) => t === t.toUpperCase()).join(' '), batt = parti.filter((t) => t !== t.toUpperCase()).join(' ');
       const bb = document.createElement('b'); bb.textContent = cogn || r.pilota; nome.append(batt.charAt(0) ? batt.charAt(0) + '.' : '', bb);
@@ -1354,7 +1375,7 @@
       const r = d.data.find((x) => x.tipo === 'podio' && x.pos === pos);
       const c = document.createElement('div'); c.className = 'mg-step p' + pos;
       if (r) {
-        c.style.setProperty('--liv', mgp.colore(r.costruttore));
+        c.style.setProperty('--liv', mgp.colore(r.costruttore, r.team));
         const n = document.createElement('div'); n.className = 'mg-num'; n.textContent = pos + '°';
         const nm = document.createElement('div'); nm.className = 'mg-nm'; nm.textContent = r.pilota;
         nm.dataset.source = 'home'; nm.dataset.field = 'pilota'; nm.dataset.where = 'tipo=podio&pos=' + pos;
@@ -1390,7 +1411,7 @@
       const r = d.data.find((x) => x.pos === pos);
       const c = document.createElement('div'); c.className = 'mg-step p' + pos;
       if (!r) { el.append(c); return; }
-      c.style.setProperty('--liv', mgp.colore(r.costruttore));
+      c.style.setProperty('--liv', mgp.colore(r.costruttore, r.team));
       const n = document.createElement('div'); n.className = 'mg-num'; n.textContent = pos + '°';
       const nm = document.createElement('div'); nm.className = 'mg-nm'; nm.textContent = r.pilota;
       nm.dataset.source = 'gara'; nm.dataset.field = 'pilota'; nm.dataset.where = 'pos=' + pos;
@@ -1407,7 +1428,7 @@
     d.data.forEach((r) => {
       const giro = r.miglior_giro ? r.miglior_giro + (r.giro_veloce ? ' ★' : '') : '';
       const tempo = r.pos === 1 ? r.tempo : r.pos ? (r.distacco ? (/lap/.test(r.distacco) ? r.distacco.replace('laps', 'giri').replace('lap', 'giro') : '+' + r.distacco) : '') : '';
-      const tr = mgp.riga(tb, [[r.pos || stati[r.stato] || '', 'mg-p'], [r.numero, 'mg-n'], [r.pilota, 'mg-pil', mgp.colore(r.costruttore)], [r.nazione], [r.team], [r.costruttore], [r.griglia, 'mg-n'], [r.punti || '', 'mg-n'], [tempo, 'mg-n'], [giro, 'mg-n'], [r.gomme, 'mg-gomme'], [r.kmh, 'mg-n']], r.pos ? 'mg-sel' : 'mg-sel mg-nc');
+      const tr = mgp.riga(tb, [[r.pos || stati[r.stato] || '', 'mg-p'], [r.numero, 'mg-n'], [r.pilota, 'mg-pil', mgp.colore(r.costruttore, r.team)], [r.nazione], [r.team], [r.costruttore], [r.griglia, 'mg-n'], [r.punti || '', 'mg-n'], [tempo, 'mg-n'], [giro, 'mg-n'], [r.gomme, 'mg-gomme'], [r.kmh, 'mg-n']], r.pos ? 'mg-sel' : 'mg-sel mg-nc');
       tr.dataset.key = r.pilota;
       tr.addEventListener('click', () => dash.setParams({ pilota: r.pilota, scheda: 'pilota' }));
     });
@@ -1419,7 +1440,7 @@
     if (!d.data.length) { tb.replaceChildren(); const td = tb.insertRow().insertCell(); td.colSpan = 9; td.textContent = 'Per questo Gran Premio non ci sono classifiche dei turni di prova.'; return; }
     tb.replaceChildren();
     d.data.forEach((r) => {
-      const tr = mgp.riga(tb, [[r.pos, 'mg-p'], [r.numero, 'mg-n'], [r.pilota, 'mg-pil', mgp.colore(r.costruttore)], [r.nazione], [r.team], [r.costruttore], [r.tempo, 'mg-n'], [r.distacco, 'mg-n'], [r.giri, 'mg-n']], 'mg-sel');
+      const tr = mgp.riga(tb, [[r.pos, 'mg-p'], [r.numero, 'mg-n'], [r.pilota, 'mg-pil', mgp.colore(r.costruttore, r.team)], [r.nazione], [r.team], [r.costruttore], [r.tempo, 'mg-n'], [r.distacco, 'mg-n'], [r.giri, 'mg-n']], 'mg-sel');
       tr.dataset.key = r.pilota;
       tr.addEventListener('click', () => dash.setParams({ pilota: r.pilota, scheda: 'pilota' }));
     });
@@ -1458,7 +1479,7 @@
     if (d.status !== 'ok' || !d.data) return mgp.vuota(tb, 6, d, 'Non è stato possibile calcolare i campioni.');
     tb.replaceChildren();
     d.data.forEach((r) => {
-      const tr = mgp.riga(tb, [[r.anno, 'mg-p'], [r.campione, 'mg-pil', mgp.colore(r.costruttore)], [r.costruttore], [r.punti, 'mg-n'], [r.vittorie, 'mg-n'], [r.distacco, 'mg-n']], 'mg-sel');
+      const tr = mgp.riga(tb, [[r.anno, 'mg-p'], [r.campione, 'mg-pil', mgp.colore(r.costruttore, r.team)], [r.costruttore], [r.punti, 'mg-n'], [r.vittorie, 'mg-n'], [r.distacco, 'mg-n']], 'mg-sel');
       tr.dataset.key = String(r.anno);
       tr.addEventListener('click', () => dash.setParams({ pilota: r.campione, scheda: 'pilota' }));
     });
